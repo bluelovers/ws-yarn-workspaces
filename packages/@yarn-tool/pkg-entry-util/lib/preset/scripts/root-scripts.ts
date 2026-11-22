@@ -7,6 +7,7 @@
 
 import { defaultSharedRootScripts } from './shared-root-scripts';
 import { defaultPkgScripts } from './pkg-scripts';
+import { EnumScriptsEntry } from '../../field/scripts';
 
 /**
  * 根目錄套件預設腳本 / Default scripts for root packages
@@ -57,7 +58,7 @@ export function defaultRootScripts()
 	return {
 		...defaultPkgScripts(),
 		...defaultSharedRootScripts(),
-		"prepublishOnly:check-bin": "ynpx --quiet @yarn-tool/check-pkg-bin",
+		"prepublishOnly:check-bin": EnumScriptsEntry.PREPUBLISH_ONLY_CHECK_BIN,
 		"version:bump": "yarn-tool version",
 		"npm:publish": "npm publish",
 		"npm:publish:bump": bumpVersion(),
@@ -83,7 +84,7 @@ export function defaultRootScripts()
 		"postpublish:changelog": `ynpx --quiet @yarn-tool/changelog && git add ./CHANGELOG.md`,
 		"postpublish:git:push": `git push --follow-tags`,
 		"postpublish": `node --run postpublish:changelog && node --run postpublish:git:commit && node --run postpublish:git:tag && node --run postpublish:git:push`,
-		"ncu": "yarn-tool ncu -u",
+		"ncu": EnumScriptsEntry.NCU,
 		"pnpm:dedupe": "pnpm dedupe",
 		"ncu:pnpm": "pnpm update",
 	}

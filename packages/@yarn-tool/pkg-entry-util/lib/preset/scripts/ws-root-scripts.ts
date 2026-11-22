@@ -115,7 +115,7 @@ export function defaultWorkspaceRootScripts()
 		"prepublishOnly:lockfile": "ynpx --quiet sync-lockfile",
 
 		/** pkg bin check */
-		"prepublishOnly:check-bin": "ynpx --quiet @yarn-tool/check-pkg-bin",
+		"prepublishOnly:check-bin": EnumScriptsEntry.PREPUBLISH_ONLY_CHECK_BIN,
 
 		/** Workspace links fix */
 		"prepare:fix-ws-links": "echo ynpx --quiet @yarn-tool/fix-ws-links",
@@ -125,12 +125,12 @@ export function defaultWorkspaceRootScripts()
 
 		/** Dependency updates */
 		"ncu": "node --run ncu:ws",
-		"ncu:root": "yarn-tool ncu -u",
+		"ncu:root": EnumScriptsEntry.NCU,
 		"ncu:ws": "yarn-tool ncu -u --AA",
 
 		/** package.json 排序 */
 		"sort-package-json": "node --run sort-package-json:root && node --run sort-package-json:ws",
-		"sort-package-json:root": "yarn-tool sort",
+		"sort-package-json:root": EnumScriptsEntry.SORT_PACKAGE_JSON,
 		"sort-package-json:ws": "yarn-tool ws sort",
 
 		/** 發布後執行 */
@@ -140,6 +140,6 @@ export function defaultWorkspaceRootScripts()
 		"postpublishOnly:ws-root-changelog": "ynpx ws-root-changelog & git add ./CHANGELOG.md & git commit ./CHANGELOG.md -m \"chore(changelog): update changelog toc in workspaces root\" & echo update changelog toc in workspaces root",
 
 		/** TypeScript 設定顯示 */
-		"tsc:showConfig": "ynpx get-current-tsconfig -p",
+		"tsc:showConfig": EnumScriptsEntry.TSC_SHOW_CONFIG,
 	}
 }

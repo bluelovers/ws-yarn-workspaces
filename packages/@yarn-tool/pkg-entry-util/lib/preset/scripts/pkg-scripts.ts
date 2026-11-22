@@ -41,7 +41,7 @@ export function defaultPkgScripts()
 		"test:node:bin:coverage": "node --run test:node:bin -- --experimental-test-coverage --",
 
 		"test:tsd": "ynpx tsd",
-		"tsc:showConfig": "ynpx get-current-tsconfig -p",
+		"tsc:showConfig": EnumScriptsEntry.TSC_SHOW_CONFIG,
 	}
 }
 
@@ -97,7 +97,7 @@ export function defaultPkgNotOldExists()
 		// "review": "node --run review:coverage",
 		// "review:test": "yarn run lint && yarn run test",
 		// "review:coverage": "yarn run lint && yarn run coverage",
-		"sort-package-json": "yarn-tool sort",
+		"sort-package-json": EnumScriptsEntry.SORT_PACKAGE_JSON,
 		"tsc:default": "tsc -p tsconfig.json",
 		// "tsc:esm": "tsc -p tsconfig.esm.json",
 	}
