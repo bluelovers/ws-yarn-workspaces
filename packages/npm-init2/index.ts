@@ -42,13 +42,10 @@ import { consoleLogger as console } from 'debug-color2/logger';
 import { nameExistsInWorkspaces } from 'ws-pkg-list/lib/nameExistsInWorkspaces';
 import { fillPkgHostedInfo } from '@yarn-tool/pkg-hosted-info';
 import { setup as setupTsdx } from '@yarn-tool/setup-module-env/lib/preset/tsdx/index';
-import { fillDummyScripts } from '@yarn-tool/pkg-entry-util/lib/preset/scripts/dummy';
-import { defaultRootScripts } from '@yarn-tool/pkg-entry-util/lib/preset/scripts/root-scripts';
-import { defaultPkgNotOldExists } from '@yarn-tool/pkg-entry-util/lib/preset/scripts/pkg-scripts';
+import { createSharedScriptsAuto, fillNewPackageScriptsAuto, removeNoTestSpecifiedScript } from '@yarn-tool/pkg-entry-util/lib/field/scripts-auto';
 import { outputPackageJSONSync } from '@yarn-tool/write-package-json';
 import { getRootCopyStaticFilesAuto } from '@yarn-tool/static-file/lib/root/getRootCopyStaticFiles';
 import { getCopyStaticFilesOptionsByRootData } from '@yarn-tool/static-file/lib/copyStaticFilesByRootData';
-import { EnumScriptsEntry, scriptsEntryIsNoTestSpecified } from '@yarn-tool/pkg-entry-util/lib/field/scripts';
 import { _isAddStaticFilesOrReset } from '@yarn-tool/fix-all/lib/file/staticFiles';
 
 /**
@@ -389,59 +386,9 @@ if (!cp.error)
 		// pkg.data.packageManager ??= "yarn@1.22.19";
 
 		/**
-		 * 共享腳本範本
-		 * Shared script templates
+		 * 共享腳本範本：依專案角色套用對應的預設腳本
 		 */
-		let sharedScript: IPackageJson['scripts'] = {
-			"test": `echo "Error: no test specified"`,
-		};
-
-		/**
-		 * 填充虛擬佔位腳本
-		 * Fill dummy placeholder scripts
-		 */
-		fillDummyScripts(sharedScript);
-
-		/**
-		 * Pre-version 腳本序列
-		 * Pre-version script sequence
-		 */
-		let preScripts: string[] = ["echo preversion"];
-
-		/**
-		 * 設定 Root 專用的 prepublishOnly 腳本
-		 * Set prepublishOnly script for root projects
-		 */
-		if (rootData.isRoot && !rootData.isWorkspace)
-		{
-			sharedScript.prepublishOnly = "yarn run preversion"
-		}
-
-		/**
-		 * 根據專案類型合併對應的腳本範本
-		 * Merge corresponding script templates based on project type
-		 */
-		if (rootData.hasWorkspace)
-		{
-			/**
-			 * Workspaces 專案不添加額外根腳本：根專案的腳本由 workspaces 設定管理
-			 * Workspace projects get no extra root scripts: root scripts are managed by the workspace setup
-			 */
-		}
-		else if (rootData.isRoot)
-		{
-			sharedScript = {
-				...sharedScript,
-				...defaultRootScripts(),
-			}
-		}
-
-		/**
-		 * 組合 Pre-version 腳本
-		 * Compose pre-version scripts
-		 */
-		preScripts.push(EnumScriptsEntry.preversion);
-		sharedScript.preversion = preScripts.join(' && ')
+		let sharedScript = createSharedScriptsAuto(rootData);
 
 		/**
 		 * 初始化 scripts 欄位（如果不存在）
@@ -459,10 +406,7 @@ if (!cp.error)
 			 * 如果現有腳本是預設的無測試提示，且我們有測試腳本，則刪除舊的
 			 * If existing script is default no-test message and we have a test script, remove old one
 			 */
-			if (scriptsEntryIsNoTestSpecified(pkg.data.scripts?.test) && sharedScript.test?.length > 0)
-			{
-				delete pkg.data.scripts!.test
-			}
+			removeNoTestSpecifiedScript(pkg.data.scripts);
 
 			/**
 			 * 如果根專案使用 Jest，設定對應的測試腳本
@@ -477,16 +421,7 @@ if (!cp.error)
 			 * 合併預設腳本到新 Package
 			 * Merge default scripts to new package
 			 */
-			Object
-				.entries({
-					...defaultPkgNotOldExists(),
-					...sharedScript,
-				})
-				.forEach(([k, v]) =>
-				{
-					pkg.data.scripts[k] ??= v;
-				})
-			;
+			pkg.data.scripts = fillNewPackageScriptsAuto(pkg.data.scripts, sharedScript);
 		}
 		else
 		{

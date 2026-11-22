@@ -1,6 +1,5 @@
 import { IPackageJson } from '@ts-type/package-dts/package-json';
-import { defaultWorkspaceRootScripts } from '@yarn-tool/pkg-entry-util/lib/preset/scripts/ws-root-scripts';
-import { fillDummyScripts } from '@yarn-tool/pkg-entry-util/lib/preset/scripts/dummy';
+import { createWorkspaceRootScripts } from '@yarn-tool/pkg-entry-util/lib/field/scripts-auto';
 // @ts-ignore
 import { dependencies, devDependencies, peerDependencies } from './package.demo.json';
 import _pkg from '../package.json';
@@ -25,7 +24,7 @@ export function getDefaultPackageJson(name?: string): IPackageJson
 		keywords: [
 			"create-by-yarn-tool",
 		],
-		"scripts": defaultWorkspaceRootScripts(),
+		"scripts": createWorkspaceRootScripts(),
 		dependencies,
 		devDependencies,
 		peerDependencies,
@@ -63,9 +62,6 @@ export function getDefaultPackageJson(name?: string): IPackageJson
 			})
 		;
 	}
-
-	/** 補上 workspaces 專用的預設腳本（已存在的腳本不會被覆蓋）。 */
-	fillDummyScripts(json.scripts, 'workspaces');
 
 	return json;
 }

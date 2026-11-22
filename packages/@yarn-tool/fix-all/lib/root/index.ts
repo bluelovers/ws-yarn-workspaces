@@ -16,8 +16,7 @@ import { npmHostedGitInfoLazy } from '@yarn-tool/pkg-git-info';
 import { PackageJsonLoader } from 'npm-package-json-loader';
 import { WorkspacesScope } from '@yarn-tool/ws-scope';
 import { sortPackageJson } from 'sort-package-json3';
-import { defaultWorkspaceRootScripts } from '@yarn-tool/pkg-entry-util/lib/preset/scripts/ws-root-scripts';
-import { fillDummyScripts } from '@yarn-tool/pkg-entry-util/lib/preset/scripts/dummy';
+import { fixWsRootScriptsAuto } from '@yarn-tool/pkg-entry-util/lib/field/scripts-auto';
 import { _checkDependenciesExistsAll } from '@yarn-tool/pkg-deps-add';
 import type { INpmAutoFixAll } from '../../index';
 
@@ -119,16 +118,10 @@ export function _fixWsRoot(options: ITSRequiredPick<IFillPkgHostedInfoOptions, '
 	});
 
 	/**
-	 * noScripts 時完全略過預設腳本補齊；
-	 * 否則只在腳本不存在（??=）時才填入預設值，避免覆蓋使用者自訂的同名腳本
+	 * noScripts 時略過預設腳本補齊；
+	 * 否則只填入尚不存在的腳本，避免覆蓋使用者自訂的同名腳本
 	 */
-	if (!options.noScripts)
-	{
-		Object.entries(fillDummyScripts(defaultWorkspaceRootScripts())).forEach(([key, value]) =>
-		{
-			runtime.root_pkg_json.data.scripts[key] ??= value;
-		});
-	}
+	runtime.root_pkg_json.data.scripts = fixWsRootScriptsAuto(runtime.root_pkg_json.data.scripts, options);
 
 	/**
 	 * 這些是 workspace 根目錄常見的共用開發依賴，

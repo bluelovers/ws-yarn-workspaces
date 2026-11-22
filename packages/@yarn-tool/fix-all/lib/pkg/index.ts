@@ -27,10 +27,8 @@ import { normalizeDepsValue } from '@yarn-tool/normalize-deps-value';
 import { getCopyStaticFilesOptionsByRootData } from '@yarn-tool/static-file/lib/copyStaticFilesByRootData';
 import { copyStaticFiles } from '@yarn-tool/static-file';
 import { _readIgnoreFilesSnapshot } from '@yarn-tool/static-file/lib/mergeIgnoreFiles';
-import { defaultPkgScripts } from '@yarn-tool/pkg-entry-util/lib/preset/scripts/pkg-scripts';
+import { fixPkgScriptsAuto, removeNoTestSpecifiedScript } from '@yarn-tool/pkg-entry-util/lib/field/scripts-auto';
 import { pathIsSame } from 'path-is-same';
-import { isDummyEchoMaybeOrEmpty } from '@yarn-tool/pkg-entry-util/lib/util/scripts/dummy';
-import { EnumScriptsEntry, scriptsEntryIsNoTestSpecified } from '@yarn-tool/pkg-entry-util/lib/field/scripts';
 import { isTsdxPackage } from '@yarn-tool/setup-module-env/lib/preset/tsdx/is-tsdx';
 import { fixTsdxPackage } from '@yarn-tool/setup-module-env/lib/preset/tsdx/fix';
 import { _resetStaticFiles } from '../file/reset';
@@ -121,7 +119,7 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		pkg: row.location,
 	});
 
-	const { isRoot, isWorkspace } = _rootDataFake;
+	const { isRoot } = _rootDataFake;
 
 	// 載入 package.json / Load package.json
 	const pkg = new PackageJsonLoader(row.manifestLocation);
@@ -216,10 +214,7 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		branch,
 	});
 
-	if (scriptsEntryIsNoTestSpecified(pkg.data.scripts?.test))
-	{
-		delete pkg.data.scripts!.test
-	}
+	removeNoTestSpecifiedScript(pkg.data.scripts);
 
 	// 若適用則修復 tsdx 套件 / Fix tsdx package if applicable
 	if (isTsdxPackage(pkg.data))
@@ -247,48 +242,16 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 	;
 
 	/**
-	 * 預設腳本補齊：noScripts 時略過 defaultPkgScripts()，僅確保 scripts 物件存在，
-	 * 避免後續 scripts 欄位存取落入 undefined；否則以預設腳本為底、既有腳本優先合併
+	 * 依 rootData 角色補齊預設腳本並修復非根套件的 preversion
 	 */
-	if (options.noScripts)
-	{
-		pkg.data.scripts ??= {};
-	}
-	else
-	{
-		pkg.data.scripts = {
-			...defaultPkgScripts(),
-			...(pkg.data.scripts ?? {}),
-		};
-	}
+	pkg.data.scripts = fixPkgScriptsAuto(pkg.data.scripts, _rootDataFake, options);
 
-	// 處理根套件與非根套件 / Handle root vs non-root packages
-	if (isRoot)
+	/**
+	 * 非根套件：移除只在專案根目錄有意義的 packageManager 欄位
+	 */
+	if (!isRoot && pkg.data['packageManager'])
 	{
-		if (isWorkspace)
-		{
-			// Workspace 根套件 - 無特殊處理 / Workspace root - no special handling
-		}
-		else
-		{
-			// 單一套件根 - 無特殊處理 / Single package root - no special handling
-		}
-	}
-	else
-	{
-		// 非根套件：修復 preversion 腳本並移除 packageManager
-		// Non-root package: fix preversion script and remove packageManager
-		if (!pkg.data.scripts['_preversion']?.length && isDummyEchoMaybeOrEmpty(pkg.data.scripts.preversion))
-		{
-			pkg.data.scripts.preversion = EnumScriptsEntry.preversion;
-		}
-
-		// 從非根套件移除 packageManager 欄位
-		// Remove packageManager field from non-root packages
-		if (pkg.data['packageManager'])
-		{
-			delete pkg.data['packageManager'];
-		}
+		delete pkg.data['packageManager'];
 	}
 
 	// 排序並寫入 package.json / Sort and write package.json
