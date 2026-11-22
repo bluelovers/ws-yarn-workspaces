@@ -1,19 +1,3 @@
-/**
- * @yarn-tool/fix-ws-versions 原生測試（node:test + 快照）
- * Native tests for @yarn-tool/fix-ws-versions (node:test + snapshots)
- *
- * - 所有輸入皆為記憶體內建構的假資料，不讀取、不修改任何實際環境檔案。
- *   All inputs are in-memory fixtures; no real environment file is read or modified.
- * - 所有測試共用同一組基底測試資料 {@link createListable}；
- *   測試之間的差異只來自「取用哪一列」與「傳入哪些選項」，而非各自定義資料。
- *   Every test shares one base fixture {@link createListable}; the difference between tests
- *   comes only from which row is taken and which options are passed, never from re-defined data.
- * - 每個 t.assert.snapshot() 都搭配 t.assert.partialDeepStrictEqual() 進行驗證，
- *   避免快照被 --test-update-snapshots 自動更新後失去攔截效果。
- *   Every t.assert.snapshot() is paired with t.assert.partialDeepStrictEqual(), so a snapshot
- *   silently re-written by --test-update-snapshots cannot swallow a regression.
- */
-
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
@@ -34,18 +18,15 @@ import type { IListableRowExtraWithDeps } from 'ws-pkg-list/lib/types';
 
 /**
  * 基底測試資料（唯一的資料來源，所有測試共用）
- * The one base fixture shared by every test
  *
  * 同時包含「有 Workspace protocol」與「無 protocol」的依賴引用：
- * Both Workspace-protocol and plain (non-protocol) dependency references are present:
  *
- * - `[0] @demo/a` 無依賴，永遠落在 others / no dependencies, always lands in `others`
- * - `[1] @demo/b` 無 protocol 且已與實際版本相符 / plain range, already aligned
- * - `[2] @demo/c` 只有萬用字元與非 workspace 套件（lodash）/ only a wildcard and a non-workspace package
- * - `[3] @demo/d` 無 protocol、過時的 1.x 引用 / plain, stale 1.x reference
+ * - `[0] @demo/a` 無依賴，永遠落在 others
+ * - `[1] @demo/b` 無 protocol 且已與實際版本相符
+ * - `[2] @demo/c` 只有萬用字元與非 workspace 套件（lodash）
+ * - `[3] @demo/d` 無 protocol、過時的 1.x 引用
  * - `[4] @demo/app` 主要引用者：無 protocol（含過時與非 workspace）+ 有 protocol
- *   （bare operator、明確版本、過時版本）/ the main referencer: plain refs (stale + non-workspace)
- *   and protocol refs (bare operators, explicit version, stale version)
+ *   （bare operator、明確版本、過時版本）
  */
 function createListable(): IListableRowExtraWithDeps[]
 {
@@ -66,7 +47,7 @@ function createListable(): IListableRowExtraWithDeps[]
 			manifestLocation: 'packages/b/package.json',
 			prefix: 'packages/b',
 			dependencies: {
-				// 無 protocol、已與實際版本相符 / plain, already aligned
+				// 無 protocol、已與實際版本相符
 				'@demo/a': '1.5.0',
 			},
 		},
@@ -78,9 +59,9 @@ function createListable(): IListableRowExtraWithDeps[]
 			manifestLocation: 'packages/c/package.json',
 			prefix: 'packages/c',
 			dependencies: {
-				// 萬用字元 → 跳過 / wildcard → skipped
+				// 萬用字元 → 跳過
 				'@demo/a': '*',
-				// 非 workspace → 忽略 / non-workspace → ignored
+				// 非 workspace → 忽略
 				'lodash': '^4.17.21',
 			},
 		},
@@ -104,34 +85,34 @@ function createListable(): IListableRowExtraWithDeps[]
 			manifestLocation: 'packages/app/package.json',
 			prefix: 'packages/app',
 			dependencies: {
-				// 無 protocol、過時的 1.x 引用 / plain, stale 1.x references
+				// 無 protocol、過時的 1.x 引用
 				'@demo/a': '1.0.0',
 				'@demo/b': '^1.0.0',
 				'@demo/c': '>=1.0.0',
-				// 非 workspace → 忽略 / non-workspace → ignored
+				// 非 workspace → 忽略
 				'lodash': '^4.17.21',
 			},
 			devDependencies: {
-				// 有 protocol、bare operator / with protocol, bare operators
+				// 有 protocol、bare operator
 				'@demo/a': 'workspace:*',
 				'@demo/b': 'workspace:^',
 				'@demo/c': 'workspace:~',
-				// 有 protocol 但非 workspace → 忽略 / with protocol but non-workspace → ignored
+				// 有 protocol 但非 workspace → 忽略
 				'lodash': 'workspace:^4.17.21',
 			},
 			peerDependencies: {
-				// 有 protocol、明確版本且已相符 / with protocol, explicit, already aligned
+				// 有 protocol、明確版本且已相符
 				'@demo/a': 'workspace:^1.5.0',
-				// 有 protocol、明確版本但過時 / with protocol, explicit, stale
+				// 有 protocol、明確版本但過時
 				'@demo/b': 'workspace:^1.0.0',
-				// 萬用字元 → 跳過 / wildcard → skipped
+				// 萬用字元 → 跳過
 				'@demo/c': '*',
 			},
 		},
 	];
 }
 
-/** 基底資料中的套件名稱順序 / package name order of the base fixture */
+/** 基底資料中的套件名稱順序 */
 const NAMES = [
 	'@demo/a',
 	'@demo/b',
@@ -171,12 +152,12 @@ describe('handleRuntimeCache', () =>
 	it('from record: keeps given record and fills names / map', (t) =>
 	{
 		const listable = createListable();
-		// 取自基底資料，而非另行定義 / taken from the base fixture instead of re-defined
+		// 取自基底資料，而非另行定義
 		const record = { '@demo/a': listable[0] };
 
 		const cache = handleRuntimeCache({ record });
 
-		// 提供的 record 應原樣保留（不重新建構）/ the given record must be kept as-is
+		// 提供的 record 應原樣保留（不重新建構）
 		assert.strictEqual(cache.record, record);
 		assert.strictEqual(cache.listable, undefined);
 
@@ -235,7 +216,7 @@ describe('fixPkgDepsVersionsCore', () =>
 	it('updates internal dep version to current and records data', (t) =>
 	{
 		const listable = createListable();
-		// 基底資料 [3]：無 protocol、過時的 1.x 引用 / base fixture [3]: plain stale 1.x reference
+		// 基底資料 [3]：無 protocol、過時的 1.x 引用
 		const row = { dependencies: { ...listable[3].dependencies! } };
 
 		const result = fixPkgDepsVersionsCore(row, { listable });
@@ -260,12 +241,12 @@ describe('fixPkgDepsVersionsCore', () =>
 	it('leaves row untouched when version already matches', (t) =>
 	{
 		const listable = createListable();
-		// 基底資料 [1]：已相符的 plain 引用 / base fixture [1]: aligned plain reference
+		// 基底資料 [1]：已相符的 plain 引用
 		const row = { dependencies: { ...listable[1].dependencies! } };
 
 		const result = fixPkgDepsVersionsCore(row, { listable });
 
-		// 沒有任何變更時 changed 不會被賦值 / `changed` is never assigned when nothing changed
+		// 沒有任何變更時 changed 不會被賦值
 		assert.strictEqual(result.changed, undefined);
 
 		const snapshot = {
@@ -285,7 +266,7 @@ describe('fixPkgDepsVersionsCore', () =>
 	it('skips wildcard and non-workspace deps without throwing', (t) =>
 	{
 		const listable = createListable();
-		// 基底資料 [2]：只有萬用字元與非 workspace 套件 / base fixture [2]: wildcard + non-workspace only
+		// 基底資料 [2]：只有萬用字元與非 workspace 套件
 		const row = { dependencies: { ...listable[2].dependencies! } };
 
 		const result = fixPkgDepsVersionsCore(row, { listable });
@@ -318,7 +299,6 @@ describe('fixPkgDepsVersionsCore', () =>
 		const cache = { record };
 
 		// 兩次呼叫都取自基底資料 [4] 的不同依賴欄位
-		// both calls take a different dependency field of base fixture [4]
 		const peerRow = { peerDependencies: { ...listable[4].peerDependencies! } };
 		const depRow = { dependencies: { ...listable[4].dependencies! } };
 
@@ -327,7 +307,7 @@ describe('fixPkgDepsVersionsCore', () =>
 
 		assert.strictEqual(first.changed, true);
 		assert.strictEqual(second.changed, true);
-		// 同一份 cache 會被重複使用 / the same cache is reused across calls
+		// 同一份 cache 會被重複使用
 		assert.strictEqual(second.map, first.map);
 
 		const snapshot = {
@@ -377,7 +357,7 @@ describe('fixWsVersionsCore', () =>
 		t.assert.snapshot(result);
 		t.assert.partialDeepStrictEqual(result, {
 			names: NAMES,
-			// 有過時引用的列會被標記變更 / rows holding stale references are marked changed
+			// 有過時引用的列會被標記變更
 			changed: [{ name: '@demo/d' }, { name: '@demo/app' }],
 			others: [{ name: '@demo/a' }, { name: '@demo/b' }, { name: '@demo/c' }],
 			data: {
@@ -388,7 +368,6 @@ describe('fixWsVersionsCore', () =>
 		});
 
 		// 已相符、萬用字元與非 workspace 套件不應被改寫
-		// aligned / wildcard / non-workspace references must stay untouched
 		t.assert.partialDeepStrictEqual(listable[1].dependencies, { '@demo/a': '1.5.0' });
 		t.assert.partialDeepStrictEqual(listable[2].dependencies, {
 			'@demo/a': '*',
@@ -396,7 +375,6 @@ describe('fixWsVersionsCore', () =>
 		});
 
 		// 無 protocol 的過時引用會同步為實際版本
-		// stale plain references are synced to the actual versions
 		t.assert.partialDeepStrictEqual(listable[3].dependencies, { '@demo/a': '^1.5.0' });
 		t.assert.partialDeepStrictEqual(listable[4].dependencies, {
 			'@demo/a': '1.5.0',
@@ -415,7 +393,6 @@ describe('fixWsVersionsCore', () =>
 
 		assert.strictEqual(second.cwd, undefined);
 		// 空陣列無法由 partialDeepStrictEqual 察覺多餘元素，故另行檢查長度
-		// an empty array cannot be caught by partialDeepStrictEqual, so the length is checked separately
 		assert.strictEqual(second.changed.length, 0);
 
 		t.assert.snapshot(second);
@@ -429,7 +406,6 @@ describe('fixWsVersionsCore', () =>
 				{ name: '@demo/app' },
 			],
 			// 每次呼叫都會建立新的 map，第二次呼叫沒有任何變更 → data 為空
-			// every call builds a fresh map, and the second run changes nothing → data stays empty
 			data: {},
 		});
 	});
@@ -438,10 +414,8 @@ describe('fixWsVersionsCore', () =>
 /**
  * 套件實際版本為 1.5.0 / 2.1.0 / 3.0.0，
  * 但作為依賴被引用時仍寫著 1.0.0 / ^1.0.0 / >=1.0.0 的狀況。
- * Packages are at 1.5.0 / 2.1.0 / 3.0.0 while referenced as 1.0.0 / ^1.0.0 / >=1.0.0.
  *
  * 資料同樣取自基底測試資料的 `@demo/app`。
- * The data also comes from the base fixture's `@demo/app`.
  */
 describe('stale 1.x references to newer workspace versions', () =>
 {
@@ -449,7 +423,6 @@ describe('stale 1.x references to newer workspace versions', () =>
 	{
 		const listable = createListable();
 		// 基底資料 [4]：三種過時範圍寫法 + 非 workspace 套件
-		// base fixture [4]: three stale range shapes plus a non-workspace package
 		const row = { dependencies: { ...listable[4].dependencies! } };
 
 		const result = fixPkgDepsVersionsCore(row, { listable });
@@ -484,14 +457,12 @@ describe('stale 1.x references to newer workspace versions', () =>
 
 /**
  * Workspace protocol 公用邏輯：偵測 / 預設值 / 順向轉換 / 逆向轉換
- * Shared Workspace protocol logic: detect / defaults / forward conversion / reverse conversion
  *
  * 版本值一律取自基底測試資料，確保與其他測試同源。
- * Version values always come from the base fixture so they stay on one source of truth.
  */
 describe('workspace protocol shared helpers', () =>
 {
-	/** 基底測試資料中的實際版本 / the actual version held by the base fixture */
+	/** 基底測試資料中的實際版本 */
 	const version = createListable()[0].version;
 
 	it('getWorkspaceProtocol: default and swappable', () =>
@@ -669,10 +640,8 @@ describe('workspace protocol shared helpers', () =>
 
 /**
  * fixPkgDepsVersionsCore 對 Workspace protocol 的處理
- * fixPkgDepsVersionsCore handling of the Workspace protocol
  *
  * 每個案例都取自基底測試資料 `@demo/app` 的依賴欄位，差異只來自傳入的選項。
- * Every case takes a dependency field of the base fixture's `@demo/app`; only the options differ.
  */
 describe('fixPkgDepsVersionsCore with workspace protocol', () =>
 {
@@ -680,7 +649,6 @@ describe('fixPkgDepsVersionsCore with workspace protocol', () =>
 	{
 		const listable = createListable();
 		// 基底資料 [4] 的 devDependencies：bare operator + 非 workspace
-		// base fixture [4] devDependencies: bare operators plus a non-workspace entry
 		const row = { dependencies: { ...listable[4].devDependencies! } };
 
 		const result = fixPkgDepsVersionsCore(row, { listable });
@@ -743,7 +711,7 @@ describe('fixPkgDepsVersionsCore with workspace protocol', () =>
 
 		const result = fixPkgDepsVersionsCore(row, { listable }, { saveWorkspaceProtocol: true });
 
-		// bare operator 沒有版本可修復 → 無任何變更 / a bare operator carries no version to fix → nothing changed
+		// bare operator 沒有版本可修復 → 無任何變更
 		assert.strictEqual(result.changed, undefined);
 
 		const snapshot = {
@@ -767,7 +735,6 @@ describe('fixPkgDepsVersionsCore with workspace protocol', () =>
 	{
 		const listable = createListable();
 		// 基底資料 [4] 的 peerDependencies：明確版本（已相符 + 過時）+ 萬用字元
-		// base fixture [4] peerDependencies: explicit versions (aligned + stale) plus a wildcard
 		const row = { dependencies: { ...listable[4].peerDependencies! } };
 
 		const result = fixPkgDepsVersionsCore(row, { listable }, { saveWorkspaceProtocol: true });
@@ -796,7 +763,6 @@ describe('fixPkgDepsVersionsCore with workspace protocol', () =>
 	{
 		const listable = createListable();
 		// 同時帶入無 protocol 與有 protocol 的欄位，兩者都含非 workspace 套件
-		// carries both a plain and a protocol field, each holding a non-workspace package
 		const row = {
 			dependencies: { ...listable[4].dependencies! },
 			devDependencies: { ...listable[4].devDependencies! },
@@ -815,7 +781,7 @@ describe('fixPkgDepsVersionsCore with workspace protocol', () =>
 		t.assert.snapshot(snapshot);
 		t.assert.partialDeepStrictEqual(snapshot, {
 			changed: true,
-			// 無 protocol 的過時引用仍會被同步 / stale plain references are still synced
+			// 無 protocol 的過時引用仍會被同步
 			dependencies: {
 				'@demo/a': '1.5.0',
 				'@demo/b': '^2.1.0',
@@ -823,7 +789,6 @@ describe('fixPkgDepsVersionsCore with workspace protocol', () =>
 				'lodash': '^4.17.21',
 			},
 			// 有 protocol 的 bare operator 被保留、lodash 兩處都不受影響
-			// protocol bare operators are kept and lodash is untouched in both fields
 			devDependencies: {
 				'@demo/a': 'workspace:*',
 				'@demo/b': 'workspace:^',
@@ -836,11 +801,8 @@ describe('fixPkgDepsVersionsCore with workspace protocol', () =>
 
 /**
  * fixWsVersionsCore 傳遞 Workspace protocol 選項
- * fixWsVersionsCore passing the Workspace protocol option through
  *
  * 與 {@link fixWsVersionsCore} 使用同一組基底資料，差異只在於選項如何影響 protocol 欄位與 plain 引用。
- * Uses the same base fixture as {@link fixWsVersionsCore}; only the options differ, and only in how
- * they affect the protocol fields and the plain references.
  */
 describe('fixWsVersionsCore with workspace protocol', () =>
 {
@@ -888,7 +850,6 @@ describe('fixWsVersionsCore with workspace protocol', () =>
 
 		const snapshot = {
 			// 無 protocol 的引用（`@demo/d` 純 plain、`@demo/app` plain + lodash）
-			// plain references (`@demo/d` is plain-only, `@demo/app` holds plain plus lodash)
 			plain: {
 				'@demo/d': listable[3].dependencies,
 				'@demo/app': listable[4].dependencies,
@@ -901,8 +862,6 @@ describe('fixWsVersionsCore with workspace protocol', () =>
 		t.assert.partialDeepStrictEqual(snapshot, {
 			// `saveWorkspaceProtocol` 只負責「保留既有的 workspace:」，
 			// 不會反過來替原本沒有 protocol 的引用補上前綴。
-			// `saveWorkspaceProtocol` only *keeps* an existing `workspace:`; it never back-fills the
-			// prefix onto references that had no protocol to begin with.
 			plain: {
 				'@demo/d': { '@demo/a': '^1.5.0' },
 				'@demo/app': {
@@ -912,14 +871,14 @@ describe('fixWsVersionsCore with workspace protocol', () =>
 					'lodash': '^4.17.21',
 				},
 			},
-			// bare operator 原樣保留 / bare operators are kept as-is
+			// bare operator 原樣保留
 			devDependencies: {
 				'@demo/a': 'workspace:*',
 				'@demo/b': 'workspace:^',
 				'@demo/c': 'workspace:~',
 				'lodash': 'workspace:^4.17.21',
 			},
-			// 明確版本被同步、protocol 前綴保留 / the explicit version is synced while the prefix stays
+			// 明確版本被同步、protocol 前綴保留
 			peerDependencies: {
 				'@demo/a': 'workspace:^1.5.0',
 				'@demo/b': 'workspace:^2.1.0',
@@ -928,7 +887,6 @@ describe('fixWsVersionsCore with workspace protocol', () =>
 		});
 
 		// 無 protocol 的過時引用仍會使同一列被標記變更
-		// stale plain references still mark the same row as changed
 		t.assert.partialDeepStrictEqual(result, {
 			names: NAMES,
 			changed: [{ name: '@demo/d' }, { name: '@demo/app' }],
@@ -939,7 +897,6 @@ describe('fixWsVersionsCore with workspace protocol', () =>
 
 /**
  * handleOptionsFixWsVersions 參數歸一化
- * handleOptionsFixWsVersions argument normalization
  */
 describe('handleOptionsFixWsVersions', () =>
 {
