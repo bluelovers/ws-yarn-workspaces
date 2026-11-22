@@ -24,6 +24,50 @@ export interface IFillScriptsOptions
 }
 
 /**
+ * 統一處理 noScripts 與 scripts 初始化：
+ * noScripts 時略過補齊、僅確保 scripts 物件存在，
+ * 否則建立已初始化的 scripts 後交由 fill 補齊缺失腳本
+ */
+function _fixScriptsAuto(scripts: IPackageJson['scripts'], options: IFillScriptsOptions | undefined, fill: (scripts: IScripts) => void): IScripts
+{
+	if (options?.noScripts)
+	{
+		return scripts ?? {};
+	}
+
+	const _scripts: IScripts = scripts ?? {};
+
+	fill(_scripts);
+
+	return _scripts;
+}
+
+/**
+ * 以 source 補齊尚不存在的腳本鍵（??=），不覆寫既有值
+ */
+function _fillMissingScripts(scripts: IScripts, source: Record<string, string>): IScripts
+{
+	Object
+		.entries(source)
+		.forEach(([key, value]) =>
+		{
+			scripts[key] ??= value;
+		})
+	;
+
+	return scripts;
+}
+
+/**
+ * 取得 workspace 根目錄的預設腳本並補上 dummy 佔位生命週期腳本，
+ * prefix 作為 echo 前綴，用於區分腳本的來源
+ */
+function _workspaceRootScripts(prefix?: string)
+{
+	return fillDummyScripts(defaultWorkspaceRootScripts(), prefix);
+}
+
+/**
  * 移除「未指定測試」的佔位 test 腳本
  *
  * 佔位訊息代表測試尚未設定，留著會掩蓋後續補上的真實測試腳本
@@ -49,36 +93,25 @@ export function removeNoTestSpecifiedScript(scripts: IPackageJson['scripts'])
  * @param options - 補齊選項
  * @returns 補齊後的 scripts
  */
-export function fixPkgScriptsAuto(scripts: IPackageJson['scripts'], rootData: IFindRootReturnType, options?: IFillScriptsOptions)
+export function fixPkgScriptsAuto(scripts: IPackageJson['scripts'], rootData: IFindRootReturnType, options?: IFillScriptsOptions): IScripts
 {
-	/**
-	 * noScripts 時略過預設腳本，僅確保 scripts 物件存在，
-	 * 避免後續 scripts 欄位存取落入 undefined
-	 */
-	if (options?.noScripts)
+	return _fixScriptsAuto(scripts, options, (_scripts) =>
 	{
-		return scripts ?? {};
-	}
+		/**
+		 * 預設腳本僅補上尚不存在的鍵，
+		 * 讓使用者自訂的同名腳本不被預設值覆蓋
+		 */
+		_fillMissingScripts(_scripts, defaultPkgScripts());
 
-	/**
-	 * 以預設腳本為底、既有腳本優先合併，
-	 * 讓使用者自訂的同名腳本不被預設值覆蓋
-	 */
-	const _scripts: IScripts = {
-		...defaultPkgScripts(),
-		...(scripts ?? {}),
-	};
-
-	/**
-	 * 非根套件：preversion 缺失或僅是 dummy echo 時，
-	 * 補上會實際執行測試的 preversion，避免發布前未經驗證
-	 */
-	if (!rootData.isRoot && !_scripts['_preversion']?.length && isDummyEchoMaybeOrEmpty(_scripts.preversion))
-	{
-		_scripts.preversion = EnumScriptsEntry.preversion;
-	}
-
-	return _scripts;
+		/**
+		 * 非根套件：preversion 缺失或僅是 dummy echo 時，
+		 * 補上會實際執行測試的 preversion，避免發布前未經驗證
+		 */
+		if (!rootData.isRoot && !_scripts['_preversion']?.length && isDummyEchoMaybeOrEmpty(_scripts.preversion))
+		{
+			_scripts.preversion = EnumScriptsEntry.preversion;
+		}
+	});
 }
 
 /**
@@ -92,22 +125,10 @@ export function fixPkgScriptsAuto(scripts: IPackageJson['scripts'], rootData: IF
  */
 export function fixWsRootScriptsAuto(scripts: IPackageJson['scripts'], options?: IFillScriptsOptions): IScripts
 {
-	if (options?.noScripts)
+	return _fixScriptsAuto(scripts, options, (_scripts) =>
 	{
-		return scripts ?? {};
-	}
-
-	const _scripts: IScripts = scripts ?? {};
-
-	Object
-		.entries(fillDummyScripts(defaultWorkspaceRootScripts()))
-		.forEach(([key, value]) =>
-		{
-			_scripts[key] ??= value;
-		})
-	;
-
-	return _scripts;
+		_fillMissingScripts(_scripts, _workspaceRootScripts());
+	});
 }
 
 /**
@@ -120,7 +141,7 @@ export function fixWsRootScriptsAuto(scripts: IPackageJson['scripts'], options?:
  */
 export function createWorkspaceRootScripts()
 {
-	return fillDummyScripts(defaultWorkspaceRootScripts(), 'workspaces');
+	return _workspaceRootScripts('workspaces');
 }
 
 /**
@@ -189,20 +210,10 @@ export function createSharedScriptsAuto(rootData: IFindRootReturnType)
  * @param sharedScript - 共用 scripts 模板
  * @returns 補齊後的 scripts
  */
-export function fillNewPackageScriptsAuto(scripts: IPackageJson['scripts'], sharedScript: IPackageJson['scripts'])
+export function fillNewPackageScriptsAuto(scripts: IPackageJson['scripts'], sharedScript: IPackageJson['scripts']): IScripts
 {
-	const _scripts: IScripts = scripts ?? {};
-
-	Object
-		.entries({
-			...defaultPkgNotOldExists(),
-			...sharedScript,
-		})
-		.forEach(([key, value]) =>
-		{
-			_scripts[key] ??= value;
-		})
-	;
-
-	return _scripts;
+	return _fillMissingScripts(scripts ?? {}, {
+		...defaultPkgNotOldExists(),
+		...sharedScript,
+	});
 }
