@@ -77,5 +77,7 @@ export function fillDummyScripts<T extends Record<string, string>>(scripts?: T, 
 		// 'pretest',
 		'ci:build',
 		'ci:install',
+
+		'prepublishOnly:lerna',
 	] as const);
 }

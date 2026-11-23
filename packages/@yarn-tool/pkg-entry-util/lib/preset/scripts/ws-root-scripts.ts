@@ -84,6 +84,8 @@ export function defaultWorkspaceRootScripts()
 		/** Fix after version bump */
 		"postversion": "yarn-tool fix-all --noStaticFiles",
 
+		'version': 'node --run prepublishOnly:lerna',
+
 		/** Lerna publish */
 		"lerna:publish": bumpVersion(),
 
@@ -140,6 +142,6 @@ export function defaultWorkspaceRootScripts()
 		"postpublishOnly:ws-root-changelog": "ynpx ws-root-changelog & git add ./CHANGELOG.md & git commit ./CHANGELOG.md -m \"chore(changelog): update changelog toc in workspaces root\" & echo update changelog toc in workspaces root",
 
 		/** TypeScript 設定顯示 */
-		"tsc:showConfig": EnumScriptsEntry.TSC_SHOW_CONFIG,
+		// "tsc:showConfig": EnumScriptsEntry.TSC_SHOW_CONFIG,
 	}
 }

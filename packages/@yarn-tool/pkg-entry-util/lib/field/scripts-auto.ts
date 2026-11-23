@@ -127,7 +127,7 @@ export function fixWsRootScriptsAuto(scripts: IPackageJson['scripts'], options?:
 {
 	return _fixScriptsAuto(scripts, options, (_scripts) =>
 	{
-		_fillMissingScripts(_scripts, _workspaceRootScripts());
+		_fillMissingScripts(_scripts, _workspaceRootScripts('workspaces'));
 	});
 }
 
@@ -172,15 +172,15 @@ export function createSharedScriptsAuto(rootData: IFindRootReturnType)
 	 */
 	if (rootData.isRoot && !rootData.isWorkspace)
 	{
-		sharedScript.prepublishOnly = "yarn run preversion";
+		sharedScript.prepublishOnly = "node --run preversion";
 	}
 
 	if (rootData.hasWorkspace)
 	{
-		/**
-		 * Workspaces 專案不添加額外根腳本：根專案的腳本由 workspaces 設定管理
-		 * Workspace projects get no extra root scripts: root scripts are managed by the workspace setup
-		 */
+		if (rootData.isPkg)
+		{
+			sharedScript.version = 'node --run prepublishOnly:lerna';
+		}
 	}
 	else if (rootData.isRoot)
 	{
