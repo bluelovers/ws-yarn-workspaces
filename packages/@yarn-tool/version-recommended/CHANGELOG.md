@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.34](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/version-recommended@3.0.33...@yarn-tool/version-recommended@3.0.34) (2026-11-23)
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/fix-all:** 將 noScripts 選項更名為 noFillScripts 以符合命名規範 ([3d6805d](https://github.com/bluelovers/ws-yarn-workspaces/commit/3d6805d9c918b4b75ad92f09e16b19118493e1a2))
+
+
+### 🔖　Miscellaneous
+
+* . ([9c9eaf5](https://github.com/bluelovers/ws-yarn-workspaces/commit/9c9eaf51d3f3e778b6a019f8c519043a09bf0e99))
+* . ([5a432df](https://github.com/bluelovers/ws-yarn-workspaces/commit/5a432df3d6a077ed95d70c4f244b2d7213643947))
+
+
 ## [3.0.33](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/version-recommended@3.0.32...@yarn-tool/version-recommended@3.0.33) (2026-11-20)
 
 

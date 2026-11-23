@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.0.24](https://github.com/bluelovers/ws-yarn-workspaces/compare/cache-path@4.0.23...cache-path@4.0.24) (2026-11-23)
+
+**Note:** Version bump only for package cache-path
+
+
+
+
+
 ## [4.0.23](https://github.com/bluelovers/ws-yarn-workspaces/compare/cache-path@4.0.22...cache-path@4.0.23) (2026-11-17)
 
 

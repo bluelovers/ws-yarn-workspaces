@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.27](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fix-ws-versions@3.0.26...@yarn-tool/fix-ws-versions@3.0.27) (2026-11-23)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([9c9eaf5](https://github.com/bluelovers/ws-yarn-workspaces/commit/9c9eaf51d3f3e778b6a019f8c519043a09bf0e99))
+* . ([f0143f7](https://github.com/bluelovers/ws-yarn-workspaces/commit/f0143f73378de36f895509ee0adfa5c766cedbca))
+* . ([5a432df](https://github.com/bluelovers/ws-yarn-workspaces/commit/5a432df3d6a077ed95d70c4f244b2d7213643947))
+
+
 ## [3.0.26](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fix-ws-versions@3.0.25...@yarn-tool/fix-ws-versions@3.0.26) (2026-11-17)
 
 

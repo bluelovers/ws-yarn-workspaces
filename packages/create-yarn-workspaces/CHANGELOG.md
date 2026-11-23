@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.54](https://github.com/bluelovers/ws-yarn-workspaces/compare/create-yarn-workspaces@3.0.53...create-yarn-workspaces@3.0.54) (2026-11-23)
+
+
+### BREAKING CHANGES
+
+* **@yarn-tool/pkg-entry-util:** 新增自動化腳本處理邏輯並整合至各工具模組
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/pkg-entry-util:** 新增自動化腳本處理邏輯並整合至各工具模組 ([20a533e](https://github.com/bluelovers/ws-yarn-workspaces/commit/20a533e36b08d5a797dbdd6ee1df0f615af64ba9))
+
+
+### 🔖　Miscellaneous
+
+* . ([9c9eaf5](https://github.com/bluelovers/ws-yarn-workspaces/commit/9c9eaf51d3f3e778b6a019f8c519043a09bf0e99))
+
+
 ## [3.0.53](https://github.com/bluelovers/ws-yarn-workspaces/compare/create-yarn-workspaces@3.0.52...create-yarn-workspaces@3.0.53) (2026-11-20)
 
 **Note:** Version bump only for package create-yarn-workspaces

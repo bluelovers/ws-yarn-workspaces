@@ -3,6 +3,40 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.35](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.34...@yarn-tool/pkg-entry-util@3.0.35) (2026-11-23)
+
+
+### BREAKING CHANGES
+
+* **@yarn-tool/pkg-entry-util:** 新增自動化腳本處理邏輯並整合至各工具模組
+
+
+
+### ✨　Features
+
+* **@yarn-tool/pkg-entry-util:** 優化腳本自動補齊邏輯並整合 lerna 版本管理 ([b9c3a9a](https://github.com/bluelovers/ws-yarn-workspaces/commit/b9c3a9a96607c58c4dcb4a20c1888cfd3a43534e))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/fix-all:** 將 noScripts 選項更名為 noFillScripts 以符合命名規範 ([3d6805d](https://github.com/bluelovers/ws-yarn-workspaces/commit/3d6805d9c918b4b75ad92f09e16b19118493e1a2))
+* **@yarn-tool/pkg-entry-util:** 重構腳本自動補齊邏輯並提取內部輔助函數 ([7763b0c](https://github.com/bluelovers/ws-yarn-workspaces/commit/7763b0cd794cc8c426a653cdfc41e09ddc6ce7f9))
+* **@yarn-tool/pkg-entry-util:** 新增自動化腳本處理邏輯並整合至各工具模組 ([20a533e](https://github.com/bluelovers/ws-yarn-workspaces/commit/20a533e36b08d5a797dbdd6ee1df0f615af64ba9))
+* **@yarn-tool/pkg-entry-util:** 統一管理腳本命令字串並新增常用指令 ([82d383f](https://github.com/bluelovers/ws-yarn-workspaces/commit/82d383fac06ef1c0a0f70b4e919774e496cc46a4))
+
+
+### 🛠　Build System
+
+* update build ([61f6ad4](https://github.com/bluelovers/ws-yarn-workspaces/commit/61f6ad4c5c5b5301b59f460ab3a8e2a93e1b5f2e))
+
+
+### 🔖　Miscellaneous
+
+* . ([9c9eaf5](https://github.com/bluelovers/ws-yarn-workspaces/commit/9c9eaf51d3f3e778b6a019f8c519043a09bf0e99))
+* . ([eefdbb7](https://github.com/bluelovers/ws-yarn-workspaces/commit/eefdbb71c1306dbf29f92bd08ccbc1b7fe26a03a))
+* . ([9ab838e](https://github.com/bluelovers/ws-yarn-workspaces/commit/9ab838e15e58abf3964e56d5f6e3f1a79fcd195e))
+
+
 ## [3.0.34](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.33...@yarn-tool/pkg-entry-util@3.0.34) (2026-11-20)
 
 

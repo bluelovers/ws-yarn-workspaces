@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.36](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/find-root@2.0.35...@yarn-tool/find-root@2.0.36) (2026-11-23)
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/find-root:** 新增根目錄資料一致性驗證函數 ([2876e70](https://github.com/bluelovers/ws-yarn-workspaces/commit/2876e7099f945f2de4cb850bfe3356ee1b5d1c72))
+
+
+### 🛠　Build System
+
+* update build ([61f6ad4](https://github.com/bluelovers/ws-yarn-workspaces/commit/61f6ad4c5c5b5301b59f460ab3a8e2a93e1b5f2e))
+
+
 ## [2.0.35](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/find-root@2.0.34...@yarn-tool/find-root@2.0.35) (2026-11-17)
 
 **Note:** Version bump only for package @yarn-tool/find-root

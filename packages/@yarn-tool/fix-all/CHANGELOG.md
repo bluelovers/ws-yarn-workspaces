@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.45](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fix-all@3.0.44...@yarn-tool/fix-all@3.0.45) (2026-11-23)
+
+
+### BREAKING CHANGES
+
+* **@yarn-tool/pkg-entry-util:** 新增自動化腳本處理邏輯並整合至各工具模組
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/fix-all:** 將 noScripts 選項更名為 noFillScripts 以符合命名規範 ([3d6805d](https://github.com/bluelovers/ws-yarn-workspaces/commit/3d6805d9c918b4b75ad92f09e16b19118493e1a2))
+* **@yarn-tool/pkg-entry-util:** 新增自動化腳本處理邏輯並整合至各工具模組 ([20a533e](https://github.com/bluelovers/ws-yarn-workspaces/commit/20a533e36b08d5a797dbdd6ee1df0f615af64ba9))
+
+
+### 🔖　Miscellaneous
+
+* . ([9c9eaf5](https://github.com/bluelovers/ws-yarn-workspaces/commit/9c9eaf51d3f3e778b6a019f8c519043a09bf0e99))
+
+
 ## [3.0.44](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fix-all@3.0.43...@yarn-tool/fix-all@3.0.44) (2026-11-20)
 
 
