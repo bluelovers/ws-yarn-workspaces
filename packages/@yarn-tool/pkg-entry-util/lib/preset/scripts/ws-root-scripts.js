@@ -72,6 +72,7 @@ function defaultWorkspaceRootScripts() {
         "preversion": "pnpm run test" /* EnumScriptsEntry.preversion */,
         /** Fix after version bump */
         "postversion": "yarn-tool fix-all --noStaticFiles",
+        'version': 'node --run prepublishOnly:lerna',
         /** Lerna publish */
         "lerna:publish": bumpVersion(),
         /**
@@ -116,7 +117,7 @@ function defaultWorkspaceRootScripts() {
         /** 根目錄變更日誌更新 */
         "postpublishOnly:ws-root-changelog": "ynpx ws-root-changelog & git add ./CHANGELOG.md & git commit ./CHANGELOG.md -m \"chore(changelog): update changelog toc in workspaces root\" & echo update changelog toc in workspaces root",
         /** TypeScript 設定顯示 */
-        "tsc:showConfig": "ynpx get-current-tsconfig -p" /* EnumScriptsEntry.TSC_SHOW_CONFIG */,
+        // "tsc:showConfig": EnumScriptsEntry.TSC_SHOW_CONFIG,
     };
 }
 //# sourceMappingURL=ws-root-scripts.js.map

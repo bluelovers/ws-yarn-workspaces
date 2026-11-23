@@ -96,9 +96,9 @@ export declare function createWorkspaceRootScripts(): {
     "sort-package-json:ws": string;
     postpublishOnly: string;
     "postpublishOnly:ws-root-changelog": string;
-    "tsc:showConfig": EnumScriptsEntry;
     preversion: EnumScriptsEntry;
     postversion: string;
+    version: string;
     "lerna:publish": string;
     "build:all": string;
     "build:since": string;

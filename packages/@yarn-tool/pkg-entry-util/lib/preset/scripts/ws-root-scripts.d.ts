@@ -53,12 +53,11 @@ export declare function defaultWorkspaceRootScripts(): {
     postpublishOnly: string;
     /** 根目錄變更日誌更新 */
     "postpublishOnly:ws-root-changelog": string;
-    /** TypeScript 設定顯示 */
-    "tsc:showConfig": EnumScriptsEntry;
     /** Test before version bump */
     preversion: EnumScriptsEntry;
     /** Fix after version bump */
     postversion: string;
+    version: string;
     /** Lerna publish */
     "lerna:publish": string;
     "build:all": string;

@@ -50,6 +50,4 @@ export declare function defaultRootScripts(): {
     "test:snapshot": string;
     "test:node:bin": string;
     "test:node:bin:coverage": string;
-    "test:tsd": string;
-    "tsc:showConfig": EnumScriptsEntry;
 };

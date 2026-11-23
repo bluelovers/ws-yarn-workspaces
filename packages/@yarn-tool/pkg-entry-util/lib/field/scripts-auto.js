@@ -94,7 +94,7 @@ function fixPkgScriptsAuto(scripts, rootData, options) {
  */
 function fixWsRootScriptsAuto(scripts, options) {
     return _fixScriptsAuto(scripts, options, (_scripts) => {
-        _fillMissingScripts(_scripts, _workspaceRootScripts());
+        _fillMissingScripts(_scripts, _workspaceRootScripts('workspaces'));
     });
 }
 /**
@@ -132,13 +132,12 @@ function createSharedScriptsAuto(rootData) {
      * 讓發布前先跑一次版本遞增流程
      */
     if (rootData.isRoot && !rootData.isWorkspace) {
-        sharedScript.prepublishOnly = "yarn run preversion";
+        sharedScript.prepublishOnly = "node --run preversion";
     }
     if (rootData.hasWorkspace) {
-        /**
-         * Workspaces 專案不添加額外根腳本：根專案的腳本由 workspaces 設定管理
-         * Workspace projects get no extra root scripts: root scripts are managed by the workspace setup
-         */
+        if (rootData.isPkg) {
+            sharedScript.version = 'node --run prepublishOnly:lerna';
+        }
     }
     else if (rootData.isRoot) {
         sharedScript = {

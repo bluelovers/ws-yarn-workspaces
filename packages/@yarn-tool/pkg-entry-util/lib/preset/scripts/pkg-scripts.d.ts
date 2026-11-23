@@ -21,8 +21,6 @@ export declare function defaultPkgScripts(): {
     "test:snapshot": string;
     "test:node:bin": string;
     "test:node:bin:coverage": string;
-    "test:tsd": string;
-    "tsc:showConfig": EnumScriptsEntry;
 };
 /**
  * 新套件預設腳本 / Default scripts for new packages
@@ -31,24 +29,6 @@ export declare function defaultPkgScripts(): {
  * Complete set of scripts for initializing new packages
  *
  * @returns 包含完整開發腳本的物件 / Object containing complete development scripts
- *
- * 額外包含腳本 / Additional scripts:
- * - test:mocha: Mocha 測試執行 / Mocha test execution
- * - test:tsdx: TSDX 測試 / TSDX testing
- * - build:dts:bundle: 建構型別宣告檔 / Build type declaration files
- * - build:dts:copy: 複製型別宣告檔 / Copy type declaration files
- * - build:dts:tsc:emit: TypeScript 型別輸出 / TypeScript type emit
- * - build:dts:tsc: 完整型別建構 / Complete type build
- * - build:tsdx: TSDX 建構 / TSDX build
- * - build:microbundle: Microbundle 建構 / Microbundle build
- * - lint: ESLint 檢查 / ESLint check
- * - lint:eslint: ESLint 執行 / ESLint execution
- * - review: 完整審查流程 / Complete review process
- * - review:test: 測試審查 / Test review
- * - review:coverage: 覆蓋率審查 / Coverage review
- * - sort-package-json: 排序 package.json / Sort package.json
- * - tsc:default: 預設 TypeScript 編譯 / Default TypeScript compilation
- * - tsc:esm: ESM TypeScript 編譯 / ESM TypeScript compilation
  */
 export declare function defaultPkgNotOldExists(): {
     "test:mocha": string;
@@ -67,6 +47,8 @@ export declare function defaultPkgNotOldExists(): {
     "build:microbundle": string;
     "sort-package-json": EnumScriptsEntry;
     "tsc:default": string;
+    "test:tsd": string;
+    "tsc:showConfig": EnumScriptsEntry;
     test: EnumScriptsEntry;
     coverage: string;
     "test:jest": EnumScriptsEntry;
@@ -77,6 +59,4 @@ export declare function defaultPkgNotOldExists(): {
     "test:snapshot": string;
     "test:node:bin": string;
     "test:node:bin:coverage": string;
-    "test:tsd": string;
-    "tsc:showConfig": EnumScriptsEntry;
 };

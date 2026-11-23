@@ -73,6 +73,7 @@ function fillDummyScripts(scripts, prefix) {
         // 'pretest',
         'ci:build',
         'ci:install',
+        'prepublishOnly:lerna',
     ]);
 }
 //# sourceMappingURL=dummy.js.map
