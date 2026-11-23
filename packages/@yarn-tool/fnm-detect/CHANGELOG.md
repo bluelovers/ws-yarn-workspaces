@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.19](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fnm-detect@1.0.18...@yarn-tool/fnm-detect@1.0.19) (2026-11-23)
+
+
+
+### ♻️　Chores
+
+* **deps:** 更新各套件版本管理腳本以整合 prepublishOnly ([94617f9](https://github.com/bluelovers/ws-yarn-workspaces/commit/94617f902eb0a7b3e3c4c4c3fd4318a3668fb852))
+
+
 ## [1.0.18](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fnm-detect@1.0.17...@yarn-tool/fnm-detect@1.0.18) (2026-11-17)
 
 

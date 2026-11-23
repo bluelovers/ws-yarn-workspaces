@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/yarnlock-ncu",
-  "version": "3.0.29",
+  "version": "3.0.30",
   "description": "update yarnlock v1 and berry",
   "keywords": [
     "yarnlock",

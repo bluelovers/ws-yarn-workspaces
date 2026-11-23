@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.30](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/yarnlock-ncu@3.0.29...@yarn-tool/yarnlock-ncu@3.0.30) (2026-11-23)
+
+
+
+### ♻️　Chores
+
+* update snapshot ([b34cbef](https://github.com/bluelovers/ws-yarn-workspaces/commit/b34cbefa7bb031f4c356421057a4448173b72ec3))
+* **deps:** 更新各套件版本管理腳本以整合 prepublishOnly ([94617f9](https://github.com/bluelovers/ws-yarn-workspaces/commit/94617f902eb0a7b3e3c4c4c3fd4318a3668fb852))
+
+
 ## [3.0.29](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/yarnlock-ncu@3.0.28...@yarn-tool/yarnlock-ncu@3.0.29) (2026-11-23)
 
 **Note:** Version bump only for package @yarn-tool/yarnlock-ncu

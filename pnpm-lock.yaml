@@ -226,7 +226,7 @@ importers:
         specifier: ^2.0.36
         version: link:../find-root
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../require-resolve
       '@yarn-tool/semver-diff':
         specifier: ^2.0.30
@@ -271,7 +271,7 @@ importers:
         specifier: ^2.0.36
         version: link:../find-root
       '@yarn-tool/get-pkg-bin':
-        specifier: ^3.0.21
+        specifier: ^3.0.22
         version: link:../get-pkg-bin
       '@yarn-tool/shebang':
         specifier: ^1.0.30
@@ -434,7 +434,7 @@ importers:
         specifier: ^3.0.21
         version: link:../pkg-deps-add
       '@yarn-tool/pkg-entry-util':
-        specifier: ^3.0.35
+        specifier: ^3.0.36
         version: link:../pkg-entry-util
       '@yarn-tool/pkg-git-info':
         specifier: ^2.0.14
@@ -446,10 +446,10 @@ importers:
         specifier: ^1.0.16
         version: link:../pkg-readme-tpl
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../require-resolve
       '@yarn-tool/setup-module-env':
-        specifier: ^3.0.40
+        specifier: ^3.0.41
         version: link:../setup-module-env
       '@yarn-tool/static-file':
         specifier: ^3.0.42
@@ -488,7 +488,7 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       npm-package-json-loader:
-        specifier: ^3.0.35
+        specifier: ^3.0.36
         version: link:../../node-package-json-loader
       path-is-same:
         specifier: ^1.0.29
@@ -642,7 +642,7 @@ importers:
   packages/@yarn-tool/get-paths-by-type:
     dependencies:
       '@yarn-tool/fnm-detect':
-        specifier: ^1.0.18
+        specifier: ^1.0.19
         version: link:../fnm-detect
       '@yarn-tool/get-global-dirs':
         specifier: ^1.0.13
@@ -657,10 +657,10 @@ importers:
         specifier: ^3.0.15
         version: 3.0.15(ts-toolbelt@9.6.0)
       '@yarn-tool/get-paths-by-type':
-        specifier: ^2.0.29
+        specifier: ^2.0.30
         version: link:../get-paths-by-type
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../require-resolve
       tslib:
         specifier: '>=2.8.1'
@@ -845,7 +845,7 @@ importers:
         specifier: ^3.0.21
         version: link:../yarnlock-fs
       '@yarn-tool/yarnlock-ncu':
-        specifier: ^3.0.29
+        specifier: ^3.0.30
         version: link:../yarnlock-ncu
       debug-color2:
         specifier: ^1.3.2
@@ -893,7 +893,7 @@ importers:
         specifier: ^2.0.16
         version: link:../npm-package-arg-util
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../require-resolve
       pkg-dir:
         specifier: <6 >=5
@@ -1030,7 +1030,7 @@ importers:
         version: 2.8.1
     devDependencies:
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../require-resolve
       '@yarn-tool/script-lifecycle':
         specifier: ^2.0.24
@@ -1145,7 +1145,7 @@ importers:
         specifier: ^2.0.36
         version: link:../find-root
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../require-resolve
       array-hyper-unique:
         specifier: ^2.1.10
@@ -1283,7 +1283,7 @@ importers:
         specifier: ^3.0.15
         version: 3.0.15(ts-toolbelt@9.6.0)
       '@yarn-tool/get-paths-by-type':
-        specifier: ^2.0.29
+        specifier: ^2.0.30
         version: link:../get-paths-by-type
       pkg-dir:
         specifier: <6 >=5
@@ -1298,7 +1298,7 @@ importers:
   packages/@yarn-tool/resolve-package:
     dependencies:
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../require-resolve
       tslib:
         specifier: '>=2.8.1'
@@ -1371,7 +1371,7 @@ importers:
         specifier: ^2.0.36
         version: link:../find-root
       '@yarn-tool/pkg-entry-util':
-        specifier: ^3.0.35
+        specifier: ^3.0.36
         version: link:../pkg-entry-util
       '@yarn-tool/static-file':
         specifier: ^3.0.42
@@ -1549,7 +1549,7 @@ importers:
         specifier: ^1.0.16
         version: link:../version-style-jetbrains
       '@yarn-tool/workspaces-project':
-        specifier: ^3.0.32
+        specifier: ^3.0.33
         version: link:../workspaces-project
       '@yarn-tool/write-package-json':
         specifier: ^1.0.24
@@ -1597,7 +1597,7 @@ importers:
         specifier: '*'
         version: 6.1.4
       '@yarn-tool/changelog':
-        specifier: ^3.0.32
+        specifier: ^3.0.33
         version: link:../changelog
       find-yarn-workspace-root2:
         specifier: ^1.2.61
@@ -2131,13 +2131,13 @@ importers:
         specifier: ^2.0.36
         version: link:../@yarn-tool/find-root
       '@yarn-tool/fix-all':
-        specifier: ^3.0.45
+        specifier: ^3.0.46
         version: link:../@yarn-tool/fix-all
       '@yarn-tool/pkg-entry-util':
-        specifier: ^3.0.35
+        specifier: ^3.0.36
         version: link:../@yarn-tool/pkg-entry-util
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../@yarn-tool/require-resolve
       '@yarn-tool/static-file':
         specifier: ^3.0.42
@@ -2231,10 +2231,10 @@ importers:
         specifier: ^3.0.15
         version: 3.0.15(ts-toolbelt@9.6.0)
       '@yarn-tool/pkg-entry-util':
-        specifier: ^3.0.35
+        specifier: ^3.0.36
         version: link:../@yarn-tool/pkg-entry-util
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../@yarn-tool/require-resolve
       '@yarn-tool/write-package-json':
         specifier: ^1.0.24
@@ -2264,7 +2264,7 @@ importers:
         specifier: ^2.0.36
         version: link:../@yarn-tool/find-root
       '@yarn-tool/fix-all':
-        specifier: ^3.0.45
+        specifier: ^3.0.46
         version: link:../@yarn-tool/fix-all
       '@yarn-tool/init-path':
         specifier: ^2.0.18
@@ -2276,7 +2276,7 @@ importers:
         specifier: ^3.0.25
         version: link:../@yarn-tool/node-modules-link
       '@yarn-tool/pkg-entry-util':
-        specifier: ^3.0.35
+        specifier: ^3.0.36
         version: link:../@yarn-tool/pkg-entry-util
       '@yarn-tool/pkg-git-info':
         specifier: ^2.0.14
@@ -2288,7 +2288,7 @@ importers:
         specifier: ^1.0.16
         version: link:../@yarn-tool/pkg-readme-tpl
       '@yarn-tool/setup-module-env':
-        specifier: ^3.0.40
+        specifier: ^3.0.41
         version: link:../@yarn-tool/setup-module-env
       '@yarn-tool/static-file':
         specifier: ^3.0.42
@@ -2300,7 +2300,7 @@ importers:
         specifier: ^1.0.55
         version: link:../@yarn-tool/update-notifier
       '@yarn-tool/workspaces-project':
-        specifier: ^3.0.32
+        specifier: ^3.0.33
         version: link:../@yarn-tool/workspaces-project
       '@yarn-tool/write-package-json':
         specifier: ^1.0.24
@@ -2327,7 +2327,7 @@ importers:
         specifier: ^4.0.8
         version: 4.0.8
       npm-package-json-loader:
-        specifier: ^3.0.35
+        specifier: ^3.0.36
         version: link:../node-package-json-loader
       path-is-same:
         specifier: ^1.0.29
@@ -2361,7 +2361,7 @@ importers:
         specifier: ^26.6.6
         version: 26.6.6
       '@yarn-tool/require-resolve':
-        specifier: ^4.0.19
+        specifier: ^4.0.20
         version: link:../@yarn-tool/require-resolve
       '@yarn-tool/ws-find-up-paths':
         specifier: ^1.0.34
