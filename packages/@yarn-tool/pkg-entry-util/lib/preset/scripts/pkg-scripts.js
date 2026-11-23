@@ -9,22 +9,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.defaultPkgScripts = defaultPkgScripts;
 exports.defaultPkgNotOldExists = defaultPkgNotOldExists;
 /**
- * 標準套件預設腳本 / Default scripts for standard packages
+ * Default scripts for standard packages
  *
  * 適用於一般套件專案的常用測試與建構腳本
- * Common test and build scripts for general package projects
- *
- * @returns 包含標準腳本的物件 / Object containing standard scripts
- *
- * 包含腳本 / Includes scripts:
- * - test: 執行 Jest 測試 / Run Jest tests
- * - coverage: 執行測試並產生覆蓋率報告 / Run tests with coverage
- * - test:jest: Jest 測試命令 / Jest test command
- * - test:snapshot: 更新測試快照 / Update test snapshots
- * - test:jest:snapshot: 更新 Jest 快照 / Update Jest snapshots
- * - test:jest:coverage: Jest 測試含覆蓋率 / Jest test with coverage
- * - test:tsd: 執行 TypeScript 型別檢查 / Run TypeScript type checking
- * - tsc:showConfig: 顯示 TypeScript 設定 / Show TypeScript config
  */
 function defaultPkgScripts() {
     return {
@@ -39,7 +26,7 @@ function defaultPkgScripts() {
         "test:node:bin": "tsx --test --test-update-snapshots --",
         "test:node:bin:coverage": "node --run test:node:bin -- --experimental-test-coverage --",
         "test:tsd": "ynpx tsd",
-        "tsc:showConfig": "ynpx get-current-tsconfig -p",
+        "tsc:showConfig": "ynpx get-current-tsconfig -p" /* EnumScriptsEntry.TSC_SHOW_CONFIG */,
     };
 }
 /**
@@ -90,7 +77,7 @@ function defaultPkgNotOldExists() {
         // "review": "node --run review:coverage",
         // "review:test": "yarn run lint && yarn run test",
         // "review:coverage": "yarn run lint && yarn run coverage",
-        "sort-package-json": "yarn-tool sort",
+        "sort-package-json": "yarn-tool sort" /* EnumScriptsEntry.SORT_PACKAGE_JSON */,
         "tsc:default": "tsc -p tsconfig.json",
         // "tsc:esm": "tsc -p tsconfig.esm.json",
     };

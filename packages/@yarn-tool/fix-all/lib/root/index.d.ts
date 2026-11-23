@@ -54,7 +54,7 @@ export declare function _fixRoot(options: Required<IFillPkgHostedInfoOptions>): 
  * @param options - 需包含 rootData / hostedGitInfo / branch / overwriteHostedGitInfo
  * @returns 與 _fixRoot 相同的執行期資料 / Same runtime data as _fixRoot
  */
-export declare function _fixWsRoot(options: ITSRequiredPick<IFillPkgHostedInfoOptions, 'hostedGitInfo' | 'rootData' | 'overwriteHostedGitInfo' | 'branch'> & Pick<INpmAutoFixAll, 'noScripts'>): {
+export declare function _fixWsRoot(options: ITSRequiredPick<IFillPkgHostedInfoOptions, 'hostedGitInfo' | 'rootData' | 'overwriteHostedGitInfo' | 'branch'> & Pick<INpmAutoFixAll, 'noFillScripts'>): {
     root_file_package_json: string;
     root_pkg_json: PackageJsonLoader<import("@ts-type/package-dts").IPackageJson<unknown>>;
     targetDir: string;

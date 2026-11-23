@@ -1,5 +1,5 @@
 import { Argv } from 'yargs';
-import { IYargsSync } from '@yarn-tool/types';
+import { IUnpackYargsSyncPartial, IYargsSync } from '@yarn-tool/types';
 import { INextVersionRecommendedOptions } from './types';
 /**
  * 註冊與 `yarn version` 相容的命令列選項
@@ -54,4 +54,4 @@ export declare function setupToYargs<T>(yargs: Argv<T>): IYargsSync<Argv<T & {
  * @param argv - yargs 解析結果
  * @returns 傳給 nextVersionRecommended 系列的選項
  */
-export declare function toNextVersionRecommendedOptions(argv: Partial<ReturnType<typeof setupToYargs>['argv']>): INextVersionRecommendedOptions;
+export declare function toNextVersionRecommendedOptions(argv: IUnpackYargsSyncPartial<ReturnType<typeof setupToYargs>>): INextVersionRecommendedOptions;

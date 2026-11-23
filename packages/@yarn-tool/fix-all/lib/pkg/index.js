@@ -32,9 +32,7 @@ const normalize_deps_value_1 = require("@yarn-tool/normalize-deps-value");
 const copyStaticFilesByRootData_1 = require("@yarn-tool/static-file/lib/copyStaticFilesByRootData");
 const static_file_1 = require("@yarn-tool/static-file");
 const mergeIgnoreFiles_1 = require("@yarn-tool/static-file/lib/mergeIgnoreFiles");
-const pkg_scripts_1 = require("@yarn-tool/pkg-entry-util/lib/preset/scripts/pkg-scripts");
-const dummy_1 = require("@yarn-tool/pkg-entry-util/lib/util/scripts/dummy");
-const scripts_1 = require("@yarn-tool/pkg-entry-util/lib/field/scripts");
+const scripts_auto_1 = require("@yarn-tool/pkg-entry-util/lib/field/scripts-auto");
 const is_tsdx_1 = require("@yarn-tool/setup-module-env/lib/preset/tsdx/is-tsdx");
 const fix_1 = require("@yarn-tool/setup-module-env/lib/preset/tsdx/fix");
 const reset_1 = require("../file/reset");
@@ -78,8 +76,6 @@ function _handler(cwd, ...argv) {
  * @param {AggregateErrorExtra} err - 錯誤聚合器 / Error aggregator
  */
 function _runFixPackagesCore(row, options, cache, err) {
-    var _a, _b, _c, _d;
-    var _e;
     const { rootData, overwriteHostedGitInfo, hostedGitInfo, branch, resetStaticFiles, } = options;
     /**
      * 是否自動偵測並加入靜態檔案
@@ -93,7 +89,7 @@ function _runFixPackagesCore(row, options, cache, err) {
     const _rootDataFake = (0, find_root_1.newFakeRootData)(rootData, {
         pkg: row.location,
     });
-    const { isRoot, isWorkspace } = _rootDataFake;
+    const { isRoot } = _rootDataFake;
     // 載入 package.json / Load package.json
     const pkg = new npm_package_json_loader_1.PackageJsonLoader(row.manifestLocation);
     /**
@@ -170,9 +166,7 @@ function _runFixPackagesCore(row, options, cache, err) {
         hostedGitInfo,
         branch,
     });
-    if ((0, scripts_1.scriptsEntryIsNoTestSpecified)((_a = pkg.data.scripts) === null || _a === void 0 ? void 0 : _a.test)) {
-        delete pkg.data.scripts.test;
-    }
+    (0, scripts_auto_1.removeNoTestSpecifiedScript)(pkg.data.scripts);
     // 若適用則修復 tsdx 套件 / Fix tsdx package if applicable
     if ((0, is_tsdx_1.isTsdxPackage)(pkg.data)) {
         (0, fix_1.fixTsdxPackage)(pkg.data, {
@@ -192,38 +186,14 @@ function _runFixPackagesCore(row, options, cache, err) {
         });
     });
     /**
-     * 預設腳本補齊：noScripts 時略過 defaultPkgScripts()，僅確保 scripts 物件存在，
-     * 避免後續 scripts 欄位存取落入 undefined；否則以預設腳本為底、既有腳本優先合併
+     * 依 rootData 角色補齊預設腳本並修復非根套件的 preversion
      */
-    if (options.noScripts) {
-        (_b = (_e = pkg.data).scripts) !== null && _b !== void 0 ? _b : (_e.scripts = {});
-    }
-    else {
-        pkg.data.scripts = {
-            ...(0, pkg_scripts_1.defaultPkgScripts)(),
-            ...((_c = pkg.data.scripts) !== null && _c !== void 0 ? _c : {}),
-        };
-    }
-    // 處理根套件與非根套件 / Handle root vs non-root packages
-    if (isRoot) {
-        if (isWorkspace) {
-            // Workspace 根套件 - 無特殊處理 / Workspace root - no special handling
-        }
-        else {
-            // 單一套件根 - 無特殊處理 / Single package root - no special handling
-        }
-    }
-    else {
-        // 非根套件：修復 preversion 腳本並移除 packageManager
-        // Non-root package: fix preversion script and remove packageManager
-        if (!((_d = pkg.data.scripts['_preversion']) === null || _d === void 0 ? void 0 : _d.length) && (0, dummy_1.isDummyEchoMaybeOrEmpty)(pkg.data.scripts.preversion)) {
-            pkg.data.scripts.preversion = "pnpm run test" /* EnumScriptsEntry.preversion */;
-        }
-        // 從非根套件移除 packageManager 欄位
-        // Remove packageManager field from non-root packages
-        if (pkg.data['packageManager']) {
-            delete pkg.data['packageManager'];
-        }
+    pkg.data.scripts = (0, scripts_auto_1.fixPkgScriptsAuto)(pkg.data.scripts, _rootDataFake, options);
+    /**
+     * 非根套件：移除只在專案根目錄有意義的 packageManager 欄位
+     */
+    if (!isRoot && pkg.data['packageManager']) {
+        delete pkg.data['packageManager'];
     }
     // 排序並寫入 package.json / Sort and write package.json
     pkg.data = (0, sort_package_json3_1.sortPackageJson)(pkg.data);

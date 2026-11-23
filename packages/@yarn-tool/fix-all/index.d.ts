@@ -1,9 +1,10 @@
 import Bluebird from 'bluebird';
+import { IFillScriptsOptions } from '@yarn-tool/pkg-entry-util/lib/field/scripts-auto';
 /**
  * npmAutoFixAll 的選項介面
  * Options interface for npmAutoFixAll
  */
-export interface INpmAutoFixAll {
+export interface INpmAutoFixAll extends Pick<IFillScriptsOptions, 'noFillScripts'> {
     /**
      * 是否覆寫 hosted git 資訊
      * Whether to overwrite hosted git info
@@ -57,13 +58,6 @@ export interface INpmAutoFixAll {
      * Note: the merge runs for both the resetStaticFiles and the plain addStaticFiles trigger.
      */
     noMergeIgnoreFiles?: boolean;
-    /**
-     * 是否略過（不補充）預設腳本
-     *
-     * 為 true 時不執行預設腳本補齊：套件略過 defaultPkgScripts，
-     * workspace 根目錄略過 fillDummyScripts(defaultWorkspaceRootScripts())
-     */
-    noScripts?: boolean;
 }
 /**
  * 自動修復 workspaces/package 的主要函數

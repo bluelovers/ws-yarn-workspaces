@@ -16,8 +16,8 @@
  * - Integration with TypeScript, Jest, TSDX and other dev tools
  * - Auto-generation of README.md and configuration files
  */
-var _a, _b, _c, _d, _e, _f, _g;
-var _h, _j, _k;
+var _a, _b, _c, _d, _e;
+var _f, _g, _h;
 Object.defineProperty(exports, "__esModule", { value: true });
 const tslib_1 = require("tslib");
 const yargs_1 = tslib_1.__importDefault(require("yargs"));
@@ -42,13 +42,10 @@ const logger_1 = require("debug-color2/logger");
 const nameExistsInWorkspaces_1 = require("ws-pkg-list/lib/nameExistsInWorkspaces");
 const pkg_hosted_info_1 = require("@yarn-tool/pkg-hosted-info");
 const index_1 = require("@yarn-tool/setup-module-env/lib/preset/tsdx/index");
-const dummy_1 = require("@yarn-tool/pkg-entry-util/lib/preset/scripts/dummy");
-const root_scripts_1 = require("@yarn-tool/pkg-entry-util/lib/preset/scripts/root-scripts");
-const pkg_scripts_1 = require("@yarn-tool/pkg-entry-util/lib/preset/scripts/pkg-scripts");
+const scripts_auto_1 = require("@yarn-tool/pkg-entry-util/lib/field/scripts-auto");
 const write_package_json_1 = require("@yarn-tool/write-package-json");
 const getRootCopyStaticFiles_1 = require("@yarn-tool/static-file/lib/root/getRootCopyStaticFiles");
 const copyStaticFilesByRootData_1 = require("@yarn-tool/static-file/lib/copyStaticFilesByRootData");
-const scripts_1 = require("@yarn-tool/pkg-entry-util/lib/field/scripts");
 const staticFiles_1 = require("@yarn-tool/fix-all/lib/file/staticFiles");
 /**
  * 更新通知器（已停用）/ Update notifier (disabled)
@@ -328,56 +325,14 @@ if (!cp.error) {
          */
         // pkg.data.packageManager ??= "yarn@1.22.19";
         /**
-         * 共享腳本範本
-         * Shared script templates
+         * 共享腳本範本：依專案角色套用對應的預設腳本
          */
-        let sharedScript = {
-            "test": `echo "Error: no test specified"`,
-        };
-        /**
-         * 填充虛擬佔位腳本
-         * Fill dummy placeholder scripts
-         */
-        (0, dummy_1.fillDummyScripts)(sharedScript);
-        /**
-         * Pre-version 腳本序列
-         * Pre-version script sequence
-         */
-        let preScripts = ["echo preversion"];
-        /**
-         * 設定 Root 專用的 prepublishOnly 腳本
-         * Set prepublishOnly script for root projects
-         */
-        if (rootData.isRoot && !rootData.isWorkspace) {
-            sharedScript.prepublishOnly = "yarn run preversion";
-        }
-        /**
-         * 根據專案類型合併對應的腳本範本
-         * Merge corresponding script templates based on project type
-         */
-        if (rootData.hasWorkspace) {
-            /**
-             * Workspaces 專案不添加額外根腳本：根專案的腳本由 workspaces 設定管理
-             * Workspace projects get no extra root scripts: root scripts are managed by the workspace setup
-             */
-        }
-        else if (rootData.isRoot) {
-            sharedScript = {
-                ...sharedScript,
-                ...(0, root_scripts_1.defaultRootScripts)(),
-            };
-        }
-        /**
-         * 組合 Pre-version 腳本
-         * Compose pre-version scripts
-         */
-        preScripts.push("pnpm run test" /* EnumScriptsEntry.preversion */);
-        sharedScript.preversion = preScripts.join(' && ');
+        let sharedScript = (0, scripts_auto_1.createSharedScriptsAuto)(rootData);
         /**
          * 初始化 scripts 欄位（如果不存在）
          * Initialize scripts field if not exists
          */
-        (_b = (_h = pkg.data).scripts) !== null && _b !== void 0 ? _b : (_h.scripts = {});
+        (_b = (_f = pkg.data).scripts) !== null && _b !== void 0 ? _b : (_f.scripts = {});
         /**
          * 處理新建立的 Package 腳本
          * Handle scripts for newly created packages
@@ -387,9 +342,7 @@ if (!cp.error) {
              * 如果現有腳本是預設的無測試提示，且我們有測試腳本，則刪除舊的
              * If existing script is default no-test message and we have a test script, remove old one
              */
-            if ((0, scripts_1.scriptsEntryIsNoTestSpecified)((_c = pkg.data.scripts) === null || _c === void 0 ? void 0 : _c.test) && ((_d = sharedScript.test) === null || _d === void 0 ? void 0 : _d.length) > 0) {
-                delete pkg.data.scripts.test;
-            }
+            (0, scripts_auto_1.removeNoTestSpecifiedScript)(pkg.data.scripts);
             /**
              * 如果根專案使用 Jest，設定對應的測試腳本
              * If root project uses Jest, set corresponding test script
@@ -401,16 +354,7 @@ if (!cp.error) {
              * 合併預設腳本到新 Package
              * Merge default scripts to new package
              */
-            Object
-                .entries({
-                ...(0, pkg_scripts_1.defaultPkgNotOldExists)(),
-                ...sharedScript,
-            })
-                .forEach(([k, v]) => {
-                var _a;
-                var _b;
-                (_a = (_b = pkg.data.scripts)[k]) !== null && _a !== void 0 ? _a : (_b[k] = v);
-            });
+            pkg.data.scripts = (0, scripts_auto_1.fillNewPackageScriptsAuto)(pkg.data.scripts, sharedScript);
         }
         else {
             /**
@@ -504,7 +448,7 @@ if (!cp.error) {
          */
         if (wsProject && !rootData.isWorkspace) {
             const rootKeywords = wsProject.manifest.toJSON().keywords;
-            if (!((_e = pkg.data.keywords) === null || _e === void 0 ? void 0 : _e.length) && (rootKeywords === null || rootKeywords === void 0 ? void 0 : rootKeywords.length)) {
+            if (!((_c = pkg.data.keywords) === null || _c === void 0 ? void 0 : _c.length) && (rootKeywords === null || rootKeywords === void 0 ? void 0 : rootKeywords.length)) {
                 pkg.data.keywords = rootKeywords.slice();
             }
         }
@@ -512,7 +456,7 @@ if (!cp.error) {
          * 添加工具標記關鍵字
          * Add tool marker keyword
          */
-        (_f = (_j = pkg.data).keywords) !== null && _f !== void 0 ? _f : (_j.keywords = []);
+        (_d = (_g = pkg.data).keywords) !== null && _d !== void 0 ? _d : (_g.keywords = []);
         pkg.data.keywords.push('create-by-yarn-tool');
         /**
          * 取得要複製的靜態檔案映射
@@ -560,7 +504,7 @@ if (!cp.error) {
          * Set sideEffects to false (optimize Tree Shaking)
          * @see https://juejin.cn/post/6844903640533041159
          */
-        (_g = (_k = pkg.data).sideEffects) !== null && _g !== void 0 ? _g : (_k.sideEffects = false);
+        (_e = (_h = pkg.data).sideEffects) !== null && _e !== void 0 ? _e : (_h.sideEffects = false);
         /**
          * 自動修復 package.json 常見問題
          * Auto-fix common package.json issues

@@ -59,6 +59,8 @@ export declare function setupToYargs<T>(yargs: Argv<T>): import("@yarn-tool/type
     noStaticFiles: boolean;
 } & {
     noMergeIgnoreFiles: boolean;
+} & {
+    noScripts: boolean;
 }>>;
 /**
  * 預設匯出 setupToYargs，讓 `import setupToYargs from '...'` 可直接使用

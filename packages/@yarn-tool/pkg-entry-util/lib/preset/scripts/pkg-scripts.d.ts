@@ -6,22 +6,9 @@
  */
 import { EnumScriptsEntry } from '../../field/scripts';
 /**
- * 標準套件預設腳本 / Default scripts for standard packages
+ * Default scripts for standard packages
  *
  * 適用於一般套件專案的常用測試與建構腳本
- * Common test and build scripts for general package projects
- *
- * @returns 包含標準腳本的物件 / Object containing standard scripts
- *
- * 包含腳本 / Includes scripts:
- * - test: 執行 Jest 測試 / Run Jest tests
- * - coverage: 執行測試並產生覆蓋率報告 / Run tests with coverage
- * - test:jest: Jest 測試命令 / Jest test command
- * - test:snapshot: 更新測試快照 / Update test snapshots
- * - test:jest:snapshot: 更新 Jest 快照 / Update Jest snapshots
- * - test:jest:coverage: Jest 測試含覆蓋率 / Jest test with coverage
- * - test:tsd: 執行 TypeScript 型別檢查 / Run TypeScript type checking
- * - tsc:showConfig: 顯示 TypeScript 設定 / Show TypeScript config
  */
 export declare function defaultPkgScripts(): {
     test: EnumScriptsEntry;
@@ -35,7 +22,7 @@ export declare function defaultPkgScripts(): {
     "test:node:bin": string;
     "test:node:bin:coverage": string;
     "test:tsd": string;
-    "tsc:showConfig": string;
+    "tsc:showConfig": EnumScriptsEntry;
 };
 /**
  * 新套件預設腳本 / Default scripts for new packages
@@ -78,7 +65,7 @@ export declare function defaultPkgNotOldExists(): {
     "build:dts:tsc": EnumScriptsEntry;
     "build:tsdx": EnumScriptsEntry;
     "build:microbundle": string;
-    "sort-package-json": string;
+    "sort-package-json": EnumScriptsEntry;
     "tsc:default": string;
     test: EnumScriptsEntry;
     coverage: string;
@@ -91,5 +78,5 @@ export declare function defaultPkgNotOldExists(): {
     "test:node:bin": string;
     "test:node:bin:coverage": string;
     "test:tsd": string;
-    "tsc:showConfig": string;
+    "tsc:showConfig": EnumScriptsEntry;
 };

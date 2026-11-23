@@ -8,8 +8,7 @@ const pkg_git_info_1 = require("@yarn-tool/pkg-git-info");
 const npm_package_json_loader_1 = require("npm-package-json-loader");
 const ws_scope_1 = require("@yarn-tool/ws-scope");
 const sort_package_json3_1 = require("sort-package-json3");
-const ws_root_scripts_1 = require("@yarn-tool/pkg-entry-util/lib/preset/scripts/ws-root-scripts");
-const dummy_1 = require("@yarn-tool/pkg-entry-util/lib/preset/scripts/dummy");
+const scripts_auto_1 = require("@yarn-tool/pkg-entry-util/lib/field/scripts-auto");
 const pkg_deps_add_1 = require("@yarn-tool/pkg-deps-add");
 /**
  * 修復單一套件根目錄的 package.json
@@ -96,16 +95,10 @@ function _fixWsRoot(options) {
         targetDir: options.rootData.ws,
     });
     /**
-     * noScripts 時完全略過預設腳本補齊；
-     * 否則只在腳本不存在（??=）時才填入預設值，避免覆蓋使用者自訂的同名腳本
+     * noFillScripts 時略過預設腳本補齊；
+     * 否則只填入尚不存在的腳本，避免覆蓋使用者自訂的同名腳本
      */
-    if (!options.noScripts) {
-        Object.entries((0, dummy_1.fillDummyScripts)((0, ws_root_scripts_1.defaultWorkspaceRootScripts)())).forEach(([key, value]) => {
-            var _a;
-            var _b;
-            (_a = (_b = runtime.root_pkg_json.data.scripts)[key]) !== null && _a !== void 0 ? _a : (_b[key] = value);
-        });
-    }
+    runtime.root_pkg_json.data.scripts = (0, scripts_auto_1.fixWsRootScriptsAuto)(runtime.root_pkg_json.data.scripts, options);
     /**
      * 這些是 workspace 根目錄常見的共用開發依賴，
      * 逐一檢查 devDependencies / dependencies，皆不存在才補上，

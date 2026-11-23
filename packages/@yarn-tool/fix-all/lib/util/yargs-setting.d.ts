@@ -37,5 +37,5 @@ export declare function setupToYargs<T>(yargs: Argv<T>): IYargsSync<Argv<T & {
 } & {
     noMergeIgnoreFiles: boolean;
 } & {
-    noScripts: boolean;
+    noFillScripts: boolean;
 }>>;
