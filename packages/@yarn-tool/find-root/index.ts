@@ -33,13 +33,24 @@ export interface IFindRootReturnType
 	ws: string;
 	/** Whether cwd is located inside a workspace */
 	hasWorkspace: boolean;
-	/** Whether the nearest package root is the workspace root */
+	/**
+	 * Whether the nearest package root is the workspace root
+	 *
+	 * isWorkspace 與 isPkg 為互斥關係
+	 */
 	isWorkspace: boolean;
 	/** Project root (workspace root if present, otherwise package root) */
 	root: string;
 	/** Whether the nearest package root is the project root */
 	isRoot: boolean;
-	/** Whether the nearest package root exists and is not the workspace root */
+	/**
+	 * Whether the nearest package root exists and is not the workspace root
+	 *
+	 * isWorkspace 與 isPkg 為互斥關係
+	 *
+	 * isRoot && !isWorkspace = isRoot && isPkg
+	 * hasWorkspace && !isWorkspace = hasWorkspace && isPkg = !isRoot && isPkg
+	 */
 	isPkg: boolean;
 }
 
@@ -228,6 +239,107 @@ export function newFakeRootData(rootData: IFindRootReturnType, input: ITSPickExt
 	} satisfies IFindRootReturnType;
 
 	return _rootDataFake
+}
+
+/**
+ * 條件式驗證根目錄資料的內部一致性
+ *
+ * 依各旗標的現有值進行條件式檢查（例如 isRoot 為 true 時才驗證 root 與 pkg 的關聯），
+ * 因此同時適用於 findRoot 與 newFakeRootData 的輸出。
+ *
+ * @param {IFindRootReturnType} rootData - 要驗證的根目錄資料
+ * @param {object} [options] - 驗證選項
+ * @param {boolean} [options.skipValidatePath] - 是否跳過路徑關聯驗證（pathIsSame 比對）
+ * @throws {RangeError} 當任何條件不符合時（errcode 附帶 errors 與 rootData）
+ *
+ * @example
+ * assertFindRootReturnType(findRootLazy({ cwd }));
+ * assertFindRootReturnType(newFakeRootData(rootData, { pkg: rootData.root }));
+ * assertFindRootReturnType(fakeRootData, { skipValidatePath: true });
+ */
+export function assertFindRootReturnType(rootData: Partial<IFindRootReturnType>, options?: {
+	skipValidatePath?: boolean;
+}): void
+{
+	/** 收集不符合的條件訊息 */
+	const errors: string[] = [];
+
+	/** 是否跳過路徑關聯驗證 */
+	const { skipValidatePath = false } = options ?? {};
+
+	/** cwd 必須為非空字串 */
+	if (!rootData.cwd?.length)
+	{
+		errors.push(`cwd should be a non-empty string`)
+	}
+
+	/** root 必須為非空字串 */
+	if (!rootData.root?.length)
+	{
+		errors.push(`root should be a non-empty string`)
+	}
+
+	/** hasWorkspace 必須與 ws 是否為非空字串一致 */
+	if (rootData.hasWorkspace !== Boolean(rootData.ws?.length))
+	{
+		errors.push(`hasWorkspace should match whether ws is a non-empty string`)
+	}
+
+	/** isWorkspace 為 true 時，必須位於 workspace 內 */
+	if (rootData.isWorkspace && !rootData.hasWorkspace)
+	{
+		errors.push(`isWorkspace should only be true when hasWorkspace is true`)
+	}
+
+	/** 路徑關聯驗證：isWorkspace 為 true 時，pkg 必須指向 ws */
+	if (!skipValidatePath
+		&& rootData.isWorkspace
+		&& rootData.ws?.length
+		&& rootData.pkg?.length
+		&& !pathIsSame(rootData.ws, rootData.pkg))
+	{
+		errors.push(`isWorkspace should only be true when pkg is same as ws`)
+	}
+
+	/** isWorkspace 與 isPkg 互斥 */
+	if (rootData.isWorkspace && rootData.isPkg)
+	{
+		errors.push(`isWorkspace and isPkg should be mutually exclusive`)
+	}
+
+	/** isPkg 為 true 時，pkg 必須為非空字串 */
+	if (rootData.isPkg && !rootData.pkg?.length)
+	{
+		errors.push(`isPkg should only be true when pkg is a non-empty string`)
+	}
+
+	/** 路徑關聯驗證：isRoot 必須與 root / pkg 是否相同一致 */
+	if (!skipValidatePath && rootData.root?.length && rootData.pkg?.length)
+	{
+		if (rootData.isRoot !== pathIsSame(rootData.root, rootData.pkg))
+		{
+			errors.push(`isRoot should match whether root is same as pkg`)
+		}
+	}
+
+	/** 路徑關聯驗證：isRoot 為 true 且位於 workspace 內時，root 必須指向 ws */
+	if (!skipValidatePath
+		&& rootData.isRoot
+		&& rootData.hasWorkspace
+		&& rootData.ws?.length
+		&& !pathIsSame(rootData.root, rootData.ws))
+	{
+		errors.push(`isRoot with hasWorkspace should only be true when root is same as ws`)
+	}
+
+	/** 若有條件不符合，拋出錯誤 */
+	if (errors.length)
+	{
+		throw errcode(new RangeError(`invalid IFindRootReturnType: ${errors.join('; ')}`), {
+			errors,
+			rootData,
+		})
+	}
 }
 
 /**

@@ -2,7 +2,7 @@
 import { tmpdir } from 'node:os';
 import { __ROOT_WS } from "../../../../__root_ws";
 import { join } from "upath2";
-import { findRootLazy, IFindRootReturnType } from "../index";
+import { assertFindRootReturnType, findRootLazy, IFindRootReturnType, newFakeRootData } from "../index";
 import { _normalizePathForSnapshot } from "../../../../test/lib/normalizePathForSnapshot";
 import { test, TestContext } from "node:test";
 import { _sanitizationFindRootReturn } from './lib/sanitization';
@@ -48,6 +48,9 @@ test('findRootLazy', () =>
 			if (rootData)
 			{
 				t.assert.partialDeepStrictEqual(result, rootData);
+
+				assertFindRootReturnType(result);
+				assertFindRootReturnType(newFakeRootData(result, { pkg: result.root }));
 			}
 			else if (rootData === null)
 			{
