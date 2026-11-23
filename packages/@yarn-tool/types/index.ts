@@ -90,3 +90,7 @@ export type IYargsArgvSync<T> = Omit<Argv<T>, 'argv'> & {
  * @typeParam T - 某個 `Argv` 實例的型別 / An `Argv` instance type
  */
 export type IYargsSync<T extends Argv<any>> = IYargsArgvSync<IYargsUnPackArgv<T>>
+
+export type IUnpackYargsSync<T extends IYargsSync<any>> = T['argv']
+
+export type IUnpackYargsSyncPartial<T extends IYargsSync<any>> = Partial<IUnpackYargsSync<T>>

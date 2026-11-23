@@ -1,5 +1,5 @@
 import { Argv } from 'yargs';
-import { IYargsSync, IYargsUnPackArgv } from '@yarn-tool/types';
+import { IUnpackYargsSyncPartial, IYargsSync, IYargsUnPackArgv } from '@yarn-tool/types';
 import { EnumVersionStyle } from '@yarn-tool/version-style-jetbrains';
 import { INextVersionRecommendedOptions } from './types';
 
@@ -125,7 +125,7 @@ export function setupToYargs<T>(yargs: Argv<T>)
  * @param argv - yargs 解析結果
  * @returns 傳給 nextVersionRecommended 系列的選項
  */
-export function toNextVersionRecommendedOptions(argv: Partial<ReturnType<typeof setupToYargs>['argv']>): INextVersionRecommendedOptions
+export function toNextVersionRecommendedOptions(argv: IUnpackYargsSyncPartial<ReturnType<typeof setupToYargs>>): INextVersionRecommendedOptions
 {
 	return {
 		cwd: argv.cwd,

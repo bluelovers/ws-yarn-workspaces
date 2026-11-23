@@ -99,7 +99,7 @@ export function _fixRoot(options: Required<IFillPkgHostedInfoOptions>)
  * @param options - 需包含 rootData / hostedGitInfo / branch / overwriteHostedGitInfo
  * @returns 與 _fixRoot 相同的執行期資料 / Same runtime data as _fixRoot
  */
-export function _fixWsRoot(options: ITSRequiredPick<IFillPkgHostedInfoOptions, 'hostedGitInfo' | 'rootData' | 'overwriteHostedGitInfo' | 'branch'> & Pick<INpmAutoFixAll, 'noScripts'>)
+export function _fixWsRoot(options: ITSRequiredPick<IFillPkgHostedInfoOptions, 'hostedGitInfo' | 'rootData' | 'overwriteHostedGitInfo' | 'branch'> & Pick<INpmAutoFixAll, 'noFillScripts'>)
 {
 	/**
 	 * ws 為空代表這不是有效的 workspace 結構，
@@ -118,7 +118,7 @@ export function _fixWsRoot(options: ITSRequiredPick<IFillPkgHostedInfoOptions, '
 	});
 
 	/**
-	 * noScripts 時略過預設腳本補齊；
+	 * noFillScripts 時略過預設腳本補齊；
 	 * 否則只填入尚不存在的腳本，避免覆蓋使用者自訂的同名腳本
 	 */
 	runtime.root_pkg_json.data.scripts = fixWsRootScriptsAuto(runtime.root_pkg_json.data.scripts, options);

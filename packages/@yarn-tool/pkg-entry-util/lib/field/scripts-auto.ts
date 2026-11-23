@@ -20,17 +20,17 @@ type IScripts = NonNullable<IPackageJson['scripts']>;
 export interface IFillScriptsOptions
 {
 	/** 跳過預設腳本補齊，僅確保 scripts 物件存在 */
-	noScripts?: boolean;
+	noFillScripts?: boolean;
 }
 
 /**
- * 統一處理 noScripts 與 scripts 初始化：
- * noScripts 時略過補齊、僅確保 scripts 物件存在，
+ * 統一處理 noFillScripts 與 scripts 初始化：
+ * noFillScripts 時略過補齊、僅確保 scripts 物件存在，
  * 否則建立已初始化的 scripts 後交由 fill 補齊缺失腳本
  */
 function _fixScriptsAuto(scripts: IPackageJson['scripts'], options: IFillScriptsOptions | undefined, fill: (scripts: IScripts) => void): IScripts
 {
-	if (options?.noScripts)
+	if (options?.noFillScripts)
 	{
 		return scripts ?? {};
 	}
