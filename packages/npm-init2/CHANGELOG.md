@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.50](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-init2@3.0.49...npm-init2@3.0.50) (2026-11-26)
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/find-root:** 新增 &#x60;_handleRootData&#x60; 工具函式並整合驗證機制 ([0a21b03](https://github.com/bluelovers/ws-yarn-workspaces/commit/0a21b03769e6c7234288b12731e1130c4540ee56))
+
+
+### 🛠　Build System
+
+* update build ([12e7081](https://github.com/bluelovers/ws-yarn-workspaces/commit/12e7081f1d46db8dc843c2198537c0d3747085c7))
+
+
 ## [3.0.49](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-init2@3.0.48...npm-init2@3.0.49) (2026-11-23)
 
 **Note:** Version bump only for package npm-init2

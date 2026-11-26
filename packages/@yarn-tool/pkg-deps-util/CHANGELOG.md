@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.29](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-deps-util@3.0.28...@yarn-tool/pkg-deps-util@3.0.29) (2026-11-26)
+
+**Note:** Version bump only for package @yarn-tool/pkg-deps-util
+
+
+
+
+
 ## [3.0.28](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-deps-util@3.0.27...@yarn-tool/pkg-deps-util@3.0.28) (2026-11-23)
 
 **Note:** Version bump only for package @yarn-tool/pkg-deps-util

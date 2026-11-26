@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.43](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.42...@yarn-tool/static-file@3.0.43) (2026-11-26)
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/find-root:** 新增 &#x60;_handleRootData&#x60; 工具函式並整合驗證機制 ([0a21b03](https://github.com/bluelovers/ws-yarn-workspaces/commit/0a21b03769e6c7234288b12731e1130c4540ee56))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/find-root:** 重構根目錄驗證邏輯與介面定義 ([2bcf956](https://github.com/bluelovers/ws-yarn-workspaces/commit/2bcf95667425977d82b3b3cdf02ae81a6974cb2a))
+
+
+### 🚨　Tests
+
+* **@yarn-tool/static-file:** 更新測試案例以符合根目錄資料驗證邏輯 ([8e3838f](https://github.com/bluelovers/ws-yarn-workspaces/commit/8e3838f79dc0bce8b2fbb2979bd27e83b423350b))
+
+
+### 🛠　Build System
+
+* update build ([12e7081](https://github.com/bluelovers/ws-yarn-workspaces/commit/12e7081f1d46db8dc843c2198537c0d3747085c7))
+
+
 ## [3.0.42](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.41...@yarn-tool/static-file@3.0.42) (2026-11-23)
 
 

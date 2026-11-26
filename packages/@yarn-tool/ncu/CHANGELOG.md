@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.29](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ncu@3.0.28...@yarn-tool/ncu@3.0.29) (2026-11-26)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([4951270](https://github.com/bluelovers/ws-yarn-workspaces/commit/4951270b5dd9e3e402e306c1fb790998d3d3e6dc))
+
+
 ## [3.0.28](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ncu@3.0.27...@yarn-tool/ncu@3.0.28) (2026-11-23)
 
 **Note:** Version bump only for package @yarn-tool/ncu
