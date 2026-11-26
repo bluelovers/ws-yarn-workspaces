@@ -1,6 +1,16 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getCopyStaticFilesOptionsByRootData = getCopyStaticFilesOptionsByRootData;
+/**
+ * copyStaticFiles 參數產生器
+ *
+ * 抽離 fix-all 與 npm-init2 中重複的判定邏輯：
+ * 依 rootData 決定複製目標目錄與 file_map，
+ * 回傳可直接傳給 copyStaticFiles 的參數物件。
+ *
+ * @module copyStaticFilesByRootData
+ */
+const find_root_1 = require("@yarn-tool/find-root");
 const wsCopyStaticFiles_1 = require("./ws/wsCopyStaticFiles");
 const getRootCopyStaticFiles_1 = require("./root/getRootCopyStaticFiles");
 /**
@@ -41,7 +51,7 @@ function getCopyStaticFilesOptionsByRootData(rootData, opts) {
      */
     const map = file_map !== null && file_map !== void 0 ? file_map : (!cwdOverridden && rootData.isWorkspace
         ? (0, wsCopyStaticFiles_1.getWsCopyStaticFiles)()
-        : (0, getRootCopyStaticFiles_1.getRootCopyStaticFilesAuto)({ hasWorkspace, isRoot, isPkg }));
+        : (0, getRootCopyStaticFiles_1.getRootCopyStaticFilesAuto)((0, find_root_1._handleRootData)(rootData, { hasWorkspace, isRoot, isPkg })));
     const options = {
         ...rest,
         cwd: target,

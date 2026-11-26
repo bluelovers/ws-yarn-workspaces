@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getRootCopyStaticFilesAuto = getRootCopyStaticFilesAuto;
+const find_root_1 = require("@yarn-tool/find-root");
 const const_1 = require("../const");
 /**
  * 根據根目錄數據獲取適當的靜態檔案映射
@@ -41,6 +42,9 @@ const const_1 = require("../const");
  * ```
  */
 function getRootCopyStaticFilesAuto(rootData) {
+    (0, find_root_1.assertFindRootReturnType)(rootData, {
+        skipValidatePath: true,
+    });
     /**
      * 從預設套件層級檔案開始
      *

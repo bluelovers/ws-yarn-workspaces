@@ -17,6 +17,10 @@ export interface IFindRootReturnType {
     pkg: string;
     /** Workspace root directory found from cwd */
     ws: string;
+    /** Project root (workspace root if present, otherwise package root) */
+    root: string;
+    /** Whether the nearest package root is the project root */
+    isRoot: boolean;
     /** Whether cwd is located inside a workspace */
     hasWorkspace: boolean;
     /**
@@ -25,10 +29,6 @@ export interface IFindRootReturnType {
      * isWorkspace 與 isPkg 為互斥關係
      */
     isWorkspace: boolean;
-    /** Project root (workspace root if present, otherwise package root) */
-    root: string;
-    /** Whether the nearest package root is the project root */
-    isRoot: boolean;
     /**
      * Whether the nearest package root exists and is not the workspace root
      *
@@ -39,6 +39,7 @@ export interface IFindRootReturnType {
      */
     isPkg: boolean;
 }
+export type IFindRootReturnTypeFlags = ITSPickExtra<IFindRootReturnType, 'hasWorkspace' | 'isWorkspace' | 'isRoot' | 'isPkg'>;
 /**
  * findRoot 函數的選項配置
  */
@@ -94,6 +95,24 @@ export declare function findRoot(options: IFindRootOptions, _throwError?: boolea
  * const newRootData = newFakeRootData(rootData, { pkg: '/new/pkg/path' });
  */
 export declare function newFakeRootData(rootData: IFindRootReturnType, input: ITSPickExtra<IFindRootReturnType, 'pkg'>): IFindRootReturnType;
+export declare function _handleRootData<T extends IFindRootReturnTypePartial, T2 extends IFindRootReturnTypePartial>(rootData: T, input?: T2): T & T2;
+export interface IAssertFindRootReturnTypeOptions {
+    /**
+     * 是否跳過路徑關聯驗證
+     */
+    skipValidatePath?: boolean;
+}
+export type IFindRootReturnTypePartial = Partial<IFindRootReturnType>;
+/**
+ * 條件式驗證根目錄資料的內部一致性
+ *
+ * 依各旗標的現有值進行條件式檢查（例如 isRoot 為 true 時才驗證 root 與 pkg 的關聯），
+ * 因此同時適用於 findRoot 與 newFakeRootData 的輸出。
+ */
+export declare function _checkFindRootReturnType<T extends IFindRootReturnTypePartial>(rootData: T, options?: IAssertFindRootReturnTypeOptions): {
+    errors: string[];
+    rootData: T;
+};
 /**
  * 條件式驗證根目錄資料的內部一致性
  *
@@ -101,8 +120,7 @@ export declare function newFakeRootData(rootData: IFindRootReturnType, input: IT
  * 因此同時適用於 findRoot 與 newFakeRootData 的輸出。
  *
  * @param {IFindRootReturnType} rootData - 要驗證的根目錄資料
- * @param {object} [options] - 驗證選項
- * @param {boolean} [options.skipValidatePath] - 是否跳過路徑關聯驗證（pathIsSame 比對）
+ * @param {IAssertFindRootReturnTypeOptions} [options] - 驗證選項
  * @throws {RangeError} 當任何條件不符合時（errcode 附帶 errors 與 rootData）
  *
  * @example
@@ -110,9 +128,7 @@ export declare function newFakeRootData(rootData: IFindRootReturnType, input: IT
  * assertFindRootReturnType(newFakeRootData(rootData, { pkg: rootData.root }));
  * assertFindRootReturnType(fakeRootData, { skipValidatePath: true });
  */
-export declare function assertFindRootReturnType(rootData: Partial<IFindRootReturnType>, options?: {
-    skipValidatePath?: boolean;
-}): void;
+export declare function assertFindRootReturnType(rootData: IFindRootReturnTypePartial, options?: IAssertFindRootReturnTypeOptions): void;
 /**
  * 斷言當前目錄位於 workspace 內
  *

@@ -462,10 +462,7 @@ if (!cp.error) {
          * 取得要複製的靜態檔案映射
          * Get static file mappings to copy
          */
-        let file_map = (0, getRootCopyStaticFiles_1.getRootCopyStaticFilesAuto)({
-            hasWorkspace: !!wsProject,
-            isRoot: !wsProject,
-        });
+        let file_map = (0, getRootCopyStaticFiles_1.getRootCopyStaticFilesAuto)(rootData);
         /**
          * README.md 檔案路徑
          * README.md file path

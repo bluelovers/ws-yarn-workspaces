@@ -1,4 +1,4 @@
-import { IFindRootReturnType } from '@yarn-tool/find-root';
+import { IFindRootReturnTypeFlags } from '@yarn-tool/find-root';
 import { IStaticFilesMapArray } from '../types';
 /**
  * 根據根目錄數據獲取適當的靜態檔案映射
@@ -38,4 +38,4 @@ import { IStaticFilesMapArray } from '../types';
  * // 僅返回 defaultCopyStaticFiles
  * ```
  */
-export declare function getRootCopyStaticFilesAuto(rootData: Pick<IFindRootReturnType, 'isRoot' | 'hasWorkspace'> & Partial<Pick<IFindRootReturnType, 'isPkg'>>): IStaticFilesMapArray<string>;
+export declare function getRootCopyStaticFilesAuto(rootData: IFindRootReturnTypeFlags): IStaticFilesMapArray<string>;

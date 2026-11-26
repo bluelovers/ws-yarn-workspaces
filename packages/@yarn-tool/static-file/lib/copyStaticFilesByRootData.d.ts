@@ -7,7 +7,7 @@
  *
  * @module copyStaticFilesByRootData
  */
-import type { IFindRootReturnType } from '@yarn-tool/find-root';
+import { type IFindRootReturnType } from '@yarn-tool/find-root';
 import type { ICopyStaticFilesOptions } from './types';
 import { ITSPartialPick } from 'ts-type';
 /**
