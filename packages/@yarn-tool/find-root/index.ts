@@ -246,6 +246,23 @@ export function newFakeRootData(rootData: IFindRootReturnType, input: ITSPickExt
 	return _rootDataFake
 }
 
+export function _handleRootData<T extends IFindRootReturnTypePartial, T2 extends IFindRootReturnTypePartial>(rootData: T, input?: T2)
+{
+	if (input)
+	{
+		rootData = {
+			...rootData,
+			...input,
+		} as T;
+	}
+
+	assertFindRootReturnType(rootData, {
+		skipValidatePath: true,
+	});
+
+	return rootData as T & T2;
+}
+
 export interface IAssertFindRootReturnTypeOptions
 {
 	/**

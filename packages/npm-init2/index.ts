@@ -558,10 +558,7 @@ if (!cp.error)
 		 * 取得要複製的靜態檔案映射
 		 * Get static file mappings to copy
 		 */
-		let file_map = getRootCopyStaticFilesAuto({
-			hasWorkspace: !!wsProject,
-			isRoot: !wsProject,
-		});
+		let file_map = getRootCopyStaticFilesAuto(rootData);
 
 		/**
 		 * README.md 檔案路徑

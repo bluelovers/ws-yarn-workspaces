@@ -7,7 +7,7 @@
  *
  * @module copyStaticFilesByRootData
  */
-import type { IFindRootReturnType } from '@yarn-tool/find-root';
+import { _handleRootData, type IFindRootReturnType } from '@yarn-tool/find-root';
 import type { ICopyStaticFilesOptions, IStaticFiles } from './types';
 import { getWsCopyStaticFiles } from './ws/wsCopyStaticFiles';
 import { getRootCopyStaticFilesAuto } from './root/getRootCopyStaticFiles';
@@ -84,7 +84,7 @@ export function getCopyStaticFilesOptionsByRootData(rootData: IFindRootReturnTyp
 	 */
 	const map = file_map ?? (!cwdOverridden && rootData.isWorkspace
 		? getWsCopyStaticFiles()
-		: getRootCopyStaticFilesAuto({ hasWorkspace, isRoot, isPkg }));
+		: getRootCopyStaticFilesAuto(_handleRootData(rootData, { hasWorkspace, isRoot, isPkg })));
 
 	const options = {
 		...rest,

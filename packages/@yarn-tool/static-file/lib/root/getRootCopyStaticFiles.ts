@@ -1,4 +1,4 @@
-import { IFindRootReturnType, IFindRootReturnTypeFlags } from '@yarn-tool/find-root';
+import { assertFindRootReturnType, IFindRootReturnType, IFindRootReturnTypeFlags } from '@yarn-tool/find-root';
 import { IStaticFilesMapArray } from '../types';
 import { defaultCopyStaticFiles, defaultCopyStaticFilesPkgOnly, defaultCopyStaticFilesRootOnly } from '../const';
 
@@ -42,6 +42,10 @@ import { defaultCopyStaticFiles, defaultCopyStaticFilesPkgOnly, defaultCopyStati
  */
 export function getRootCopyStaticFilesAuto(rootData: IFindRootReturnTypeFlags)
 {
+	assertFindRootReturnType(rootData, {
+		skipValidatePath: true,
+	});
+
 	/**
 	 * 從預設套件層級檔案開始
 	 *
