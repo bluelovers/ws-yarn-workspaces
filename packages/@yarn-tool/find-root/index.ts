@@ -252,11 +252,6 @@ export interface IAssertFindRootReturnTypeOptions
 	 * 是否跳過路徑關聯驗證
 	 */
 	skipValidatePath?: boolean;
-
-	/**
-	 * 是否檢查至少有一個旗標為 true
-	 */
-	checkAtLeastOneFlag?: boolean;
 }
 
 export type IFindRootReturnTypePartial = Partial<IFindRootReturnType>;
@@ -273,7 +268,7 @@ export function _checkFindRootReturnType<T extends IFindRootReturnTypePartial>(r
 	const errors: string[] = [];
 
 	/** 是否跳過路徑關聯驗證 */
-	const { skipValidatePath, checkAtLeastOneFlag } = options ?? {};
+	const { skipValidatePath } = options ?? {};
 
 	const _chkPathLength = (name: string, path?: string, addToErrors?: boolean) => {
 		if (!path?.length)
@@ -289,6 +284,16 @@ export function _checkFindRootReturnType<T extends IFindRootReturnTypePartial>(r
 			}
 		}
 		return true;
+	}
+
+	if (typeof rootData === 'object' && rootData && !Object.keys(rootData).length)
+	{
+		errors.push(`rootData should not be an empty object`)
+	}
+
+	if (!(rootData.isWorkspace || rootData.isPkg || rootData.hasWorkspace || rootData.isRoot))
+	{
+		errors.push(`at least one flag should be true`)
 	}
 
 	/** cwd 必須為非空字串 */
@@ -325,9 +330,9 @@ export function _checkFindRootReturnType<T extends IFindRootReturnTypePartial>(r
 		}
 	}
 
-	if (checkAtLeastOneFlag && !rootData.isWorkspace && !rootData.isPkg)
+	if (rootData.ws?.length && !rootData.hasWorkspace)
 	{
-		errors.push(`isWorkspace or isPkg should be true`)
+		errors.push(`hasWorkspace should be true when ws is a non-empty string`)
 	}
 
 	if (!skipValidatePath)
@@ -356,6 +361,17 @@ export function _checkFindRootReturnType<T extends IFindRootReturnTypePartial>(r
 			&& !pathIsSame(rootData.root, rootData.ws))
 		{
 			errors.push(`isRoot with hasWorkspace should only be true when root is same as ws`)
+		}
+	}
+	else
+	{
+		if (rootData.isRoot
+			&& rootData.pkg?.length
+			&& rootData.root?.length
+			&& !(rootData.pkg === rootData.root || pathIsSame(rootData.root, rootData.pkg))
+		)
+		{
+			errors.push(`pkg should same as root when isRoot is true`)
 		}
 	}
 

@@ -142,6 +142,7 @@ const _testCases: ICheckFindRootReturnTypeTestCase[] = [
 		},
 		expectedErrors: [
 			'isWorkspace should only be true when hasWorkspace is true',
+			'hasWorkspace should be true when ws is a non-empty string',
 		],
 	},
 	{
@@ -217,6 +218,7 @@ const _testCases: ICheckFindRootReturnTypeTestCase[] = [
 			root: '/virtual/proj',
 		},
 		expectedErrors: [
+			'at least one flag should be true',
 			'isRoot should match whether root is same as pkg',
 		],
 	},
@@ -267,6 +269,8 @@ const _testCases: ICheckFindRootReturnTypeTestCase[] = [
 		name: 'incomplete rootData empty object',
 		rootData: {},
 		expectedErrors: [
+			'rootData should not be an empty object',
+			'at least one flag should be true',
 			'cwd should be a non-empty string',
 			'root should be a non-empty string',
 			'isRoot should match whether root is same as pkg',
@@ -297,10 +301,12 @@ const _testCases: ICheckFindRootReturnTypeTestCase[] = [
 		rootData: {
 			hasWorkspace: false,
 		},
-		expectedErrors: [],
+		expectedErrors: [
+			'at least one flag should be true',
+		],
 	},
 	{
-		name: 'skipValidatePath tolerates missing flags',
+		name: 'skipValidatePath with missing flags',
 		options: {
 			skipValidatePath: true,
 		},
@@ -309,7 +315,9 @@ const _testCases: ICheckFindRootReturnTypeTestCase[] = [
 			pkg: '/virtual/proj',
 			root: '/virtual/proj',
 		},
-		expectedErrors: [],
+		expectedErrors: [
+			'at least one flag should be true',
+		],
 	},
 	{
 		name: 'skipValidatePath rejects empty cwd',

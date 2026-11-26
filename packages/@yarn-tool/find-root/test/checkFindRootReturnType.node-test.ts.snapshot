@@ -1,0 +1,354 @@
+exports[`checkFindRootReturnType > empty pkg with isPkg 1`] = `
+{
+  "errors": [
+    "pkg should be a non-empty string"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "",
+    "root": "/virtual/proj",
+    "isRoot": false,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > empty root 1`] = `
+{
+  "errors": [
+    "root should be a non-empty string"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "/virtual/proj",
+    "root": "",
+    "isRoot": false,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > findRoot nested package 1`] = `
+{
+  "errors": [],
+  "rootData": {
+    "cwd": "<ws-yarn-workspaces>/packages/@yarn-tool/find-root",
+    "pkg": "<ws-yarn-workspaces>/packages/@yarn-tool/find-root",
+    "ws": "<ws-yarn-workspaces>",
+    "hasWorkspace": true,
+    "isWorkspace": false,
+    "root": "<ws-yarn-workspaces>",
+    "isRoot": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > findRoot workspace root 1`] = `
+{
+  "errors": [],
+  "rootData": {
+    "cwd": "<ws-yarn-workspaces>",
+    "pkg": "<ws-yarn-workspaces>",
+    "ws": "<ws-yarn-workspaces>",
+    "hasWorkspace": true,
+    "isWorkspace": true,
+    "root": "<ws-yarn-workspaces>",
+    "isRoot": true,
+    "isPkg": false
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > hasWorkspace true but ws empty 1`] = `
+{
+  "errors": [
+    "ws should be a non-empty string"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "/virtual/proj/packages/a",
+    "root": "/virtual/proj",
+    "ws": "",
+    "isRoot": false,
+    "hasWorkspace": true,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > incomplete rootData empty object 1`] = `
+{
+  "errors": [
+    "rootData should not be an empty object",
+    "at least one flag should be true",
+    "cwd should be a non-empty string",
+    "root should be a non-empty string",
+    "isRoot should match whether root is same as pkg"
+  ],
+  "rootData": {}
+}
+`;
+
+exports[`checkFindRootReturnType > incomplete rootData missing pkg with isPkg 1`] = `
+{
+  "errors": [
+    "pkg should be a non-empty string"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "root": "/virtual/proj",
+    "isRoot": false,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > incomplete rootData missing root 1`] = `
+{
+  "errors": [
+    "root should be a non-empty string"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "/virtual/proj",
+    "isRoot": false,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > incomplete rootData missing ws with hasWorkspace 1`] = `
+{
+  "errors": [
+    "ws should be a non-empty string"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "/virtual/proj/packages/a",
+    "root": "/virtual/proj",
+    "isRoot": false,
+    "hasWorkspace": true,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > incomplete rootData without flags 1`] = `
+{
+  "errors": [
+    "at least one flag should be true",
+    "isRoot should match whether root is same as pkg"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "/virtual/proj",
+    "root": "/virtual/proj"
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > isRoot mismatch root and pkg 1`] = `
+{
+  "errors": [
+    "isRoot should match whether root is same as pkg"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "/virtual/proj/packages/a",
+    "root": "/virtual/proj",
+    "isRoot": true,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > isRoot with isPkg and hasWorkspace 1`] = `
+{
+  "errors": [
+    "isPkg and hasWorkspace should be mutually exclusive when isRoot is true"
+  ],
+  "rootData": {
+    "cwd": "/virtual/ws",
+    "pkg": "/virtual/ws",
+    "root": "/virtual/ws",
+    "ws": "/virtual/ws",
+    "isRoot": true,
+    "hasWorkspace": true,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > isWorkspace but pkg not same as ws 1`] = `
+{
+  "errors": [
+    "isWorkspace should only be true when pkg is same as ws",
+    "isRoot with hasWorkspace should only be true when root is same as ws"
+  ],
+  "rootData": {
+    "cwd": "/virtual/ws/packages/a",
+    "pkg": "/virtual/ws/packages/a",
+    "root": "/virtual/ws/packages/a",
+    "ws": "/virtual/ws",
+    "isRoot": true,
+    "hasWorkspace": true,
+    "isWorkspace": true,
+    "isPkg": false
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > isWorkspace true without hasWorkspace 1`] = `
+{
+  "errors": [
+    "isWorkspace should only be true when hasWorkspace is true",
+    "hasWorkspace should be true when ws is a non-empty string"
+  ],
+  "rootData": {
+    "cwd": "/virtual/ws",
+    "pkg": "/virtual/ws",
+    "root": "/virtual/ws",
+    "ws": "/virtual/ws",
+    "isRoot": true,
+    "hasWorkspace": false,
+    "isWorkspace": true,
+    "isPkg": false
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > isWorkspace with isPkg 1`] = `
+{
+  "errors": [
+    "isWorkspace and isPkg should be mutually exclusive",
+    "isPkg and hasWorkspace should be mutually exclusive when isRoot is true"
+  ],
+  "rootData": {
+    "cwd": "/virtual/ws",
+    "pkg": "/virtual/ws",
+    "root": "/virtual/ws",
+    "ws": "/virtual/ws",
+    "isRoot": true,
+    "hasWorkspace": true,
+    "isWorkspace": true,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > missing cwd 1`] = `
+{
+  "errors": [
+    "cwd should be a non-empty string"
+  ],
+  "rootData": {
+    "pkg": "/virtual/proj",
+    "root": "/virtual/proj",
+    "isRoot": true,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > skipValidatePath rejects empty cwd 1`] = `
+{
+  "errors": [
+    "cwd should be a non-empty string"
+  ],
+  "rootData": {
+    "cwd": "",
+    "pkg": "/virtual/proj",
+    "root": "/virtual/proj",
+    "isRoot": true,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > skipValidatePath skips path relation validation 1`] = `
+{
+  "errors": [],
+  "rootData": {
+    "cwd": "/virtual/ws/packages/a",
+    "pkg": "/virtual/ws/packages/a",
+    "root": "/virtual/ws/packages/a",
+    "ws": "/virtual/ws",
+    "isRoot": true,
+    "hasWorkspace": true,
+    "isWorkspace": true,
+    "isPkg": false
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > skipValidatePath tolerates missing paths 1`] = `
+{
+  "errors": [
+    "at least one flag should be true"
+  ],
+  "rootData": {
+    "hasWorkspace": false
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > skipValidatePath with missing flags 1`] = `
+{
+  "errors": [
+    "at least one flag should be true"
+  ],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "/virtual/proj",
+    "root": "/virtual/proj"
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > valid nested package without workspace 1`] = `
+{
+  "errors": [],
+  "rootData": {
+    "cwd": "/virtual/proj/packages/a",
+    "pkg": "/virtual/proj/packages/a",
+    "root": "/virtual/proj",
+    "isRoot": false,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
+
+exports[`checkFindRootReturnType > valid project without workspace 1`] = `
+{
+  "errors": [],
+  "rootData": {
+    "cwd": "/virtual/proj",
+    "pkg": "/virtual/proj",
+    "root": "/virtual/proj",
+    "isRoot": true,
+    "hasWorkspace": false,
+    "isWorkspace": false,
+    "isPkg": true
+  }
+}
+`;
