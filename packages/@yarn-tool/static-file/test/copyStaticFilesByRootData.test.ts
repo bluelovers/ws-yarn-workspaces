@@ -21,6 +21,14 @@ import { defaultCopyStaticFilesPkgOnly } from '../lib/const';
 import { _copyStaticFilesCoreListGenerator } from '../lib/copyStaticFiles';
 
 /**
+ * 獨立套件 fixture 的 cwd
+ *
+ * 其 rootData 為 hasWorkspace: false（無 ws）、root 與 pkg 相同，
+ * 以它當基底覆寫旗標後，合併結果仍能通過 _handleRootData 的驗證。
+ */
+const _standalonePkgCwd = join(__ROOT_WS, 'packages', '@yarn-tool', 'static-file', 'test', 'fixtures', 'empty-pkg');
+
+/**
  * workspace 根目錄、workspace 內套件、fixture 套件
  */
 const _testPaths: [cwd: string, rootDataExpect?: Partial<IFindRootReturnType>][] = [
@@ -36,7 +44,7 @@ const _testPaths: [cwd: string, rootDataExpect?: Partial<IFindRootReturnType>][]
 		isWorkspace: false,
 		isPkg: true,
 	}],
-	[join(__ROOT_WS, 'packages', '@yarn-tool', 'static-file', 'test', 'fixtures', 'empty-pkg'), {
+	[_standalonePkgCwd, {
 		isRoot: true,
 		hasWorkspace: false,
 		isPkg: true,
@@ -241,8 +249,12 @@ describe('cwd 覆寫', () =>
 	{
 		/**
 		 * 對應 npm-init2 的用法：複製到 targetDir，旗標由 wsProject 狀態決定
+		 *
+		 * 基底須為獨立套件（root 與 pkg 相同、無 ws），
+		 * 否則 hasWorkspace: false / isRoot: true 與基底合併後會互相矛盾，
+		 * 被 _handleRootData 的 assertFindRootReturnType 拒絕
 		 */
-		const rootData = findRootLazy({ cwd: __dirname });
+		const rootData = findRootLazy({ cwd: _standalonePkgCwd });
 
 		const actual = getCopyStaticFilesOptionsByRootData(rootData, {
 			cwd: '/new/package',
@@ -352,7 +364,11 @@ describe('isPkg 判斷', () =>
 
 	test('選項 isPkg 可覆寫 rootData 的值', (t: TestContext) =>
 	{
-		const rootData = findRootLazy({ cwd: __dirname });
+		/**
+		 * 基底須為獨立套件：覆寫 hasWorkspace: false / isRoot: true 後
+		 * 合併結果仍與基底一致，否則驗證會失敗
+		 */
+		const rootData = findRootLazy({ cwd: _standalonePkgCwd });
 
 		const enabled = getCopyStaticFilesOptionsByRootData(rootData, {
 			cwd: '/new/package',
