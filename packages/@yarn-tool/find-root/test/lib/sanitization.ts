@@ -1,9 +1,7 @@
-import { IFindRootReturnType } from '../..';
+import { IFindRootReturnType, IFindRootReturnTypePartial } from '../..';
 import { _normalizePathForSnapshot } from '../../../../../test/lib/normalizePathForSnapshot';
 
-
-
-export function _sanitizationFindRootReturn(result: IFindRootReturnType)
+export function _sanitizationFindRootReturn<T extends IFindRootReturnTypePartial>(result: T): T
 {
 	if (!result)
 	{
