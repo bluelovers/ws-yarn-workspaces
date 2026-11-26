@@ -35,7 +35,7 @@ export declare function setupWorkspacesInitToYargs<T extends any>(yargs: Argv<T>
 } & {
     noMergeIgnoreFiles: boolean;
 } & {
-    noScripts: boolean;
+    noFillScripts: boolean;
 }, never> & {
     name: string;
 } & {
