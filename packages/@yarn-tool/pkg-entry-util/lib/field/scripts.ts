@@ -51,6 +51,9 @@ export const enum EnumScriptsEntry
 	NCU = "yarn-tool ncu -u",
 	/** 排序 package.json 欄位 */
 	SORT_PACKAGE_JSON = "yarn-tool sort",
+
+	/** Lerna 版本管理 */
+	VERSION_LERNA = "node --run prepublishOnly:lerna",
 }
 
 /**

@@ -84,7 +84,7 @@ export function defaultWorkspaceRootScripts()
 		/** Fix after version bump */
 		"postversion": "yarn-tool fix-all --noStaticFiles",
 
-		'version': 'node --run prepublishOnly:lerna',
+		'version': EnumScriptsEntry.VERSION_LERNA,
 
 		/** Lerna publish */
 		"lerna:publish": bumpVersion(),

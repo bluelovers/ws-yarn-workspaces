@@ -7,7 +7,7 @@
 import { IPackageJson } from '@ts-type/package-dts/package-json';
 import { IFindRootReturnType } from '@yarn-tool/find-root';
 import { EnumScriptsEntry, scriptsEntryIsNoTestSpecified } from './scripts';
-import { isDummyEchoMaybeOrEmpty } from '../util/scripts/dummy';
+import { isDummyEchoMaybe, isDummyEchoMaybeOrEmpty } from '../util/scripts/dummy';
 import { defaultPkgScripts, defaultPkgNotOldExists } from '../preset/scripts/pkg-scripts';
 import { defaultRootScripts } from '../preset/scripts/root-scripts';
 import { defaultWorkspaceRootScripts } from '../preset/scripts/ws-root-scripts';
@@ -127,7 +127,12 @@ export function fixWsRootScriptsAuto(scripts: IPackageJson['scripts'], options?:
 {
 	return _fixScriptsAuto(scripts, options, (_scripts) =>
 	{
-		_fillMissingScripts(_scripts, _workspaceRootScripts('workspaces'));
+		_fillMissingScripts(_scripts, createWorkspaceRootScripts());
+
+		if (isDummyEchoMaybe(scripts?.version))
+		{
+			_scripts.version = EnumScriptsEntry.VERSION_LERNA;
+		}
 	});
 }
 
