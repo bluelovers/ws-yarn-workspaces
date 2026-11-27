@@ -3,7 +3,12 @@
   "compilerOptions": {
     "importHelpers": true,
     "moduleResolution": "bundler",
-    "rootDir": "src"
+    "ignoreDeprecations": "6.0",
+    "rootDir": "src",
+    "paths": {
+      "@/*": ["./src/*"],
+      "#/*": ["./*"]
+    }
   },
   "exclude": [
     "dist",

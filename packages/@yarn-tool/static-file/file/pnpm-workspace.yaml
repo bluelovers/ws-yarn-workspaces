@@ -25,3 +25,8 @@ preferWorkspacePackages: true
 
 # onlyBuiltDependencies: []
 # ignoredBuiltDependencies: []
+
+minimumReleaseAge: 0
+
+# minimumReleaseAgeExclude:
+#   - ts-type

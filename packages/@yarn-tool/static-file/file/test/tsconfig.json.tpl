@@ -9,6 +9,8 @@
     "allowUnusedLabels": true,
     "noUnusedLocals": false,
     "noPropertyAccessFromIndexSignature": false,
+    "ignoreDeprecations": "6.0",
+    "rootDir": "../",
     "types": [
       "jest",
       "node"

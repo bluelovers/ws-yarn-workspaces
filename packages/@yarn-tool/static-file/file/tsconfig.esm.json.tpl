@@ -6,6 +6,7 @@
     "rootDir": "./lib",
     "module": "esnext",
     "noImplicitAny": true,
+    "ignoreDeprecations": "6.0",
     "types": [
       "jest",
       "node"

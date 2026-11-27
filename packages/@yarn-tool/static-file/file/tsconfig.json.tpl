@@ -5,6 +5,7 @@
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
+      "@/*": ["./*"],
       "#/*": ["./*"]
     },
     "types": [
