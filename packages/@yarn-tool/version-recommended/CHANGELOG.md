@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.37](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/version-recommended@3.0.36...@yarn-tool/version-recommended@3.0.37) (2026-11-27)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([57ce654](https://github.com/bluelovers/ws-yarn-workspaces/commit/57ce654a2c49f148ba26dbbb5d9073915cefc3d8))
+
+
 ## [3.0.36](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/version-recommended@3.0.35...@yarn-tool/version-recommended@3.0.36) (2026-11-26)
 
 **Note:** Version bump only for package @yarn-tool/version-recommended
