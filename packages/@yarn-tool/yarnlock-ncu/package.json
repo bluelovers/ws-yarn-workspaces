@@ -44,6 +44,7 @@
     "test:tsc:all": "node --run test:tsc && node --run test:tsc:sub",
     "test:tsc:sub": "cd test && tsc --noEmit & echo Type checking completed (test)",
     "test:tsd": "ynpx tsd",
+    "preversion": "pnpm run test",
     "version": "pnpm run test && node --run prepublishOnly",
     "prepublishOnly": "git commit -m \"chore: update snapshot\" ./test/tag.spec.ts.snapshot & echo prepublishOnly",
     "prepublishOnly:check-bin": "ynpx --quiet @yarn-tool/check-pkg-bin",
