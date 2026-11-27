@@ -177,14 +177,22 @@ export function createSharedScriptsAuto(rootData: IFindRootReturnType)
 	 */
 	if (rootData.isRoot && !rootData.isWorkspace)
 	{
-		sharedScript.prepublishOnly = "node --run preversion";
+		if (isDummyEchoMaybe(sharedScript.prepublishOnly))
+		{
+			delete sharedScript.prepublishOnly;
+		}
+		sharedScript.prepublishOnly ??= EnumScriptsEntry.RUN_PREVERSION;
 	}
 
 	if (rootData.hasWorkspace)
 	{
 		if (rootData.isPkg)
 		{
-			sharedScript.version = 'node --run prepublishOnly:lerna';
+			if (isDummyEchoMaybe(sharedScript.version))
+			{
+				delete sharedScript.version;
+			}
+			sharedScript.version ??= EnumScriptsEntry.VERSION_LERNA;
 		}
 	}
 	else if (rootData.isRoot)

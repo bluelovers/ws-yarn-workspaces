@@ -54,6 +54,9 @@ export const enum EnumScriptsEntry
 
 	/** Lerna 版本管理 */
 	VERSION_LERNA = "node --run prepublishOnly:lerna",
+
+	/** 執行 preversion 腳本 */
+	RUN_PREVERSION = "node --run preversion",
 }
 
 /**
