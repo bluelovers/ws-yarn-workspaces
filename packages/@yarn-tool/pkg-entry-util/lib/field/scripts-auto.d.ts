@@ -98,7 +98,7 @@ export declare function createWorkspaceRootScripts(): {
     "postpublishOnly:ws-root-changelog": string;
     preversion: EnumScriptsEntry;
     postversion: string;
-    version: string;
+    version: EnumScriptsEntry;
     "lerna:publish": string;
     "build:all": string;
     "build:since": string;

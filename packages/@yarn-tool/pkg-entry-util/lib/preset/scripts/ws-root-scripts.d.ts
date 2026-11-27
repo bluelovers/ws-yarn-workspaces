@@ -57,7 +57,7 @@ export declare function defaultWorkspaceRootScripts(): {
     preversion: EnumScriptsEntry;
     /** Fix after version bump */
     postversion: string;
-    version: string;
+    version: EnumScriptsEntry;
     /** Lerna publish */
     "lerna:publish": string;
     "build:all": string;

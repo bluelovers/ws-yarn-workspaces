@@ -47,6 +47,10 @@ var EnumScriptsEntry;
     EnumScriptsEntry["NCU"] = "yarn-tool ncu -u";
     /** 排序 package.json 欄位 */
     EnumScriptsEntry["SORT_PACKAGE_JSON"] = "yarn-tool sort";
+    /** Lerna 版本管理 */
+    EnumScriptsEntry["VERSION_LERNA"] = "node --run prepublishOnly:lerna";
+    /** 執行 preversion 腳本 */
+    EnumScriptsEntry["RUN_PREVERSION"] = "node --run preversion";
 })(EnumScriptsEntry || (exports.EnumScriptsEntry = EnumScriptsEntry = {}));
 /**
  * 判斷腳本命令是否為「未指定測試」的佔位訊息

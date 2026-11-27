@@ -72,7 +72,7 @@ function defaultWorkspaceRootScripts() {
         "preversion": "pnpm run test" /* EnumScriptsEntry.preversion */,
         /** Fix after version bump */
         "postversion": "yarn-tool fix-all --noStaticFiles",
-        'version': 'node --run prepublishOnly:lerna',
+        'version': "node --run prepublishOnly:lerna" /* EnumScriptsEntry.VERSION_LERNA */,
         /** Lerna publish */
         "lerna:publish": bumpVersion(),
         /**

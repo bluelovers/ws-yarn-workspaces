@@ -94,7 +94,10 @@ function fixPkgScriptsAuto(scripts, rootData, options) {
  */
 function fixWsRootScriptsAuto(scripts, options) {
     return _fixScriptsAuto(scripts, options, (_scripts) => {
-        _fillMissingScripts(_scripts, _workspaceRootScripts('workspaces'));
+        _fillMissingScripts(_scripts, createWorkspaceRootScripts());
+        if ((0, dummy_1.isDummyEchoMaybe)(scripts === null || scripts === void 0 ? void 0 : scripts.version)) {
+            _scripts.version = "node --run prepublishOnly:lerna" /* EnumScriptsEntry.VERSION_LERNA */;
+        }
     });
 }
 /**
@@ -121,6 +124,7 @@ function createWorkspaceRootScripts() {
  * @returns 共用 scripts 模板
  */
 function createSharedScriptsAuto(rootData) {
+    var _a, _b;
     /** 預設測試腳本：尚無測試時以佔位訊息提示 */
     let sharedScript = {
         "test": "echo \"Error: no test specified\"" /* EnumScriptsEntry.NO_TEST_SPECIFIED */,
@@ -132,11 +136,17 @@ function createSharedScriptsAuto(rootData) {
      * 讓發布前先跑一次版本遞增流程
      */
     if (rootData.isRoot && !rootData.isWorkspace) {
-        sharedScript.prepublishOnly = "node --run preversion";
+        if ((0, dummy_1.isDummyEchoMaybe)(sharedScript.prepublishOnly)) {
+            delete sharedScript.prepublishOnly;
+        }
+        (_a = sharedScript.prepublishOnly) !== null && _a !== void 0 ? _a : (sharedScript.prepublishOnly = "node --run preversion" /* EnumScriptsEntry.RUN_PREVERSION */);
     }
     if (rootData.hasWorkspace) {
         if (rootData.isPkg) {
-            sharedScript.version = 'node --run prepublishOnly:lerna';
+            if ((0, dummy_1.isDummyEchoMaybe)(sharedScript.version)) {
+                delete sharedScript.version;
+            }
+            (_b = sharedScript.version) !== null && _b !== void 0 ? _b : (sharedScript.version = "node --run prepublishOnly:lerna" /* EnumScriptsEntry.VERSION_LERNA */);
         }
     }
     else if (rootData.isRoot) {
