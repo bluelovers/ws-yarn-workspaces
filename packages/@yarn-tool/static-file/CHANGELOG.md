@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.44](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.43...@yarn-tool/static-file@3.0.44) (2026-11-27)
+
+
+
+### ♻️　Chores
+
+* **@yarn-tool/static-file:** 更新 tsconfig 配置與 pnpm 工作區設定 ([9721072](https://github.com/bluelovers/ws-yarn-workspaces/commit/97210728a83d2f7fc5058719bd852225e6a06c41))
+
+
 ## [3.0.43](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.42...@yarn-tool/static-file@3.0.43) (2026-11-26)
 
 

@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.38](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.37...@yarn-tool/pkg-entry-util@3.0.38) (2026-11-27)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/pkg-entry-util:** 支援 Lerna 版本管理腳本與自動修復邏輯 ([b4cd677](https://github.com/bluelovers/ws-yarn-workspaces/commit/b4cd6773f2e981ad5b82536a8c5030c71c438010))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/pkg-entry-util:** 優化腳本自動修復邏輯並新增工具函式 ([2619ff1](https://github.com/bluelovers/ws-yarn-workspaces/commit/2619ff125845283383a2760c1816b520a8393d3d))
+
+
+### 🛠　Build System
+
+* update build ([2031a66](https://github.com/bluelovers/ws-yarn-workspaces/commit/2031a66d229c9fc91b63271f5d54a21930c403aa))
+
+
 ## [3.0.37](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.36...@yarn-tool/pkg-entry-util@3.0.37) (2026-11-26)
 
 **Note:** Version bump only for package @yarn-tool/pkg-entry-util
