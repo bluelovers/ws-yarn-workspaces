@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/version-recommended",
-  "version": "3.0.37",
+  "version": "3.0.38",
   "description": "Recommend the next semver version: auto-detect bump type and pre-release identifiers from an old version, with yarn workspaces / monorepo support",
   "keywords": [
     "semver",
@@ -66,7 +66,7 @@
     "@yarn-tool/semver-diff": "^2.0.30",
     "@yarn-tool/types": "^1.0.28",
     "@yarn-tool/version-style-jetbrains": "^1.0.16",
-    "@yarn-tool/workspaces-project": "^3.0.34",
+    "@yarn-tool/workspaces-project": "^3.0.35",
     "@yarn-tool/write-package-json": "^1.0.24",
     "debug-color2": "^1.3.2",
     "semver": "^7.8.6",

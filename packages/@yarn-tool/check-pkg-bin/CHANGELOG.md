@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.0.32](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/check-pkg-bin@4.0.31...@yarn-tool/check-pkg-bin@4.0.32) (2026-11-28)
+
+**Note:** Version bump only for package @yarn-tool/check-pkg-bin
+
+
+
+
+
 ## [4.0.31](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/check-pkg-bin@4.0.30...@yarn-tool/check-pkg-bin@4.0.31) (2026-11-26)
 
 **Note:** Version bump only for package @yarn-tool/check-pkg-bin

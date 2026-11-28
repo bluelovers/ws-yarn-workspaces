@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/workspaces-project",
-  "version": "3.0.34",
+  "version": "3.0.35",
   "description": "mixin yarn/lerna workspaces",
   "keywords": [
     "yarn",

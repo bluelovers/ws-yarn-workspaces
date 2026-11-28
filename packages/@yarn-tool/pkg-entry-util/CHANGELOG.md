@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.39](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.38...@yarn-tool/pkg-entry-util@3.0.39) (2026-11-28)
+
+
+
+### 📦　Code Refactoring
+
+* **types:** 優化類型定義以解決字串字面量與泛型衝突 ([b81e566](https://github.com/bluelovers/ws-yarn-workspaces/commit/b81e566fdd9b703846e2a2f4f8881320c2adaf61))
+
+
 ## [3.0.38](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.37...@yarn-tool/pkg-entry-util@3.0.38) (2026-11-27)
 
 

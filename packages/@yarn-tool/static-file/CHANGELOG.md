@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.45](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.44...@yarn-tool/static-file@3.0.45) (2026-11-28)
+
+
+
+### 📦　Code Refactoring
+
+* **types:** 優化類型定義以解決字串字面量與泛型衝突 ([b81e566](https://github.com/bluelovers/ws-yarn-workspaces/commit/b81e566fdd9b703846e2a2f4f8881320c2adaf61))
+
+
 ## [3.0.44](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.43...@yarn-tool/static-file@3.0.44) (2026-11-27)
 
 
