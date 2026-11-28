@@ -36,7 +36,7 @@ export declare function pkgExportsAddPJsonEntry<T extends IPackageJson>(pkg: T):
  * @param {PackageExportsEntry | PackageExportsFallback} value - exports 的值 / exports value
  * @returns {boolean} 是否為有效的 PackageExportsEntry / Whether it's a valid PackageExportsEntry
  */
-export declare function _isPackageExportsEntry(entry: string | keyof keyof IPackageJson["exports"], value: PackageExportsEntry | PackageExportsFallback): value is PackageExportsEntry;
+export declare function _isPackageExportsEntry(entry: (string & {}) | keyof keyof IPackageJson["exports"], value: PackageExportsEntry | PackageExportsFallback): value is PackageExportsEntry;
 /**
  * 驗證 package exports 路徑是否存在
  * Verify if package exports paths exist

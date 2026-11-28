@@ -42,7 +42,7 @@ export type IResolvedResult = FileResult | HostedGitResult | URLResult | AliasRe
  * @see WorkspacesProject.manifest
  */
 export interface IPackedManifestCore extends Record<IPackageJsonDependenciesField, IDependency> {
-    name: string;
+    name: (string & {});
     location: string;
     private: boolean;
     /** 依賴的解析結果。The parsed resolution result of the dependency. */

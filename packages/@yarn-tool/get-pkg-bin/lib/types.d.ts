@@ -35,7 +35,7 @@ import { IOptionsRequireResolve } from '@yarn-tool/require-resolve';
  * };
  * ```
  */
-export type IPackageJsonLike = IPackageJson | Record<string, any>;
+export type IPackageJsonLike = IPackageJson | Record<string & {}, any>;
 /**
  * 擴充解析選項介面（與 @yarn-tool/require-resolve 相容）
  * Extended resolution options interface (compatible with @yarn-tool/require-resolve)
