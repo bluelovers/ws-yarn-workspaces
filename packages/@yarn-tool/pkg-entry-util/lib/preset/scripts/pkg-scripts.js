@@ -24,7 +24,7 @@ function defaultPkgScripts() {
         "test:tsc:all": "node --run test:tsc && node --run test:tsc:sub",
         "test:snapshot": "pnpm run test -u",
         "test:node:bin": "tsx --test --test-update-snapshots --",
-        "test:node:bin:coverage": "node --run test:node:bin -- --experimental-test-coverage --",
+        "test:node:bin:coverage": "tsx --test --test-update-snapshots --experimental-test-coverage --",
     };
 }
 /**
