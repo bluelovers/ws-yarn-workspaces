@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.40](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.39...@yarn-tool/pkg-entry-util@3.0.40) (2026-11-29)
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/pkg-entry-util:** 更新 test:node:bin:coverage 腳本以使用 tsx 執行 ([7e615bb](https://github.com/bluelovers/ws-yarn-workspaces/commit/7e615bb5c6748881dbb8bfead3ac90e004107e6b))
+
+
 ## [3.0.39](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.38...@yarn-tool/pkg-entry-util@3.0.39) (2026-11-28)
 
 

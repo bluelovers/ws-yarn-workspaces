@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.53](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-init2@3.0.52...npm-init2@3.0.53) (2026-11-29)
+
+**Note:** Version bump only for package npm-init2
+
+
+
+
+
 ## [3.0.52](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-init2@3.0.51...npm-init2@3.0.52) (2026-11-28)
 
 **Note:** Version bump only for package npm-init2
