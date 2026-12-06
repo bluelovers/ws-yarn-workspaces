@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.41](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.40...@yarn-tool/pkg-entry-util@3.0.41) (2026-12-06)
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/pkg-entry-util:** 更新預設測試腳本為執行 node --run test:node ([c47c6d2](https://github.com/bluelovers/ws-yarn-workspaces/commit/c47c6d2163bd3a170d0a4231cc118d5ec5125bcd))
+
+
 ## [3.0.40](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.39...@yarn-tool/pkg-entry-util@3.0.40) (2026-11-29)
 
 
