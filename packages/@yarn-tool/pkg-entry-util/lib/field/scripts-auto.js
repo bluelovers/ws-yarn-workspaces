@@ -127,7 +127,8 @@ function createSharedScriptsAuto(rootData) {
     var _a, _b;
     /** 預設測試腳本：尚無測試時以佔位訊息提示 */
     let sharedScript = {
-        "test": "echo \"Error: no test specified\"" /* EnumScriptsEntry.NO_TEST_SPECIFIED */,
+        // "test": EnumScriptsEntry.NO_TEST_SPECIFIED,
+        "test": "node --run test:node --" /* EnumScriptsEntry.DEFAULT_TEST */,
     };
     /** 補上 dummy 佔位的生命週期腳本 */
     (0, dummy_2.fillDummyScripts)(sharedScript);

@@ -165,7 +165,8 @@ export function createSharedScriptsAuto(rootData: IFindRootReturnType)
 {
 	/** 預設測試腳本：尚無測試時以佔位訊息提示 */
 	let sharedScript: IScripts = {
-		"test": EnumScriptsEntry.NO_TEST_SPECIFIED,
+		// "test": EnumScriptsEntry.NO_TEST_SPECIFIED,
+		"test": EnumScriptsEntry.DEFAULT_TEST,
 	};
 
 	/** 補上 dummy 佔位的生命週期腳本 */
