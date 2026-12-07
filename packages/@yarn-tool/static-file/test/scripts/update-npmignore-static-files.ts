@@ -127,6 +127,14 @@ function main(): void
 	staticFiles.push('test/fixtures/out/**');
 	staticFiles.push('test/fixtures/split/**');
 
+	staticFiles.push(
+		'test/__root-core.cjs',
+		'test/__root-core.d.cts',
+		'test/__root-core.d.mts',
+		'test/__root-core.d.ts',
+		'test/__root-core.mjs',
+	);
+
 	console.log(`Found ${staticFiles.length} static files:`);
 
 	const entries: string[] = [];

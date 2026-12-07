@@ -222,12 +222,7 @@ test/fixtures/.gitkeep
 out/
 .codenomad
 .logs
-!test/__root-core.cjs
-!test/__root-core.d.ts
 !test/__root-core.mts
-!test/__root-core.d.cts
-!test/__root-core.d.mts
-!test/__root-core.mjs
 /certificates
 .next
 test/temp*/
@@ -302,6 +297,12 @@ file/test/temp.js.map
 !file/ws-root/browserslistrc
 !file/ws-root/jest-preset.js
 !file/ws-root/jest.config.js
+!file/ws-root/pnpm-workspace.yaml
+!test/__root-core.cjs
+!test/__root-core.d.cts
+!test/__root-core.d.mts
+!test/__root-core.d.ts
+!test/__root-core.mjs
 !test/fixtures/out/
 !test/fixtures/out/**
 !test/fixtures/split/
