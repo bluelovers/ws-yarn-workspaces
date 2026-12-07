@@ -38,3 +38,8 @@
 !__root-core.d.mts
 !__root-core.d.ts
 !__root-core.ts
+!test/__root-core.cjs
+!test/__root-core.mjs
+!test/__root-core.d.cts
+!test/__root-core.d.mts
+!test/__root-core.d.ts
