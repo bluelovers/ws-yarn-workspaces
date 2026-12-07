@@ -142,7 +142,7 @@ const _defaultCopyStaticFilesRootOnly = [
 	 * Monorepo configuration
 	 */
 	['lerna.json.tpl', 'file/lerna.json.tpl', 'lerna.json'],
-	['pnpm-workspace.yaml.tpl', 'file/pnpm-workspace.yaml'],
+	['pnpm-workspace.yaml', 'file/pnpm-workspace.yaml'],
 
 	/**
 	 * GitHub Actions 工作流程
@@ -261,7 +261,7 @@ const _defaultCopyStaticFilesWsRootOnly = [
 	 * pnpm 工作區配置
 	 * pnpm workspace configuration
 	 */
-	['pnpm-workspace.yaml', 'file/pnpm-workspace.yaml'],
+	['pnpm-workspace.yaml', 'file/ws-root/pnpm-workspace.yaml'],
 
 	/**
 	 * TSC 多配置
