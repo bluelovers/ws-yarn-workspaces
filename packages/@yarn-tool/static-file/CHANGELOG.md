@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.46](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.45...@yarn-tool/static-file@3.0.46) (2026-12-08)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/static-file:** 支援 pnpm-workspace.yaml 測試案例 ([6766a80](https://github.com/bluelovers/ws-yarn-workspaces/commit/6766a8087055d9c1deb56215ae8e59f69cba4e92))
+
+
+### 🛠　Build System
+
+* **@yarn-tool/static-file:** 優化構建流程與忽略檔案配置 ([5dfef3c](https://github.com/bluelovers/ws-yarn-workspaces/commit/5dfef3c69cecb197385b9cb3987e2060ce7bb2dc))
+
+
+### ♻️　Chores
+
+* update ignore files ([c3a355b](https://github.com/bluelovers/ws-yarn-workspaces/commit/c3a355b160adaecb3776f37ee1c3a9a1e784e462))
+* update ignore files ([dda945a](https://github.com/bluelovers/ws-yarn-workspaces/commit/dda945a43b25b067dcc1d795c9176c52d0a39561))
+* update static files ([30c9bb6](https://github.com/bluelovers/ws-yarn-workspaces/commit/30c9bb6573c141f64ba606f6a603ee5bffb9882c))
+* update static files ([53d11da](https://github.com/bluelovers/ws-yarn-workspaces/commit/53d11da581469c94089197952752bfce07154c4f))
+
+
+### 🔖　Miscellaneous
+
+* . ([6a42811](https://github.com/bluelovers/ws-yarn-workspaces/commit/6a4281119b199e518a528dc4f719791853c4ca3c))
+
+
 ## [3.0.45](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.44...@yarn-tool/static-file@3.0.45) (2026-11-28)
 
 
