@@ -1,6 +1,5 @@
 /**
  * 嘗試使用 `@yarn-tool/require-resolve` 載入模組的工具函數
- * Utility function for lazy loading modules
  *
  * @param {string} name - 模組名稱 Module name
  * @param {string[]} [paths] - 搜尋路徑 Search paths
@@ -11,8 +10,7 @@ function _lazyRequire(name, paths)
 	let m;
 	try
 	{
-		// 嘗試使用 require-resolve 工具載入模組
-		// Try to load module using require-resolve tool
+		/** 嘗試使用 require-resolve 工具載入模組 */
 		m = require('@yarn-tool/require-resolve').requireExtra(name, {
 			includeCurrentDirectory: true,
 			includeGlobal: true,
@@ -21,8 +19,7 @@ function _lazyRequire(name, paths)
 	}
 	catch (e) {}
 
-	// 如果失敗則使用標準 require
-	// If failed, use standard require
+	/** 如果失敗則使用標準 require */
 	return typeof m === 'undefined' ? require(name) : m;
 }
 

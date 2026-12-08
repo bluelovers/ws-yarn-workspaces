@@ -100,10 +100,6 @@ exports[`getWsCopyStaticFiles() 1`] = `
     "file/test/fixtures/.gitkeep"
   ],
   [
-    "pnpm-workspace.yaml.tpl",
-    "file/pnpm-workspace.yaml"
-  ],
-  [
     ".github/workflows/build-pnpm.yml",
     "file/github/workflows/build-pnpm.yml"
   ],
@@ -172,7 +168,7 @@ exports[`getWsCopyStaticFiles() 1`] = `
   ],
   [
     "pnpm-workspace.yaml",
-    "file/pnpm-workspace.yaml"
+    "file/ws-root/pnpm-workspace.yaml"
   ],
   [
     "__root_ws.ts",
