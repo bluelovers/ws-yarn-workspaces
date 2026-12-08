@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.53](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fix-all@3.0.52...@yarn-tool/fix-all@3.0.53) (2026-12-08)
+
+**Note:** Version bump only for package @yarn-tool/fix-all
+
+
+
+
+
 ## [3.0.52](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fix-all@3.0.51...@yarn-tool/fix-all@3.0.52) (2026-12-08)
 
 

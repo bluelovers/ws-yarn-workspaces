@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.47](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.46...@yarn-tool/static-file@3.0.47) (2026-12-08)
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/static-file:** 移除冗餘英文註釋並擴充測試路徑 ([d60c1ed](https://github.com/bluelovers/ws-yarn-workspaces/commit/d60c1ed54a20a9651821290cfbcf2b44f7ed40e1))
+
+
 ## [3.0.46](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.45...@yarn-tool/static-file@3.0.46) (2026-12-08)
 
 
