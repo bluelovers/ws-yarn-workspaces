@@ -7,7 +7,7 @@
     "@bluelovers/conventional-changelog-bluelovers": "*",
     "@bluelovers/tsconfig": "^2.0.3",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@yarn-tool/require-resolve": "^4.0.20",
     "@yarn-tool/ws-find-up-paths": "^1.0.35"
   }
