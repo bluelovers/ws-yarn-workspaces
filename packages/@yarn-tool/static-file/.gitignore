@@ -298,6 +298,7 @@ file/test/temp.js.map
 !file/ws-root/jest-preset.js
 !file/ws-root/jest.config.js
 !file/ws-root/pnpm-workspace.yaml
+!file/ws-root/tsconfig.json.tpl
 !test/__root-core.cjs
 !test/__root-core.d.cts
 !test/__root-core.d.mts

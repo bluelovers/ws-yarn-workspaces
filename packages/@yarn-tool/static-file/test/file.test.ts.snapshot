@@ -18,10 +18,6 @@ exports[`getWsCopyStaticFiles() 1`] = `
     "file/eslintignore"
   ],
   [
-    "tsconfig.json",
-    "file/tsconfig.json.tpl"
-  ],
-  [
     "tsconfig.json.tpl",
     "file/tsconfig.json.tpl"
   ],
@@ -161,6 +157,10 @@ exports[`getWsCopyStaticFiles() 1`] = `
   [
     ".browserslistrc",
     "file/ws-root/browserslistrc"
+  ],
+  [
+    "tsconfig.json",
+    "file/ws-root/tsconfig.json.tpl"
   ],
   [
     "lerna.json.tpl",
