@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.49](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.48...@yarn-tool/static-file@3.0.49) (2026-12-10)
+
+
+
+### ♻️　Chores
+
+* update ignore files ([9369fe7](https://github.com/bluelovers/ws-yarn-workspaces/commit/9369fe71accce193b3256552459a015da7bf6c1e))
+
+
+### 🔖　Miscellaneous
+
+* . ([929061d](https://github.com/bluelovers/ws-yarn-workspaces/commit/929061d9d4f4dbd98b336a3ba77698c16f65288b))
+
+
 ## [3.0.48](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.47...@yarn-tool/static-file@3.0.48) (2026-12-10)
 
 
