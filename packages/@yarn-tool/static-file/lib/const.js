@@ -168,6 +168,7 @@ const _defaultCopyStaticFilesRootOnly = [
  * 包含特定於工作區根目錄管理的檔案。
  */
 const _defaultCopyStaticFilesWsRootOnly = [
+    ['tsconfig.json', 'file/ws-root/tsconfig.json.tpl'],
     /**
      * Lerna 配置
      */

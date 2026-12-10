@@ -39,7 +39,7 @@ declare const _defaultCopyStaticFilesRootOnly: [["lerna.json.tpl", "file/lerna.j
  *
  * 包含特定於工作區根目錄管理的檔案。
  */
-declare const _defaultCopyStaticFilesWsRootOnly: [["lerna.json.tpl", "file/lerna.json.tpl"], ["pnpm-workspace.yaml", "file/ws-root/pnpm-workspace.yaml"], ["__root_ws.ts", "file/ws-root/__root_ws.ts"], ["jest.config.js", "file/ws-root/jest.config.js"], ["jest-preset.js", "file/ws-root/jest-preset.js"], ["jest.config.js.tpl", "file/ws-root/jest.config.js"], [".run/lerna_publish_yes.run.xml", "file/ws-root/.run/lerna_publish_yes.run.xml"]];
+declare const _defaultCopyStaticFilesWsRootOnly: [["tsconfig.json", "file/ws-root/tsconfig.json.tpl"], ["lerna.json.tpl", "file/lerna.json.tpl"], ["pnpm-workspace.yaml", "file/ws-root/pnpm-workspace.yaml"], ["__root_ws.ts", "file/ws-root/__root_ws.ts"], ["jest.config.js", "file/ws-root/jest.config.js"], ["jest-preset.js", "file/ws-root/jest-preset.js"], ["jest.config.js.tpl", "file/ws-root/jest.config.js"], [".run/lerna_publish_yes.run.xml", "file/ws-root/.run/lerna_publish_yes.run.xml"]];
 /**
  * 凍結的套件層級預設靜態檔案
  *
