@@ -219,6 +219,8 @@ const _defaultCopyStaticFilesRootOnly = [
  */
 const _defaultCopyStaticFilesWsRootOnly = [
 
+	['tsconfig.json', 'file/ws-root/tsconfig.json.tpl'],
+
 	/**
 	 * Lerna 配置
 	 */
