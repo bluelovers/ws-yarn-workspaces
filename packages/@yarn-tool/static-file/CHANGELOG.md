@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.50](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.49...@yarn-tool/static-file@3.0.50) (2026-12-10)
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/static-file:** 更新 tsconfig 模板以使用 Node16 模組解析 ([5076317](https://github.com/bluelovers/ws-yarn-workspaces/commit/50763178902606fc368ae04d3160c28fb655d9cc))
+
+
 ## [3.0.49](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.48...@yarn-tool/static-file@3.0.49) (2026-12-10)
 
 

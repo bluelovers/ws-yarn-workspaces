@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.51](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/setup-module-env@3.0.50...@yarn-tool/setup-module-env@3.0.51) (2026-12-10)
+
+**Note:** Version bump only for package @yarn-tool/setup-module-env
+
+
+
+
+
 ## [3.0.50](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/setup-module-env@3.0.49...@yarn-tool/setup-module-env@3.0.50) (2026-12-10)
 
 **Note:** Version bump only for package @yarn-tool/setup-module-env
