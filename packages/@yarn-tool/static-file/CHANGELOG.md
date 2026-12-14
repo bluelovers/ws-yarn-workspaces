@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.51](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.50...@yarn-tool/static-file@3.0.51) (2026-12-14)
+
+
+
+### 🚨　Tests
+
+* **@yarn-tool/static-file:** 更新 npm 測試案例中的忽略規則 ([0010e76](https://github.com/bluelovers/ws-yarn-workspaces/commit/0010e764989b26194ea45fcea57fd1e8f90c8f77))
+
+
+### ♻️　Chores
+
+* update ignore files ([79de918](https://github.com/bluelovers/ws-yarn-workspaces/commit/79de918228c20156a9cfb8e6da9e6d383e6a7e96))
+
+
 ## [3.0.50](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.49...@yarn-tool/static-file@3.0.50) (2026-12-10)
 
 
