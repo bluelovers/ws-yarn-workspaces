@@ -97,7 +97,7 @@ function defaultWorkspaceRootScripts() {
         /** 發布前檢查與修復 */
         "prepublishOnly:root": "node --run prepublishOnly:check-bin && node --run prepare:fix-ws-links",
         /** Lockfile sync */
-        "prepublishOnly:lockfile": "ynpx --quiet sync-lockfile",
+        "prepublishOnly:lockfile": "echo ynpx --quiet sync-lockfile",
         /** pkg bin check */
         "prepublishOnly:check-bin": "ynpx --quiet @yarn-tool/check-pkg-bin" /* EnumScriptsEntry.PREPUBLISH_ONLY_CHECK_BIN */,
         /** Workspace links fix */

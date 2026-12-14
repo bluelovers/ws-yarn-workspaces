@@ -48,22 +48,67 @@ function partitionFindings(plan) {
     };
 }
 /**
- * 輸出單筆發現：自動改寫呈現改寫前後，人工待辦先給原文再給處置說明
+ * 依鍵值把清單分組並保留出現順序
+ *
+ * @param items - 待分組清單
+ * @param key - 取出分組鍵值
+ * @returns 鍵值 → 該鍵值下的項目
+ */
+function groupBy(items, key) {
+    const groups = new Map();
+    for (const item of items) {
+        const group = groups.get(key(item));
+        if (group) {
+            group.push(item);
+        }
+        else {
+            groups.set(key(item), [item]);
+        }
+    }
+    return groups;
+}
+/**
+ * 輸出一筆自動改寫：位置與改寫前後
  *
  * @param lines - 輸出緩衝
  * @param finding - 單筆發現
  */
-function appendFinding(lines, finding) {
+function appendAutoFinding(lines, finding) {
+    const after = finding.after === undefined ? '(removed)' : singleLine(finding.after, SIDE_LIMIT);
     lines.push(`  ${finding.location}`);
-    if (finding.disposition === types_1.EnumConversionDisposition.AUTO) {
-        const after = finding.after === undefined ? '(removed)' : singleLine(finding.after, SIDE_LIMIT);
-        lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)} -> ${after}`);
-    }
-    else {
-        if (finding.before !== '') {
-            lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)}`);
+    lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)} -> ${after}`);
+}
+/**
+ * 輸出一組已分組的人工待辦：說明只出現一次並標示筆數，下方列出每筆的位置與原文
+ *
+ * @param lines - 輸出緩衝
+ * @param manual - 同一範圍的人工待辦
+ */
+function appendManualGroups(lines, manual) {
+    for (const [message, items] of groupBy(manual, (finding) => finding.message)) {
+        lines.push(`  [!] ${singleLine(message, MESSAGE_LIMIT)} (${items.length})`);
+        for (const item of items) {
+            const original = item.before === '' ? '' : `  ${singleLine(item.before, SIDE_LIMIT)}`;
+            lines.push(`    ${item.location}${original}`);
         }
-        lines.push(`  [!] ${singleLine(finding.message, MESSAGE_LIMIT)}`);
+    }
+}
+/**
+ * 依檔案分組輸出人工待辦，模組之間以空行分隔，組內再依說明分組
+ *
+ * @param lines - 輸出緩衝
+ * @param root - workspace 根目錄，用於換算相對路徑
+ * @param manual - 人工待辦清單
+ */
+function appendManualByFile(lines, root, manual) {
+    let first = true;
+    for (const [file, items] of groupBy(manual, (finding) => finding.file)) {
+        if (!first) {
+            lines.push('');
+        }
+        first = false;
+        lines.push(toRelativePath(root, file));
+        appendManualGroups(lines, items);
     }
 }
 /**
@@ -83,7 +128,7 @@ function appendFindings(lines, root, findings) {
             currentFile = finding.file;
             lines.push(toRelativePath(root, finding.file));
         }
-        appendFinding(lines, finding);
+        appendAutoFinding(lines, finding);
     }
 }
 /**
@@ -96,22 +141,17 @@ function appendFindings(lines, root, findings) {
 function appendModuleSummaries(lines, root, files) {
     let emitted = false;
     for (const file of files) {
-        const auto = file.findings.filter((finding) => finding.disposition === types_1.EnumConversionDisposition.AUTO).length;
-        const manual = file.findings.length - auto;
-        if (auto === 0 && manual === 0) {
+        const manual = file.findings.filter((finding) => finding.disposition === types_1.EnumConversionDisposition.MANUAL);
+        const auto = file.findings.length - manual.length;
+        if (auto === 0 && manual.length === 0) {
             continue;
         }
         if (emitted) {
             lines.push('');
         }
         emitted = true;
-        lines.push(`${toRelativePath(root, file.file)}  auto ${auto}, manual ${manual}`);
-        for (const finding of file.findings) {
-            if (finding.disposition === types_1.EnumConversionDisposition.AUTO) {
-                continue;
-            }
-            appendFinding(lines, finding);
-        }
+        lines.push(`${toRelativePath(root, file.file)}  auto ${auto}, manual ${manual.length}`);
+        appendManualGroups(lines, manual);
     }
 }
 /**
@@ -133,7 +173,7 @@ function formatConversionReport(plan, options) {
         body.push('', `needs manual review (${manualFindings.length})`);
         if (manualFindings.length > 0) {
             body.push('');
-            appendFindings(body, plan.root, manualFindings);
+            appendManualByFile(body, plan.root, manualFindings);
         }
     }
     else {
@@ -150,6 +190,12 @@ function formatConversionReport(plan, options) {
     lines.push('', `summary: ${autoFindings.length} auto, ${manualFindings.length} manual, `
         + `${options.written.length} written, `
         + `${plan.files.filter((file) => file.changed).length} changed`);
+    /**
+     * dry-run 只是預覽，於結尾提醒尚未寫入，避免誤以為轉換已完成
+     */
+    if (!options.applied) {
+        lines.push('', 'warning: dry-run, no file written; run again with --write to apply');
+    }
     return lines.join('\n');
 }
 /**

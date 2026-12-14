@@ -6,6 +6,7 @@ exports.dropCommandSegments = dropCommandSegments;
 exports.createScriptReferenceMatcher = createScriptReferenceMatcher;
 exports.hasYarnCommand = hasYarnCommand;
 exports.rewriteCommand = rewriteCommand;
+exports.isEchoDisabledScript = isEchoDisabledScript;
 const types_1 = require("./types");
 const rules_1 = require("./rules");
 /**
@@ -98,33 +99,11 @@ function hasYarnCommand(text) {
  * @returns 改寫後文字與紀錄
  */
 function rewriteCommand(input, options = {}) {
-    var _a;
-    const structural = (_a = options.structural) !== null && _a !== void 0 ? _a : false;
     const manual = [];
     const applied = [];
     /** 整段改寫前的 yarn 訊號，用於判斷 `-W` 是否還能安全換算 */
     const hadYarn = hasYarnCommand(input) || input.match(rules_1.YARN_TOOL_ROOT_PATTERN) !== null || input.includes(rules_1.FIX_WS_LINKS_TOKEN);
     let value = input;
-    if (value.includes(rules_1.FIX_WS_LINKS_TOKEN)) {
-        /**
-         * fix-ws-links 屬 yarn 專屬工具：直接執行的段落整段停用；
-         * `node --run <script>` 這類參照留給呼叫端處理，避免誤刪仍有效的 script
-         */
-        if (structural) {
-            const dropped = dropCommandSegments(value, rules_1.isFixWsLinksInvocation);
-            if (dropped.dropped) {
-                value = dropped.value === '' ? rules_1.FIX_WS_LINKS_SKIP_SCRIPT : dropped.value;
-                applied.push('fix-ws-links-disable');
-            }
-        }
-        else if (splitCommandSegments(value).some((segment) => segment.isCommand && (0, rules_1.isFixWsLinksInvocation)(segment.text))) {
-            manual.push({
-                disposition: types_1.EnumConversionDisposition.MANUAL,
-                message: rules_1.FIX_WS_LINKS_MESSAGE,
-                before: value.trim(),
-            });
-        }
-    }
     /**
      * script 執行寫法：名稱含符號且原指令帶 `--` 走 node --run（該寫法需 `--` 分隔參數），
      * 其餘一律 pnpm run 並移除分隔符。此步驟須早於通用 yarn 指令規則
@@ -182,24 +161,37 @@ function rewriteCommand(input, options = {}) {
         }
     }
     /**
-     * npx 中的 jest / tsc / yarn-tool 與已宣告的依賴直接呼叫；
-     * 其餘保留原樣並回報，交由人工取捨執行器
+     * npx 執行器：jest / tsc / yarn-tool 與已宣告的依賴直接呼叫；本就該經執行器的指令保留 ynpx
+     * 且不列入人工判定，其餘改用 ynpx 並回報 —— 改寫與「是否保留執行器」的判定互不衝突
      */
+    let keptNpx;
     value = value.replace(rules_1.NPX_PATTERN, (match, word) => {
         var _a;
-        if (!rules_1.NPX_DIRECT_COMMANDS.has(word) && !((_a = options.dependencies) === null || _a === void 0 ? void 0 : _a.has(word))) {
-            return match;
+        if (rules_1.NPX_DIRECT_COMMANDS.has(word) || ((_a = options.dependencies) === null || _a === void 0 ? void 0 : _a.has(word))) {
+            applied.push('npx-direct');
+            return word;
         }
-        applied.push('npx-direct');
-        return word;
+        applied.push('npx-ynpx');
+        if (!rules_1.NPX_RUNNER_COMMANDS.has(word)) {
+            keptNpx = match;
+        }
+        return `${rules_1.YNPX_RUNNER} ${word}`;
     });
-    const npxLeftover = value.match(rules_1.NPX_PATTERN);
-    if (npxLeftover) {
+    if (keptNpx !== undefined) {
         manual.push({
             disposition: types_1.EnumConversionDisposition.MANUAL,
             message: rules_1.NPX_LEFTOVER_MESSAGE,
-            before: npxLeftover[0],
+            before: keptNpx,
         });
+    }
+    /**
+     * 以 `echo ` 註解掉被停用的指令：保留原文供閱讀，只讓它不再執行。
+     * 必須排在 npx 改寫之後，被註解的內容才是最終寫法
+     */
+    const echoResult = echoDisableCommands(value);
+    if (echoResult !== value) {
+        value = echoResult;
+        applied.push('echo-disable');
     }
     const ignoreEngines = value.match(rules_1.IGNORE_ENGINES_PATTERN);
     if (ignoreEngines) {
@@ -220,6 +212,40 @@ function rewriteCommand(input, options = {}) {
     }
     notes.push(...manual);
     return { value, notes };
+}
+/**
+ * 將涉及被停用指令的段落加上 `echo ` 前綴，已註解者不重複處理
+ *
+ * @param input - 指令文字
+ * @returns 註解後的文字，無變動時與輸入相同
+ */
+function echoDisableCommands(input) {
+    let changed = false;
+    const segments = splitCommandSegments(input).map((segment) => {
+        const command = segment.isCommand ? segment.text.trim() : '';
+        if (!segment.isCommand || !(0, rules_1.isEchoInvocation)(command)) {
+            return segment;
+        }
+        changed = true;
+        return {
+            ...segment,
+            text: `${segment.text.slice(0, segment.text.length - segment.text.trimStart().length)}echo ${command}`,
+        };
+    });
+    return changed ? joinCommandSegments(segments) : input;
+}
+/**
+ * 判斷 script 是否已全數以 `echo ` 註解且涉及被停用的指令；
+ * 這種 script 已無作用，呼叫端可一併移除
+ *
+ * @param text - script 內容
+ * @returns 是否已無作用
+ */
+function isEchoDisabledScript(text) {
+    const commands = splitCommandSegments(text).filter((segment) => segment.isCommand);
+    return commands.length > 0
+        && commands.every((segment) => /^echo(\s|$)/.test(segment.text.trim()))
+        && (0, rules_1.hasEchoDisabledTarget)(text);
 }
 /**
  * 轉義正規表示式的特殊字元

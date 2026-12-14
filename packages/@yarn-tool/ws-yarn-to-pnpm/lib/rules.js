@@ -1,9 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.FIX_WS_LINKS_REFERENCE_PATTERN = exports.FIX_WS_LINKS_MESSAGE = exports.FIX_WS_LINKS_SKIP_SCRIPT = exports.FIX_WS_LINKS_TOKEN = exports.IGNORE_ENGINES_MESSAGE = exports.IGNORE_ENGINES_PATTERN = exports.NPX_LEFTOVER_MESSAGE = exports.NPX_DIRECT_COMMANDS = exports.NPX_PATTERN = exports.YARN_WORKSPACE_ROOT_PATTERN = exports.YARN_TOOL_ROOT_PATTERN = exports.YARN_TOOL_ROOT_MESSAGE = exports.PNPM_WORKSPACE_ROOT_FLAG = exports.YARN_LEFTOVER_MESSAGE = exports.YARN_LEFTOVER_HINTS = exports.YARN_BUILTIN_MANUAL = exports.SCRIPT_NAME_SYMBOL_PATTERN = exports.YARN_RUN_PATTERN = exports.YARN_SHORTHAND_PATTERN = exports.YARN_COMMAND_RULES = exports.YARN_COMMAND_PATTERN = void 0;
+exports.ECHO_DISABLED_COMMANDS = exports.FIX_WS_LINKS_TOKEN = exports.IGNORE_ENGINES_MESSAGE = exports.IGNORE_ENGINES_PATTERN = exports.NPX_LEFTOVER_MESSAGE = exports.YNPX_RUNNER = exports.NPX_RUNNER_COMMANDS = exports.NPX_DIRECT_COMMANDS = exports.NPX_PATTERN = exports.YARN_WORKSPACE_ROOT_PATTERN = exports.YARN_TOOL_ROOT_PATTERN = exports.YARN_TOOL_ROOT_MESSAGE = exports.PNPM_WORKSPACE_ROOT_FLAG = exports.YARN_LEFTOVER_MESSAGE = exports.YARN_LEFTOVER_HINTS = exports.YARN_BUILTIN_MANUAL = exports.SCRIPT_NAME_SYMBOL_PATTERN = exports.YARN_RUN_PATTERN = exports.YARN_SHORTHAND_PATTERN = exports.YARN_COMMAND_RULES = exports.YARN_COMMAND_PATTERN = void 0;
 exports.resolveScriptRun = resolveScriptRun;
+exports.isEchoDisabledTarget = isEchoDisabledTarget;
+exports.hasEchoDisabledTarget = hasEchoDisabledTarget;
+exports.isEchoInvocation = isEchoInvocation;
 exports.describeYarnLeftover = describeYarnLeftover;
-exports.isFixWsLinksInvocation = isFixWsLinksInvocation;
 /**
  * yarn 指令識別：以 lookbehind / lookahead 排除 `yarn-tool`、`yarn.lock` 這類僅含 yarn 字樣的識別字，
  * 避免把套件名與設定檔名誤判為 yarn 指令
@@ -156,9 +158,26 @@ exports.NPX_PATTERN = /(?<![\w@./-])npx\s+(\S+)/g;
  */
 exports.NPX_DIRECT_COMMANDS = new Set(['jest', 'tsc', 'yarn-tool']);
 /**
- * npx 殘留說明，交由人工在 `ynpx` 與 `pnpm dlx` 之間取捨
+ * 應保留執行器的指令：這類指令本就該經 `npx` 這類執行器呼叫，
+ * 改寫成 ynpx 之後不再回報「保留執行器或直接執行」的判定
  */
-exports.NPX_LEFTOVER_MESSAGE = 'npx usage without a decided runner; switch it to `ynpx` or `pnpm dlx`, or call the command directly';
+exports.NPX_RUNNER_COMMANDS = new Set([
+    '@bluelovers/dts-bundle-generator',
+    '@bluelovers/tsdx',
+    'get-current-tsconfig',
+    'sync-lockfile',
+    '@yarn-tool/fix-ws-links',
+    'nyc',
+    'eslint',
+]);
+/**
+ * npx 改寫後採用的執行器；ynpx 已支援 pnpm，非 yarn 專屬工具
+ */
+exports.YNPX_RUNNER = 'ynpx';
+/**
+ * 保留執行器時的人工待辦：改寫已完成，只剩保留或直接執行兩種判定
+ */
+exports.NPX_LEFTOVER_MESSAGE = `npx rewritten to ${exports.YNPX_RUNNER}; decide whether to keep the runner or call the dependency directly`;
 /**
  * pnpm 不支援的 yarn 參數
  */
@@ -177,17 +196,64 @@ exports.IGNORE_ENGINES_MESSAGE = `pnpm does not support ${IGNORE_ENGINES_FLAG}; 
  */
 exports.FIX_WS_LINKS_TOKEN = 'fix-ws-links';
 /**
- * 停用 fix-ws-links 後的替代 script 內容
+ * 以 `echo ` 註解掉的指令：保留原文供閱讀，只讓它不再執行
  */
-exports.FIX_WS_LINKS_SKIP_SCRIPT = `echo skip ${exports.FIX_WS_LINKS_TOKEN} (yarn-only)`;
+exports.ECHO_DISABLED_COMMANDS = new Set([
+    exports.FIX_WS_LINKS_TOKEN,
+    'sync-lockfile',
+]);
 /**
- * fix-ws-links 停用說明
+ * `run <script>` / `node --run <script>` 被呼叫的名稱比對；
+ * 這類是對 script 的參照，不是直接執行被停用的指令
  */
-exports.FIX_WS_LINKS_MESSAGE = `${exports.FIX_WS_LINKS_TOKEN} is yarn-only; the invocation is disabled so it cannot corrupt the pnpm dependency tree`;
+const SCRIPT_RUN_OPERAND_PATTERN = /(?:^|[\s;&|])(?:node\s+)?(?:--run|run)\s+(\S+)/;
 /**
- * script 參照比對：`node --run <script>`、`run <script>` 屬於參照而非直接執行工具
+ * 取指令 token 的基名，讓 `@yarn-tool/fix-ws-links` 與 `fix-ws-links` 視為同一個指令
+ *
+ * @param token - 指令 token
+ * @returns 基名
  */
-exports.FIX_WS_LINKS_REFERENCE_PATTERN = /(?:^|[\s;&|])(?:node\s+)?(?:--run|run)\s+\S*fix-ws-links(?![\w-])/;
+function commandBaseName(token) {
+    var _a;
+    return ((_a = token.split('/').pop()) !== null && _a !== void 0 ? _a : token).replace(/\.js$/, '');
+}
+/**
+ * 判斷 token 是否為被停用的指令
+ *
+ * @param token - 指令 token
+ * @returns 是否被停用
+ */
+function isEchoDisabledTarget(token) {
+    return exports.ECHO_DISABLED_COMMANDS.has(commandBaseName(token));
+}
+/**
+ * 判斷整段文字是否提及被停用的指令
+ *
+ * @param text - 指令文字
+ * @returns 是否提及
+ */
+function hasEchoDisabledTarget(text) {
+    return text.split(/\s+/).some(isEchoDisabledTarget);
+}
+/**
+ * 判斷指令段是否為被停用指令的直接執行；
+ * `run <script>` 這類參照與已註解的段落都不算
+ *
+ * @param segment - 單一指令段
+ * @returns 是否為直接執行
+ */
+function isEchoInvocation(segment) {
+    const command = segment.trim();
+    /** 已以 echo 註解者不重複處理，確保重複執行不會疊加前綴 */
+    if (/^echo(\s|$)/.test(command)) {
+        return false;
+    }
+    const reference = SCRIPT_RUN_OPERAND_PATTERN.exec(command);
+    if (reference && isEchoDisabledTarget(reference[1])) {
+        return false;
+    }
+    return command.split(/\s+/).some(isEchoDisabledTarget);
+}
 /**
  * 依片段特徵回傳未映射 yarn 殘留的處置說明
  *
@@ -201,14 +267,5 @@ function describeYarnLeftover(fragment) {
         }
     }
     return exports.YARN_LEFTOVER_MESSAGE;
-}
-/**
- * 判斷片段是否為 fix-ws-links 的直接執行，script 參照不算
- *
- * @param segment - 單一指令段
- * @returns 是否為直接執行
- */
-function isFixWsLinksInvocation(segment) {
-    return segment.includes(exports.FIX_WS_LINKS_TOKEN) && !exports.FIX_WS_LINKS_REFERENCE_PATTERN.test(segment);
 }
 //# sourceMappingURL=rules.js.map

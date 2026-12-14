@@ -81,9 +81,18 @@ export declare const NPX_PATTERN: RegExp;
  */
 export declare const NPX_DIRECT_COMMANDS: ReadonlySet<string>;
 /**
- * npx 殘留說明，交由人工在 `ynpx` 與 `pnpm dlx` 之間取捨
+ * 應保留執行器的指令：這類指令本就該經 `npx` 這類執行器呼叫，
+ * 改寫成 ynpx 之後不再回報「保留執行器或直接執行」的判定
  */
-export declare const NPX_LEFTOVER_MESSAGE = "npx usage without a decided runner; switch it to `ynpx` or `pnpm dlx`, or call the command directly";
+export declare const NPX_RUNNER_COMMANDS: ReadonlySet<string>;
+/**
+ * npx 改寫後採用的執行器；ynpx 已支援 pnpm，非 yarn 專屬工具
+ */
+export declare const YNPX_RUNNER = "ynpx";
+/**
+ * 保留執行器時的人工待辦：改寫已完成，只剩保留或直接執行兩種判定
+ */
+export declare const NPX_LEFTOVER_MESSAGE = "npx rewritten to ynpx; decide whether to keep the runner or call the dependency directly";
 /**
  * `--ignore-engines` 比對
  */
@@ -98,17 +107,31 @@ export declare const IGNORE_ENGINES_MESSAGE = "pnpm does not support --ignore-en
  */
 export declare const FIX_WS_LINKS_TOKEN = "fix-ws-links";
 /**
- * 停用 fix-ws-links 後的替代 script 內容
+ * 以 `echo ` 註解掉的指令：保留原文供閱讀，只讓它不再執行
  */
-export declare const FIX_WS_LINKS_SKIP_SCRIPT = "echo skip fix-ws-links (yarn-only)";
+export declare const ECHO_DISABLED_COMMANDS: ReadonlySet<string>;
 /**
- * fix-ws-links 停用說明
+ * 判斷 token 是否為被停用的指令
+ *
+ * @param token - 指令 token
+ * @returns 是否被停用
  */
-export declare const FIX_WS_LINKS_MESSAGE = "fix-ws-links is yarn-only; the invocation is disabled so it cannot corrupt the pnpm dependency tree";
+export declare function isEchoDisabledTarget(token: string): boolean;
 /**
- * script 參照比對：`node --run <script>`、`run <script>` 屬於參照而非直接執行工具
+ * 判斷整段文字是否提及被停用的指令
+ *
+ * @param text - 指令文字
+ * @returns 是否提及
  */
-export declare const FIX_WS_LINKS_REFERENCE_PATTERN: RegExp;
+export declare function hasEchoDisabledTarget(text: string): boolean;
+/**
+ * 判斷指令段是否為被停用指令的直接執行；
+ * `run <script>` 這類參照與已註解的段落都不算
+ *
+ * @param segment - 單一指令段
+ * @returns 是否為直接執行
+ */
+export declare function isEchoInvocation(segment: string): boolean;
 /**
  * 依片段特徵回傳未映射 yarn 殘留的處置說明
  *
@@ -116,10 +139,3 @@ export declare const FIX_WS_LINKS_REFERENCE_PATTERN: RegExp;
  * @returns 處置說明
  */
 export declare function describeYarnLeftover(fragment: string): string;
-/**
- * 判斷片段是否為 fix-ws-links 的直接執行，script 參照不算
- *
- * @param segment - 單一指令段
- * @returns 是否為直接執行
- */
-export declare function isFixWsLinksInvocation(segment: string): boolean;

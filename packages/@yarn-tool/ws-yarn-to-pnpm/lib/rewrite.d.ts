@@ -12,8 +12,6 @@ export interface ICommandSegmentText {
  * 改寫選項
  */
 export interface IRewriteCommandOptions {
-    /** 是否允許移除整段指令；YAML 等純文字行應關閉 */
-    structural?: boolean;
     /** 已宣告的依賴名稱；npm scripts 會把 node_modules/.bin 放進 PATH，已宣告者可直接呼叫 */
     dependencies?: ReadonlySet<string>;
 }
@@ -73,3 +71,11 @@ export declare function hasYarnCommand(text: string): boolean;
  * @returns 改寫後文字與紀錄
  */
 export declare function rewriteCommand(input: string, options?: IRewriteCommandOptions): IRewriteCommandResult;
+/**
+ * 判斷 script 是否已全數以 `echo ` 註解且涉及被停用的指令；
+ * 這種 script 已無作用，呼叫端可一併移除
+ *
+ * @param text - script 內容
+ * @returns 是否已無作用
+ */
+export declare function isEchoDisabledScript(text: string): boolean;
