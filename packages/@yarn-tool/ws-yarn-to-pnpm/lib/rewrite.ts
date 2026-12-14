@@ -11,6 +11,7 @@ import {
 	NPX_DIRECT_COMMANDS,
 	NPX_LEFTOVER_MESSAGE,
 	NPX_PATTERN,
+	YNPX_RUNNER,
 	PNPM_WORKSPACE_ROOT_FLAG,
 	YARN_BUILTIN_MANUAL,
 	YARN_COMMAND_PATTERN,
@@ -297,29 +298,33 @@ export function rewriteCommand(input: string, options: IRewriteCommandOptions = 
 	}
 
 	/**
-	 * npx 中的 jest / tsc / yarn-tool 與已宣告的依賴直接呼叫；
-	 * 其餘保留原樣並回報，交由人工取捨執行器
+	 * npx 執行器：jest / tsc / yarn-tool 與已宣告的依賴直接呼叫，其餘改用 ynpx。
+	 * 改寫與「是否保留執行器」的判定互不衝突，因此改寫後仍回報人工待辦，
+	 * 交由使用者在保留與直接執行之間取捨
 	 */
+	let keptNpx: string | undefined;
+
 	value = value.replace(NPX_PATTERN, (match, word: string) =>
 	{
-		if (!NPX_DIRECT_COMMANDS.has(word) && !options.dependencies?.has(word))
+		if (NPX_DIRECT_COMMANDS.has(word) || options.dependencies?.has(word))
 		{
-			return match;
+			applied.push('npx-direct');
+
+			return word;
 		}
 
-		applied.push('npx-direct');
+		applied.push('npx-ynpx');
+		keptNpx = match;
 
-		return word;
+		return `${YNPX_RUNNER} ${word}`;
 	});
 
-	const npxLeftover = value.match(NPX_PATTERN);
-
-	if (npxLeftover)
+	if (keptNpx !== undefined)
 	{
 		manual.push({
 			disposition: EnumConversionDisposition.MANUAL,
 			message: NPX_LEFTOVER_MESSAGE,
-			before: npxLeftover[0],
+			before: keptNpx,
 		});
 	}
 

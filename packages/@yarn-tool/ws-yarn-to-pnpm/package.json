@@ -1,8 +1,9 @@
 {
   "name": "@yarn-tool/ws-yarn-to-pnpm",
   "version": "1.0.0",
-  "description": "",
+  "description": "convert yarn workspace settings to pnpm, applying the safe rewrites and reporting what needs manual review",
   "keywords": [
+    "migration",
     "yarn-workspaces",
     "typescript",
     "yarn",

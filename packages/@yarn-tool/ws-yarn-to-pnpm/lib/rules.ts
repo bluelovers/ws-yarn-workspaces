@@ -187,9 +187,14 @@ export const NPX_PATTERN = /(?<![\w@./-])npx\s+(\S+)/g;
 export const NPX_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['jest', 'tsc', 'yarn-tool']);
 
 /**
- * npx 殘留說明，交由人工在 `ynpx` 與 `pnpm dlx` 之間取捨
+ * npx 改寫後採用的執行器；ynpx 已支援 pnpm，非 yarn 專屬工具
  */
-export const NPX_LEFTOVER_MESSAGE = 'npx usage without a decided runner; switch it to `ynpx` or `pnpm dlx`, or call the command directly';
+export const YNPX_RUNNER = 'ynpx';
+
+/**
+ * 保留執行器時的人工待辦：改寫已完成，只剩保留或直接執行兩種判定
+ */
+export const NPX_LEFTOVER_MESSAGE = `npx rewritten to ${YNPX_RUNNER}; decide whether to keep the runner or call the dependency directly`;
 
 /**
  * pnpm 不支援的 yarn 參數

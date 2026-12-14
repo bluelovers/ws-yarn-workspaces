@@ -77,29 +77,89 @@ function partitionFindings(plan: IConversionPlan): { auto: IConversionFinding[];
 }
 
 /**
- * 輸出單筆發現：自動改寫呈現改寫前後，人工待辦先給原文再給處置說明
+ * 依鍵值把清單分組並保留出現順序
+ *
+ * @param items - 待分組清單
+ * @param key - 取出分組鍵值
+ * @returns 鍵值 → 該鍵值下的項目
+ */
+function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, T[]>
+{
+	const groups = new Map<string, T[]>();
+
+	for (const item of items)
+	{
+		const group = groups.get(key(item));
+
+		if (group)
+		{
+			group.push(item);
+		}
+		else
+		{
+			groups.set(key(item), [item]);
+		}
+	}
+
+	return groups;
+}
+
+/**
+ * 輸出一筆自動改寫：位置與改寫前後
  *
  * @param lines - 輸出緩衝
  * @param finding - 單筆發現
  */
-function appendFinding(lines: string[], finding: IConversionFinding): void
+function appendAutoFinding(lines: string[], finding: IConversionFinding): void
 {
+	const after = finding.after === undefined ? '(removed)' : singleLine(finding.after, SIDE_LIMIT);
+
 	lines.push(`  ${finding.location}`);
+	lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)} -> ${after}`);
+}
 
-	if (finding.disposition === EnumConversionDisposition.AUTO)
+/**
+ * 輸出一組已分組的人工待辦：說明只出現一次並標示筆數，下方列出每筆的位置與原文
+ *
+ * @param lines - 輸出緩衝
+ * @param manual - 同一範圍的人工待辦
+ */
+function appendManualGroups(lines: string[], manual: readonly IConversionFinding[]): void
+{
+	for (const [message, items] of groupBy(manual, (finding) => finding.message))
 	{
-		const after = finding.after === undefined ? '(removed)' : singleLine(finding.after, SIDE_LIMIT);
+		lines.push(`  [!] ${singleLine(message, MESSAGE_LIMIT)} (${items.length})`);
 
-		lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)} -> ${after}`);
-	}
-	else
-	{
-		if (finding.before !== '')
+		for (const item of items)
 		{
-			lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)}`);
+			const original = item.before === '' ? '' : `  ${singleLine(item.before, SIDE_LIMIT)}`;
+
+			lines.push(`    ${item.location}${original}`);
+		}
+	}
+}
+
+/**
+ * 依檔案分組輸出人工待辦，模組之間以空行分隔，組內再依說明分組
+ *
+ * @param lines - 輸出緩衝
+ * @param root - workspace 根目錄，用於換算相對路徑
+ * @param manual - 人工待辦清單
+ */
+function appendManualByFile(lines: string[], root: string, manual: readonly IConversionFinding[]): void
+{
+	let first = true;
+
+	for (const [file, items] of groupBy(manual, (finding) => finding.file))
+	{
+		if (!first)
+		{
+			lines.push('');
 		}
 
-		lines.push(`    [!] ${singleLine(finding.message, MESSAGE_LIMIT)}`);
+		first = false;
+		lines.push(toRelativePath(root, file));
+		appendManualGroups(lines, items);
 	}
 }
 
@@ -127,7 +187,7 @@ function appendFindings(lines: string[], root: string, findings: readonly IConve
 			lines.push(toRelativePath(root, finding.file));
 		}
 
-		appendFinding(lines, finding);
+		appendAutoFinding(lines, finding);
 	}
 }
 
@@ -144,10 +204,12 @@ function appendModuleSummaries(lines: string[], root: string, files: readonly IC
 
 	for (const file of files)
 	{
-		const auto = file.findings.filter((finding) => finding.disposition === EnumConversionDisposition.AUTO).length;
-		const manual = file.findings.length - auto;
+		const manual = file.findings.filter(
+			(finding) => finding.disposition === EnumConversionDisposition.MANUAL,
+		);
+		const auto = file.findings.length - manual.length;
 
-		if (auto === 0 && manual === 0)
+		if (auto === 0 && manual.length === 0)
 		{
 			continue;
 		}
@@ -158,17 +220,9 @@ function appendModuleSummaries(lines: string[], root: string, files: readonly IC
 		}
 
 		emitted = true;
-		lines.push(`${toRelativePath(root, file.file)}  auto ${auto}, manual ${manual}`);
+		lines.push(`${toRelativePath(root, file.file)}  auto ${auto}, manual ${manual.length}`);
 
-		for (const finding of file.findings)
-		{
-			if (finding.disposition === EnumConversionDisposition.AUTO)
-			{
-				continue;
-			}
-
-			appendFinding(lines, finding);
-		}
+		appendManualGroups(lines, manual);
 	}
 }
 
@@ -199,7 +253,7 @@ export function formatConversionReport(plan: IConversionPlan, options: IFormatCo
 		if (manualFindings.length > 0)
 		{
 			body.push('');
-			appendFindings(body, plan.root, manualFindings);
+			appendManualByFile(body, plan.root, manualFindings);
 		}
 	}
 	else
