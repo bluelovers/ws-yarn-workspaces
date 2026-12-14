@@ -187,6 +187,20 @@ export const NPX_PATTERN = /(?<![\w@./-])npx\s+(\S+)/g;
 export const NPX_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['jest', 'tsc', 'yarn-tool']);
 
 /**
+ * 應保留執行器的指令：這類指令本就該經 `npx` 這類執行器呼叫，
+ * 改寫成 ynpx 之後不再回報「保留執行器或直接執行」的判定
+ */
+export const NPX_RUNNER_COMMANDS: ReadonlySet<string> = new Set([
+	'@bluelovers/dts-bundle-generator',
+	'@bluelovers/tsdx',
+	'get-current-tsconfig',
+	'sync-lockfile',
+	'@yarn-tool/fix-ws-links',
+	'nyc',
+	'eslint',
+]);
+
+/**
  * npx 改寫後採用的執行器；ynpx 已支援 pnpm，非 yarn 專屬工具
  */
 export const YNPX_RUNNER = 'ynpx';
@@ -218,19 +232,78 @@ export const IGNORE_ENGINES_MESSAGE = `pnpm does not support ${IGNORE_ENGINES_FL
 export const FIX_WS_LINKS_TOKEN = 'fix-ws-links';
 
 /**
- * 停用 fix-ws-links 後的替代 script 內容
+ * 以 `echo ` 註解掉的指令：保留原文供閱讀，只讓它不再執行
  */
-export const FIX_WS_LINKS_SKIP_SCRIPT = `echo skip ${FIX_WS_LINKS_TOKEN} (yarn-only)`;
+export const ECHO_DISABLED_COMMANDS: ReadonlySet<string> = new Set([
+	FIX_WS_LINKS_TOKEN,
+	'sync-lockfile',
+]);
 
 /**
- * fix-ws-links 停用說明
+ * `run <script>` / `node --run <script>` 被呼叫的名稱比對；
+ * 這類是對 script 的參照，不是直接執行被停用的指令
  */
-export const FIX_WS_LINKS_MESSAGE = `${FIX_WS_LINKS_TOKEN} is yarn-only; the invocation is disabled so it cannot corrupt the pnpm dependency tree`;
+const SCRIPT_RUN_OPERAND_PATTERN = /(?:^|[\s;&|])(?:node\s+)?(?:--run|run)\s+(\S+)/;
 
 /**
- * script 參照比對：`node --run <script>`、`run <script>` 屬於參照而非直接執行工具
+ * 取指令 token 的基名，讓 `@yarn-tool/fix-ws-links` 與 `fix-ws-links` 視為同一個指令
+ *
+ * @param token - 指令 token
+ * @returns 基名
  */
-export const FIX_WS_LINKS_REFERENCE_PATTERN = /(?:^|[\s;&|])(?:node\s+)?(?:--run|run)\s+\S*fix-ws-links(?![\w-])/;
+function commandBaseName(token: string): string
+{
+	return (token.split('/').pop() ?? token).replace(/\.js$/, '');
+}
+
+/**
+ * 判斷 token 是否為被停用的指令
+ *
+ * @param token - 指令 token
+ * @returns 是否被停用
+ */
+export function isEchoDisabledTarget(token: string): boolean
+{
+	return ECHO_DISABLED_COMMANDS.has(commandBaseName(token));
+}
+
+/**
+ * 判斷整段文字是否提及被停用的指令
+ *
+ * @param text - 指令文字
+ * @returns 是否提及
+ */
+export function hasEchoDisabledTarget(text: string): boolean
+{
+	return text.split(/\s+/).some(isEchoDisabledTarget);
+}
+
+/**
+ * 判斷指令段是否為被停用指令的直接執行；
+ * `run <script>` 這類參照與已註解的段落都不算
+ *
+ * @param segment - 單一指令段
+ * @returns 是否為直接執行
+ */
+export function isEchoInvocation(segment: string): boolean
+{
+	const command = segment.trim();
+
+	/** 已以 echo 註解者不重複處理，確保重複執行不會疊加前綴 */
+	if (/^echo(\s|$)/.test(command))
+	{
+		return false;
+	}
+
+	const reference = SCRIPT_RUN_OPERAND_PATTERN.exec(command);
+
+	if (reference && isEchoDisabledTarget(reference[1]))
+	{
+		return false;
+	}
+
+	return command.split(/\s+/).some(isEchoDisabledTarget);
+}
 
 /**
  * 依片段特徵回傳未映射 yarn 殘留的處置說明
@@ -249,15 +322,4 @@ export function describeYarnLeftover(fragment: string): string
 	}
 
 	return YARN_LEFTOVER_MESSAGE;
-}
-
-/**
- * 判斷片段是否為 fix-ws-links 的直接執行，script 參照不算
- *
- * @param segment - 單一指令段
- * @returns 是否為直接執行
- */
-export function isFixWsLinksInvocation(segment: string): boolean
-{
-	return segment.includes(FIX_WS_LINKS_TOKEN) && !FIX_WS_LINKS_REFERENCE_PATTERN.test(segment);
 }

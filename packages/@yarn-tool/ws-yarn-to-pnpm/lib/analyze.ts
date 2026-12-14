@@ -12,10 +12,10 @@ import {
 import {
 	createScriptReferenceMatcher,
 	dropCommandSegments,
+	isEchoDisabledScript,
 	rewriteCommand,
 } from './rewrite';
 import {
-	FIX_WS_LINKS_SKIP_SCRIPT,
 	YARN_COMMAND_PATTERN,
 	YARN_LEFTOVER_MESSAGE,
 } from './rules';
@@ -231,8 +231,8 @@ function convertPackageJsonScripts(
 			continue;
 		}
 
-		const result = rewriteCommand(value, { structural: true, dependencies });
-		const next = result.value === '' && value.trim() !== '' ? FIX_WS_LINKS_SKIP_SCRIPT : result.value;
+		const result = rewriteCommand(value, { dependencies });
+		const next = result.value;
 
 		if (next !== value)
 		{
@@ -244,7 +244,7 @@ function convertPackageJsonScripts(
 			push(`scripts.${name}`, note);
 		}
 
-		if (next === FIX_WS_LINKS_SKIP_SCRIPT && value !== FIX_WS_LINKS_SKIP_SCRIPT)
+		if (isEchoDisabledScript(next))
 		{
 			neutralized.add(name);
 		}
@@ -275,7 +275,7 @@ function convertPackageJsonScripts(
 			continue;
 		}
 
-		const next = dropped.value === '' ? FIX_WS_LINKS_SKIP_SCRIPT : dropped.value;
+		const next = dropped.value === '' ? `echo ${value.trim()}` : dropped.value;
 
 		scripts[name] = next;
 		push(`scripts.${name}`, {
@@ -415,7 +415,7 @@ export function analyzeWorkflowText(input: IConversionTextInput): IConvertedText
 			continue;
 		}
 
-		const result = rewriteCommand(line, { structural: false });
+		const result = rewriteCommand(line);
 
 		if (result.value !== line)
 		{

@@ -3,16 +3,15 @@ import {
 	IRewriteNote,
 } from './types';
 import {
-	FIX_WS_LINKS_MESSAGE,
-	FIX_WS_LINKS_SKIP_SCRIPT,
 	FIX_WS_LINKS_TOKEN,
 	IGNORE_ENGINES_MESSAGE,
 	IGNORE_ENGINES_PATTERN,
 	NPX_DIRECT_COMMANDS,
 	NPX_LEFTOVER_MESSAGE,
 	NPX_PATTERN,
-	YNPX_RUNNER,
+	NPX_RUNNER_COMMANDS,
 	PNPM_WORKSPACE_ROOT_FLAG,
+	YNPX_RUNNER,
 	YARN_BUILTIN_MANUAL,
 	YARN_COMMAND_PATTERN,
 	YARN_COMMAND_RULES,
@@ -22,7 +21,8 @@ import {
 	YARN_TOOL_ROOT_PATTERN,
 	YARN_WORKSPACE_ROOT_PATTERN,
 	describeYarnLeftover,
-	isFixWsLinksInvocation,
+	hasEchoDisabledTarget,
+	isEchoInvocation,
 	resolveScriptRun,
 } from './rules';
 
@@ -42,8 +42,6 @@ export interface ICommandSegmentText
  */
 export interface IRewriteCommandOptions
 {
-	/** 是否允許移除整段指令；YAML 等純文字行應關閉 */
-	structural?: boolean;
 	/** 已宣告的依賴名稱；npm scripts 會把 node_modules/.bin 放進 PATH，已宣告者可直接呼叫 */
 	dependencies?: ReadonlySet<string>;
 }
@@ -185,7 +183,6 @@ export function hasYarnCommand(text: string): boolean
  */
 export function rewriteCommand(input: string, options: IRewriteCommandOptions = {}): IRewriteCommandResult
 {
-	const structural = options.structural ?? false;
 	const manual: IRewriteNote[] = [];
 	const applied: string[] = [];
 
@@ -193,32 +190,6 @@ export function rewriteCommand(input: string, options: IRewriteCommandOptions = 
 	const hadYarn = hasYarnCommand(input) || input.match(YARN_TOOL_ROOT_PATTERN) !== null || input.includes(FIX_WS_LINKS_TOKEN);
 
 	let value = input;
-
-	if (value.includes(FIX_WS_LINKS_TOKEN))
-	{
-		/**
-		 * fix-ws-links 屬 yarn 專屬工具：直接執行的段落整段停用；
-		 * `node --run <script>` 這類參照留給呼叫端處理，避免誤刪仍有效的 script
-		 */
-		if (structural)
-		{
-			const dropped = dropCommandSegments(value, isFixWsLinksInvocation);
-
-			if (dropped.dropped)
-			{
-				value = dropped.value === '' ? FIX_WS_LINKS_SKIP_SCRIPT : dropped.value;
-				applied.push('fix-ws-links-disable');
-			}
-		}
-		else if (splitCommandSegments(value).some((segment) => segment.isCommand && isFixWsLinksInvocation(segment.text)))
-		{
-			manual.push({
-				disposition: EnumConversionDisposition.MANUAL,
-				message: FIX_WS_LINKS_MESSAGE,
-				before: value.trim(),
-			});
-		}
-	}
 
 	/**
 	 * script 執行寫法：名稱含符號且原指令帶 `--` 走 node --run（該寫法需 `--` 分隔參數），
@@ -298,9 +269,8 @@ export function rewriteCommand(input: string, options: IRewriteCommandOptions = 
 	}
 
 	/**
-	 * npx 執行器：jest / tsc / yarn-tool 與已宣告的依賴直接呼叫，其餘改用 ynpx。
-	 * 改寫與「是否保留執行器」的判定互不衝突，因此改寫後仍回報人工待辦，
-	 * 交由使用者在保留與直接執行之間取捨
+	 * npx 執行器：jest / tsc / yarn-tool 與已宣告的依賴直接呼叫；本就該經執行器的指令保留 ynpx
+	 * 且不列入人工判定，其餘改用 ynpx 並回報 —— 改寫與「是否保留執行器」的判定互不衝突
 	 */
 	let keptNpx: string | undefined;
 
@@ -314,7 +284,11 @@ export function rewriteCommand(input: string, options: IRewriteCommandOptions = 
 		}
 
 		applied.push('npx-ynpx');
-		keptNpx = match;
+
+		if (!NPX_RUNNER_COMMANDS.has(word))
+		{
+			keptNpx = match;
+		}
 
 		return `${YNPX_RUNNER} ${word}`;
 	});
@@ -326,6 +300,18 @@ export function rewriteCommand(input: string, options: IRewriteCommandOptions = 
 			message: NPX_LEFTOVER_MESSAGE,
 			before: keptNpx,
 		});
+	}
+
+	/**
+	 * 以 `echo ` 註解掉被停用的指令：保留原文供閱讀，只讓它不再執行。
+	 * 必須排在 npx 改寫之後，被註解的內容才是最終寫法
+	 */
+	const echoResult = echoDisableCommands(value);
+
+	if (echoResult !== value)
+	{
+		value = echoResult;
+		applied.push('echo-disable');
 	}
 
 	const ignoreEngines = value.match(IGNORE_ENGINES_PATTERN);
@@ -354,6 +340,52 @@ export function rewriteCommand(input: string, options: IRewriteCommandOptions = 
 	notes.push(...manual);
 
 	return { value, notes };
+}
+
+/**
+ * 將涉及被停用指令的段落加上 `echo ` 前綴，已註解者不重複處理
+ *
+ * @param input - 指令文字
+ * @returns 註解後的文字，無變動時與輸入相同
+ */
+function echoDisableCommands(input: string): string
+{
+	let changed = false;
+
+	const segments = splitCommandSegments(input).map((segment) =>
+	{
+		const command = segment.isCommand ? segment.text.trim() : '';
+
+		if (!segment.isCommand || !isEchoInvocation(command))
+		{
+			return segment;
+		}
+
+		changed = true;
+
+		return {
+			...segment,
+			text: `${segment.text.slice(0, segment.text.length - segment.text.trimStart().length)}echo ${command}`,
+		};
+	});
+
+	return changed ? joinCommandSegments(segments) : input;
+}
+
+/**
+ * 判斷 script 是否已全數以 `echo ` 註解且涉及被停用的指令；
+ * 這種 script 已無作用，呼叫端可一併移除
+ *
+ * @param text - script 內容
+ * @returns 是否已無作用
+ */
+export function isEchoDisabledScript(text: string): boolean
+{
+	const commands = splitCommandSegments(text).filter((segment) => segment.isCommand);
+
+	return commands.length > 0
+		&& commands.every((segment) => /^echo(\s|$)/.test(segment.text.trim()))
+		&& hasEchoDisabledTarget(text);
 }
 
 /**

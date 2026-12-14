@@ -114,7 +114,7 @@ export function defaultWorkspaceRootScripts()
 		"prepublishOnly:root": "node --run prepublishOnly:check-bin && node --run prepare:fix-ws-links",
 
 		/** Lockfile sync */
-		"prepublishOnly:lockfile": "ynpx --quiet sync-lockfile",
+		"prepublishOnly:lockfile": "echo ynpx --quiet sync-lockfile",
 
 		/** pkg bin check */
 		"prepublishOnly:check-bin": EnumScriptsEntry.PREPUBLISH_ONLY_CHECK_BIN,

@@ -6,9 +6,9 @@
 
 - 依規則表改寫可安全轉換的寫法：`yarn run` / `yarn install` / `yarn add` / `yarn workspace`、`-W` → `-w`、傳參分隔符 `--`
 - script 名稱含符號且原指令帶 `--` 時改走 `node --run`，其餘走 `pnpm run`
-- 停用 yarn 專屬的 `fix-ws-links`，並移除對已停用 script 的參照
+- 以 `echo ` 註解停用 `@yarn-tool/fix-ws-links` 與 `sync-lockfile`，並移除對已停用 script 的參照
 - 刪除 `packageManager`，更新 `lerna.json` 的 `npmClient` 與 `useWorkspaces`
-- `npx` 改寫為 `ynpx`，已宣告為依賴者直接呼叫，並回報是否保留執行器
+- `npx` 改寫為 `ynpx`：已宣告為依賴者直接呼叫，本就該經執行器的指令保留 ynpx 且不回報，其餘才回報是否保留執行器
 - 不確定的項目（`--ignore-engines`、yarn cache 步驟等）只回報，不擅自改動
 
 ## Installation
@@ -80,12 +80,16 @@ ws-yarn-to-pnpm --cwd <dir>
 ```text
 package.json  auto 4, manual 0
 
-packages/example/package.json  auto 7, manual 4
-  [!] npx rewritten to ynpx; decide whether to keep the runner or call the dependency directly (4)
-    scripts.coverage  npx nyc
-    scripts.lint  npx eslint
+packages/example/package.json  auto 7, manual 2
+  [!] npx rewritten to ynpx; decide whether to keep the runner or call the dependency directly (2)
     scripts.test:mocha  npx mocha
-    scripts.prepublish:lockfile  npx sync-lockfile
+    scripts.npm:publish:lerna  npx lerna
+
+.github/workflows/build.yml  auto 3, manual 3
+  [!] yarn cache usage; replace the cache step with pnpm/setup@v1 (cache: true) (3)
+    line 47  - name: get yarn cache dir
+    line 49  run: echo "::set-output name=dir::$(yarn cache dir)"
+    line 58  - name: yarn cache
 ```
 
 `--verbose` 才逐筆列出每一筆自動改寫。
