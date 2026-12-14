@@ -1,5 +1,4 @@
 import {
-	EnumConversionDisposition,
 	EnumConversionKind,
 	IConversionFinding,
 	IConversionInput,
@@ -54,19 +53,4 @@ export function buildConversionPlan(root: string, inputs: readonly IConversionIn
 export function listConversionFindings(plan: IConversionPlan): IConversionFinding[]
 {
 	return plan.files.flatMap((file) => file.findings);
-}
-
-/**
- * 依處置方式統計發現
- *
- * @param plan - 轉換計畫
- * @param disposition - 處置方式
- * @returns 數量
- */
-export function countConversionFindings(plan: IConversionPlan, disposition: EnumConversionDisposition): number
-{
-	return plan.files.reduce(
-		(total, file) => total + file.findings.filter((finding) => finding.disposition === disposition).length,
-		0,
-	);
 }

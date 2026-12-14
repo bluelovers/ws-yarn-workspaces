@@ -1,6 +1,8 @@
 import {
 	EnumConversionDisposition,
+	EnumConversionKind,
 	IConversionFinding,
+	IConversionInput,
 	IConversionJsonInput,
 	IConversionTextInput,
 	IConvertedJsonFile,
@@ -15,12 +17,28 @@ import {
 import {
 	FIX_WS_LINKS_SKIP_SCRIPT,
 	YARN_COMMAND_PATTERN,
+	YARN_LEFTOVER_MESSAGE,
 } from './rules';
 
 /**
  * 解析後的 JSON 物件
  */
 type IJsonObject = Record<string, unknown>;
+
+/**
+ * 記錄一條發現的函式
+ */
+type IFindingPusher = (location: string, note: IRewriteNote) => void;
+
+/**
+ * 指向整個檔案而非特定欄位的發現位置
+ */
+const FILE_LOCATION = '(file)';
+
+/**
+ * JSON 根節點不是物件時的失敗原因
+ */
+const UNPARSEABLE_JSON_ROOT = 'unexpected JSON root';
 
 /**
  * package.json 中宣告依賴的欄位
@@ -37,20 +55,17 @@ const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies'
  * @returns 發現項目
  */
 export function toConversionFinding(
-	kind: IConversionFinding['kind'],
+	kind: EnumConversionKind,
 	file: string,
 	location: string,
 	note: IRewriteNote,
 ): IConversionFinding
 {
 	return {
+		...note,
 		kind,
 		file,
 		location,
-		disposition: note.disposition,
-		message: note.message,
-		before: note.before,
-		after: note.after,
 	};
 }
 
@@ -63,6 +78,24 @@ export function toConversionFinding(
 function isJsonObject(value: unknown): value is IJsonObject
 {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * 建立綁定檔案位置的發現記錄器
+ *
+ * @param input - 待轉換的檔案
+ * @param findings - 發現清單，記錄器會把結果 push 進去
+ * @returns 記錄器
+ */
+function createFindingPusher(
+	input: Pick<IConversionInput, 'kind' | 'file'>,
+	findings: IConversionFinding[],
+): IFindingPusher
+{
+	return (location, note) =>
+	{
+		findings.push(toConversionFinding(input.kind, input.file, location, note));
+	};
 }
 
 /**
@@ -80,7 +113,7 @@ function unparseableJsonFile(input: IConversionJsonInput, problem: string): ICon
 		changed: false,
 		data: input.data,
 		findings: [
-			toConversionFinding(input.kind, input.file, '(file)', {
+			toConversionFinding(input.kind, input.file, FILE_LOCATION, {
 				disposition: EnumConversionDisposition.MANUAL,
 				message: `unparseable JSON: ${problem}`,
 				before: '',
@@ -103,6 +136,39 @@ function openJsonObject(input: IConversionJsonInput): IJsonObject | undefined
 	}
 
 	return isJsonObject(input.data) ? input.data : undefined;
+}
+
+/**
+ * JSON 設定檔的共同轉換流程：開啟資料 → 留快照 → 交給轉換步驟 → 比對變動
+ *
+ * @param input - 待轉換的 JSON 設定檔
+ * @param convert - 各設定檔專屬的轉換步驟
+ * @returns 轉換結果
+ */
+function analyzeJsonFile(
+	input: IConversionJsonInput,
+	convert: (data: IJsonObject, push: IFindingPusher) => void,
+): IConvertedJsonFile
+{
+	const data = openJsonObject(input);
+
+	if (!data)
+	{
+		return unparseableJsonFile(input, input.parseError ?? UNPARSEABLE_JSON_ROOT);
+	}
+
+	const snapshot = JSON.stringify(data);
+	const findings: IConversionFinding[] = [];
+
+	convert(data, createFindingPusher(input, findings));
+
+	return {
+		kind: input.kind,
+		file: input.file,
+		changed: JSON.stringify(data) !== snapshot,
+		data,
+		findings,
+	};
 }
 
 /**
@@ -142,7 +208,7 @@ function collectDeclaredDependencyNames(data: IJsonObject): ReadonlySet<string>
 function convertPackageJsonScripts(
 	data: IJsonObject,
 	dependencies: ReadonlySet<string>,
-	push: (location: string, note: IRewriteNote) => void,
+	push: IFindingPusher,
 ): void
 {
 	const scripts = data.scripts;
@@ -229,7 +295,7 @@ function convertPackageJsonScripts(
  */
 function convertPackageManagerField(
 	data: IJsonObject,
-	push: (location: string, note: IRewriteNote) => void,
+	push: IFindingPusher,
 ): void
 {
 	const packageManager = data.packageManager;
@@ -269,31 +335,11 @@ function convertPackageManagerField(
  */
 export function analyzePackageJson(input: IConversionJsonInput): IConvertedJsonFile
 {
-	const data = openJsonObject(input);
-
-	if (!data)
+	return analyzeJsonFile(input, (data, push) =>
 	{
-		return unparseableJsonFile(input, input.parseError ?? 'unexpected JSON root');
-	}
-
-	const original = JSON.stringify(data);
-	const findings: IConversionFinding[] = [];
-
-	const push = (location: string, note: IRewriteNote) =>
-	{
-		findings.push(toConversionFinding(input.kind, input.file, location, note));
-	};
-
-	convertPackageJsonScripts(data, collectDeclaredDependencyNames(data), push);
-	convertPackageManagerField(data, push);
-
-	return {
-		kind: input.kind,
-		file: input.file,
-		changed: JSON.stringify(data) !== original,
-		data,
-		findings,
-	};
+		convertPackageJsonScripts(data, collectDeclaredDependencyNames(data), push);
+		convertPackageManagerField(data, push);
+	});
 }
 
 /**
@@ -304,62 +350,40 @@ export function analyzePackageJson(input: IConversionJsonInput): IConvertedJsonF
  */
 export function analyzeLernaJson(input: IConversionJsonInput): IConvertedJsonFile
 {
-	const data = openJsonObject(input);
-
-	if (!data)
+	return analyzeJsonFile(input, (data, push) =>
 	{
-		return unparseableJsonFile(input, input.parseError ?? 'unexpected JSON root');
-	}
+		if (data.npmClient === 'yarn')
+		{
+			data.npmClient = 'pnpm';
+			push('npmClient', {
+				disposition: EnumConversionDisposition.AUTO,
+				message: 'applied: yarn-npm-client',
+				before: 'yarn',
+				after: 'pnpm',
+			});
+		}
 
-	const original = JSON.stringify(data);
-	const findings: IConversionFinding[] = [];
+		if ('useWorkspaces' in data)
+		{
+			const removed = JSON.stringify(data.useWorkspaces);
 
-	const push = (location: string, note: IRewriteNote) =>
-	{
-		findings.push(toConversionFinding(input.kind, input.file, location, note));
-	};
+			delete data.useWorkspaces;
+			push('useWorkspaces', {
+				disposition: EnumConversionDisposition.AUTO,
+				message: 'applied: remove-use-workspaces',
+				before: removed,
+			});
+		}
 
-	if (data.npmClient === 'yarn')
-	{
-		data.npmClient = 'pnpm';
-		push('npmClient', {
-			disposition: EnumConversionDisposition.AUTO,
-			message: 'applied: yarn-npm-client',
-			before: 'yarn',
-			after: 'pnpm',
-		});
-	}
-
-	if ('useWorkspaces' in data)
-	{
-		const removed = JSON.stringify(data.useWorkspaces);
-
-		delete data.useWorkspaces;
-		push('useWorkspaces', {
-			disposition: EnumConversionDisposition.AUTO,
-			message: 'applied: remove-use-workspaces',
-			before: removed,
-		});
-	}
-
-	const leftover = JSON.stringify(data).match(YARN_COMMAND_PATTERN);
-
-	if (leftover)
-	{
-		push('(file)', {
-			disposition: EnumConversionDisposition.MANUAL,
-			message: 'unmapped yarn usage inside lerna.json; map it to the pnpm equivalent manually',
-			before: JSON.stringify(data),
-		});
-	}
-
-	return {
-		kind: input.kind,
-		file: input.file,
-		changed: JSON.stringify(data) !== original,
-		data,
-		findings,
-	};
+		if (JSON.stringify(data).match(YARN_COMMAND_PATTERN))
+		{
+			push(FILE_LOCATION, {
+				disposition: EnumConversionDisposition.MANUAL,
+				message: YARN_LEFTOVER_MESSAGE,
+				before: JSON.stringify(data),
+			});
+		}
+	});
 }
 
 /**
@@ -371,6 +395,7 @@ export function analyzeLernaJson(input: IConversionJsonInput): IConvertedJsonFil
 export function analyzeWorkflowText(input: IConversionTextInput): IConvertedTextFile
 {
 	const findings: IConversionFinding[] = [];
+	const push = createFindingPusher(input, findings);
 	const before = input.content;
 
 	/**
@@ -399,7 +424,7 @@ export function analyzeWorkflowText(input: IConversionTextInput): IConvertedText
 
 		for (const note of result.notes)
 		{
-			findings.push(toConversionFinding(input.kind, input.file, location, note));
+			push(location, note);
 		}
 	}
 

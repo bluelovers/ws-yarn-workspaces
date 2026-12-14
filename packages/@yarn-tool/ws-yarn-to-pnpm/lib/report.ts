@@ -4,7 +4,6 @@ import {
 	IConversionPlan,
 } from './types';
 import {
-	countConversionFindings,
 	listConversionFindings,
 } from './plan';
 
@@ -52,13 +51,29 @@ function appendFindings(lines: string[], findings: readonly IConversionFinding[]
 
 		if (finding.after !== undefined)
 		{
-			lines.push(`      ${singleLine(finding.before ?? '')} -> ${singleLine(finding.after)}`);
+			lines.push(`      ${singleLine(finding.before)} -> ${singleLine(finding.after)}`);
 		}
-		else if (finding.before !== undefined && finding.before !== '')
+		else if (finding.before !== '')
 		{
 			lines.push(`      before: ${singleLine(finding.before)}`);
 		}
 	}
+}
+
+/**
+ * 依處置方式把發現分成兩組，文字與 JSON 報告共用同一份分組
+ *
+ * @param plan - 轉換計畫
+ * @returns 自動改寫與人工待辦兩組發現
+ */
+function partitionFindings(plan: IConversionPlan): { auto: IConversionFinding[]; manual: IConversionFinding[]; }
+{
+	const findings = listConversionFindings(plan);
+
+	return {
+		auto: findings.filter((finding) => finding.disposition === EnumConversionDisposition.AUTO),
+		manual: findings.filter((finding) => finding.disposition === EnumConversionDisposition.MANUAL),
+	};
 }
 
 /**
@@ -70,9 +85,7 @@ function appendFindings(lines: string[], findings: readonly IConversionFinding[]
  */
 export function formatConversionReport(plan: IConversionPlan, options: IFormatConversionOptions): string
 {
-	const findings = listConversionFindings(plan);
-	const autoFindings = findings.filter((finding) => finding.disposition === EnumConversionDisposition.AUTO);
-	const manualFindings = findings.filter((finding) => finding.disposition === EnumConversionDisposition.MANUAL);
+	const { auto: autoFindings, manual: manualFindings } = partitionFindings(plan);
 
 	const lines: string[] = [
 		`yarn -> pnpm conversion (${plan.root})`,
@@ -106,12 +119,14 @@ export function formatConversionReport(plan: IConversionPlan, options: IFormatCo
  */
 export function formatConversionJson(plan: IConversionPlan, options: IFormatConversionOptions): string
 {
+	const { auto, manual } = partitionFindings(plan);
+
 	return JSON.stringify({
 		root: plan.root,
 		applied: options.applied,
 		written: options.written,
-		auto: countConversionFindings(plan, EnumConversionDisposition.AUTO),
-		manual: countConversionFindings(plan, EnumConversionDisposition.MANUAL),
+		auto: auto.length,
+		manual: manual.length,
 		files: plan.files.map((file) => ({
 			kind: file.kind,
 			file: file.file,

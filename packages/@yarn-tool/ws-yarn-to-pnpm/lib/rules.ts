@@ -132,9 +132,14 @@ export const YARN_LEFTOVER_HINTS: readonly { pattern: RegExp; message: string }[
 export const YARN_LEFTOVER_MESSAGE = 'unmapped yarn usage; map it to the pnpm equivalent manually';
 
 /**
+ * pnpm 的 workspace root 參數；yarn 的大寫 `-W` 在 pnpm 會直接報錯
+ */
+export const PNPM_WORKSPACE_ROOT_FLAG = '-w';
+
+/**
  * 未映射的 `yarn-tool root` 用法說明
  */
-export const YARN_TOOL_ROOT_MESSAGE = 'unmapped `yarn-tool root` usage; the pnpm equivalent is `pnpm -w`';
+export const YARN_TOOL_ROOT_MESSAGE = `unmapped \`yarn-tool root\` usage; the pnpm equivalent is \`pnpm ${PNPM_WORKSPACE_ROOT_FLAG}\``;
 
 /**
  * `yarn-tool root` 殘留比對
@@ -145,11 +150,6 @@ export const YARN_TOOL_ROOT_PATTERN = /yarn-tool root(?![\w-])/g;
  * yarn 的 workspace root 參數比對
  */
 export const YARN_WORKSPACE_ROOT_PATTERN = /(?<![\w-])-W(?![\w-])/g;
-
-/**
- * pnpm 的 workspace root 參數；yarn 的大寫 `-W` 在 pnpm 會直接報錯
- */
-export const PNPM_WORKSPACE_ROOT_FLAG = '-w';
 
 /**
  * npx 比對：擷取執行器後的指令名稱
@@ -167,14 +167,19 @@ export const NPX_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['jest', 'tsc', 
 export const NPX_LEFTOVER_MESSAGE = 'npx usage without a decided runner; switch it to `ynpx` or `pnpm dlx`, or call the command directly';
 
 /**
- * pnpm 不支援的 yarn 參數比對
+ * pnpm 不支援的 yarn 參數
  */
-export const IGNORE_ENGINES_PATTERN = /(?<![\w-])--ignore-engines(?![\w-])/g;
+const IGNORE_ENGINES_FLAG = '--ignore-engines';
+
+/**
+ * `--ignore-engines` 比對
+ */
+export const IGNORE_ENGINES_PATTERN = new RegExp(String.raw`(?<![\w-])${IGNORE_ENGINES_FLAG}(?![\w-])`, 'g');
 
 /**
  * `--ignore-engines` 的處置說明：pnpm 沒有對應參數，替代做法取決於原意圖
  */
-export const IGNORE_ENGINES_MESSAGE = 'pnpm does not support --ignore-engines; drop it, or switch to --ignore-scripts / the engine-strict config';
+export const IGNORE_ENGINES_MESSAGE = `pnpm does not support ${IGNORE_ENGINES_FLAG}; drop it, or switch to --ignore-scripts / the engine-strict config`;
 
 /**
  * yarn 專屬的 workspace 連結修復工具。
@@ -185,12 +190,12 @@ export const FIX_WS_LINKS_TOKEN = 'fix-ws-links';
 /**
  * 停用 fix-ws-links 後的替代 script 內容
  */
-export const FIX_WS_LINKS_SKIP_SCRIPT = 'echo skip fix-ws-links (yarn-only)';
+export const FIX_WS_LINKS_SKIP_SCRIPT = `echo skip ${FIX_WS_LINKS_TOKEN} (yarn-only)`;
 
 /**
  * fix-ws-links 停用說明
  */
-export const FIX_WS_LINKS_MESSAGE = 'fix-ws-links is yarn-only; the invocation is disabled so it cannot corrupt the pnpm dependency tree';
+export const FIX_WS_LINKS_MESSAGE = `${FIX_WS_LINKS_TOKEN} is yarn-only; the invocation is disabled so it cannot corrupt the pnpm dependency tree`;
 
 /**
  * script 參照比對：`node --run <script>`、`run <script>` 屬於參照而非直接執行工具

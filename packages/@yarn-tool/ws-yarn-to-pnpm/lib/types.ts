@@ -23,25 +23,9 @@ export enum EnumConversionKind
 }
 
 /**
- * 單一發現：一次自動改寫，或一項需人工處理的待辦
+ * JSON 設定檔的目標種類
  */
-export interface IConversionFinding
-{
-	/** 目標檔案類型 */
-	kind: EnumConversionKind;
-	/** 檔案路徑 */
-	file: string;
-	/** 檔案內位置：`script` 名稱、欄位路徑或行號 */
-	location: string;
-	/** 處置方式 */
-	disposition: EnumConversionDisposition;
-	/** 說明；人工待辦以此交代處理方式 */
-	message: string;
-	/** 改寫前片段 */
-	before?: string;
-	/** 改寫後片段，僅自動改寫有 */
-	after?: string;
-}
+export type IJsonConversionKind = EnumConversionKind.PACKAGE_JSON | EnumConversionKind.LERNA_JSON;
 
 /**
  * 改寫過程的單筆紀錄
@@ -59,16 +43,29 @@ export interface IRewriteNote
 }
 
 /**
- * 待轉換的 JSON 設定檔：內容以資料表示，解析交給 PackageJsonLoader
+ * 單一發現：改寫紀錄加上它在檔案中的位置，一次自動改寫或一項需人工處理的待辦
  */
-export interface IConversionJsonInput
+export interface IConversionFinding extends IRewriteNote
 {
 	/** 目標檔案類型 */
-	kind: EnumConversionKind.PACKAGE_JSON | EnumConversionKind.LERNA_JSON;
+	kind: EnumConversionKind;
+	/** 檔案路徑 */
+	file: string;
+	/** 檔案內位置：`script` 名稱、欄位路徑或行號 */
+	location: string;
+}
+
+/**
+ * 待轉換的 JSON 設定檔：內容以資料表示，解析交給 PackageJsonLoader
+ */
+export interface IConversionJsonInput<T = unknown>
+{
+	/** 目標檔案類型 */
+	kind: IJsonConversionKind;
 	/** 檔案路徑 */
 	file: string;
 	/** 原始資料；解析失敗時為 undefined */
-	data: unknown;
+	data: T;
 	/** 解析失敗時的錯誤訊息；有值即只回報不修改 */
 	parseError?: string;
 }
@@ -107,12 +104,12 @@ export interface IConvertedFileBase
 /**
  * 已轉換的 JSON 設定檔：寫入交給 writePackageJSONSync
  */
-export interface IConvertedJsonFile extends IConvertedFileBase
+export interface IConvertedJsonFile<T = unknown> extends IConvertedFileBase
 {
 	/** 目標檔案類型 */
-	kind: EnumConversionKind.PACKAGE_JSON | EnumConversionKind.LERNA_JSON;
+	kind: IJsonConversionKind;
 	/** 轉換後資料；未變動時與原始資料相同 */
-	data: unknown;
+	data: T;
 }
 
 /**

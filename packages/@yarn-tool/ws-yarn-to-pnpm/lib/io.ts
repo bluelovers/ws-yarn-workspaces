@@ -7,6 +7,7 @@ import { wsPkgListable } from 'ws-pkg-list/lib/listable';
 import {
 	EnumConversionKind,
 	IConversionInput,
+	IJsonConversionKind,
 } from './types';
 
 /**
@@ -80,7 +81,7 @@ export function collectConversionInputs(
 		return false;
 	};
 
-	const collectJson = (file: string, kind: EnumConversionKind.PACKAGE_JSON | EnumConversionKind.LERNA_JSON): void =>
+	const collectJson = (file: string, kind: IJsonConversionKind): void =>
 	{
 		if (isDuplicate(file))
 		{
@@ -110,8 +111,8 @@ export function collectConversionInputs(
 		inputs.push({ kind, file, content: io.readFile(file) });
 	};
 
-	collectJson(join(root, 'package.json'), EnumConversionKind.PACKAGE_JSON);
-	collectJson(join(root, 'lerna.json'), EnumConversionKind.LERNA_JSON);
+	collectJson(join(root, EnumConversionKind.PACKAGE_JSON), EnumConversionKind.PACKAGE_JSON);
+	collectJson(join(root, EnumConversionKind.LERNA_JSON), EnumConversionKind.LERNA_JSON);
 
 	if (hasWorkspace)
 	{
