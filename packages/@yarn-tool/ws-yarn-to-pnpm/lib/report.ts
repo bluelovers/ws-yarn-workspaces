@@ -99,7 +99,7 @@ function appendFinding(lines: string[], finding: IConversionFinding): void
 			lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)}`);
 		}
 
-		lines.push(`  [!] ${singleLine(finding.message, MESSAGE_LIMIT)}`);
+		lines.push(`    [!] ${singleLine(finding.message, MESSAGE_LIMIT)}`);
 	}
 }
 
@@ -224,6 +224,14 @@ export function formatConversionReport(plan: IConversionPlan, options: IFormatCo
 		+ `${options.written.length} written, `
 		+ `${plan.files.filter((file) => file.changed).length} changed`,
 	);
+
+	/**
+	 * dry-run 只是預覽，於結尾提醒尚未寫入，避免誤以為轉換已完成
+	 */
+	if (!options.applied)
+	{
+		lines.push('', 'warning: dry-run, no file written; run again with --write to apply');
+	}
 
 	return lines.join('\n');
 }
