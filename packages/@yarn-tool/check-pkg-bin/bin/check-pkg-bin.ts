@@ -71,6 +71,25 @@ function checkPkgBinFailReasons(result: { filename: string, hasShebang: boolean 
 }
 
 /**
+ * 決定表格 reason 欄位的文字與顏色：
+ * 警告理由（package.json 未設定 bin，但 bin/ 已有可執行檔）以黃色呈現；
+ * 其餘依失敗明細以紅色呈現，兩者皆無則留空。
+ *
+ * @param data 單一套件的檢查結果
+ */
+function checkPkgBinReasonCell(data: { result: { filename: string, hasShebang: boolean | undefined }[], reasons: string[] })
+{
+	if (data.reasons.length)
+	{
+		return { text: data.reasons.join('\n'), color: 'yellow' };
+	}
+
+	const text = checkPkgBinFailReasons(data.result);
+
+	return { text, color: text ? 'red' : 'gray' };
+}
+
+/**
  * 整體驗證結果：只有「有 bin 且未通過」才會被設為 false；
  * 初值 undefined 保留給「所有套件都沒有 bin」的情況，使其不觸發 exit 1。
  */
@@ -99,23 +118,26 @@ if (cli.workspaces ?? rootData.isWorkspace)
 				bool = data.valid && (bool ?? true)
 			}
 
+			const cell = checkPkgBinReasonCell(data);
+
 			return {
 				name: data.name,
 				validate: hasBins ? data.valid.toString() : 'none',
 				color: !hasBins ? 'gray' : data.valid ? 'green' : 'red',
-				reason: checkPkgBinFailReasons(data.result),
+				reason: cell.text,
+				reasonColor: cell.color,
 			};
 		})
 		.sort((a, b) =>
 			validateSortRank(a.validate) - validateSortRank(b.validate)
 			|| stringNaturalCompare(a.name, b.name),
 		)
-		.forEach(({ name, validate, color, reason }) =>
+		.forEach(({ name, validate, color, reason, reasonColor }) =>
 		{
 			table.push([
 				name,
 				chalk[color](validate),
-				chalk[color](reason),
+				chalk[reasonColor](reason),
 			]);
 		})
 	;
@@ -132,11 +154,12 @@ else
 	const hasBins = data.result.length > 0;
 	const validate = hasBins ? data.valid.toString() : 'none';
 	const color = !hasBins ? 'gray' : data.valid ? 'green' : 'red';
+	const cell = checkPkgBinReasonCell(data);
 
 	table.push([
 		chalk.blue(data.name),
 		chalk[color](validate),
-		chalk[color](checkPkgBinFailReasons(data.result)),
+		chalk[cell.color](cell.text),
 	]);
 }
 

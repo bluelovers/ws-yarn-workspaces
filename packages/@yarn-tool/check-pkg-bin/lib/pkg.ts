@@ -4,6 +4,7 @@
 
 import { readPackageJson } from '@ts-type/package-dts';
 import { join } from 'upath2';
+import { existsSync, readdirSync } from 'fs-extra';
 import { checkPkgJson } from './core';
 
 /**
@@ -18,11 +19,38 @@ export function checkPkgDir(pkgDir: string = process.cwd())
 
 	const result = checkPkgJson(pkg, pkgDir)
 
+	/**
+	 * 警告條件：package.json 未設定 bin，bin/ 底下卻已有 [cm][jt]s 檔案
+	 * （.js / .ts / .cjs / .cts / .mjs / .mts），
+	 * 代表可執行檔已存在卻漏寫 bin 設定。
+	 * 以 reasons 獨立回傳交由 CLI 以黃色警告呈現，不納入 valid 判定與 exit code。
+	 */
+	const reasons: string[] = [];
+
+	if (!result.length)
+	{
+		const binDir = join(pkgDir, 'bin');
+
+		if (existsSync(binDir))
+		{
+			const files = readdirSync(binDir, { withFileTypes: true })
+				.filter(entry => entry.isFile() && /\.[cm]?[jt]s$/.test(entry.name))
+				.map(entry => entry.name)
+			;
+
+			if (files.length)
+			{
+				reasons.push(`missing package.json "bin": ${files.map(file => `bin/${file}`).join(', ')}`);
+			}
+		}
+	}
+
 	return {
 		name: pkg.name as string,
 		pkg,
 		pkgDir,
 		result,
+		reasons,
 		/**
 		 * valid 只描述「已存在的 bin 是否皆通過」；
 		 * 沒有任何 bin 時 result 為空、every 回傳 true，
