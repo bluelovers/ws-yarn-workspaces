@@ -1,0 +1,43 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+## 1.0.1 (2026-12-14)
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/ws-yarn-to-pnpm:** 優化 CLI 執行邏輯與報告顯示格式 ([e083701](https://github.com/bluelovers/ws-yarn-workspaces/commit/e0837012870b30c08b6ef5abd4335fbf21a6e2ae))
+
+
+### ✨　Features
+
+* **@yarn-tool/ws-yarn-to-pnpm:** 改進指令停用機制並優化 npx 轉換判定 ([50ece46](https://github.com/bluelovers/ws-yarn-workspaces/commit/50ece46eee80049e09fa7aa3ac2036f78eebfe02))
+* **@yarn-tool/ws-yarn-to-pnpm:** 新增 verbose 模式以支援詳細轉換報告 ([4ae4998](https://github.com/bluelovers/ws-yarn-workspaces/commit/4ae49986658af662f276d37d1926f4de0b9e92b7))
+* **@yarn-tool/ws-yarn-to-pnpm:** 強化 yarn run 指令轉換邏輯 ([5d818ce](https://github.com/bluelovers/ws-yarn-workspaces/commit/5d818cec1beeb1d5f2e4a557271dcb180052bb93))
+* **@yarn-tool/ws-yarn-to-pnpm:** 新增從 yarn workspace 轉換至 pnpm 的工具 ([9c4e578](https://github.com/bluelovers/ws-yarn-workspaces/commit/9c4e5781220107560ede2436404737a5b5783428))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/ws-yarn-to-pnpm:** 重構報告生成邏輯並優化 npx 改寫策略 ([04aa73f](https://github.com/bluelovers/ws-yarn-workspaces/commit/04aa73f4e2fbb8ab50f434276b9e8ecff683ed5a))
+* **@yarn-tool/ws-yarn-to-pnpm:** 優化轉換發現項目的輸出格式 ([d051fb0](https://github.com/bluelovers/ws-yarn-workspaces/commit/d051fb0ad3b5a19663d1452a12bf88477c96d384))
+* **@yarn-tool/ws-yarn-to-pnpm:** 重構轉換邏輯與優化類型定義 ([48eee26](https://github.com/bluelovers/ws-yarn-workspaces/commit/48eee264a8963d785bce232c8354c416ff24c0e2))
+
+
+### 💎　Styles
+
+* **@yarn-tool/ws-yarn-to-pnpm:** 調整報告輸出格式與新增 dry-run 提示 ([1b25e57](https://github.com/bluelovers/ws-yarn-workspaces/commit/1b25e57b413d4be781efa6779c03e2fdfebab0bc))
+
+
+### 🚨　Tests
+
+* **@yarn-tool/ws-yarn-to-pnpm:** 新增指令改寫邏輯的單元測試與測試框架 ([dbfb8f3](https://github.com/bluelovers/ws-yarn-workspaces/commit/dbfb8f356535c602f54fb5fa068e34533ce1a8f1))
+
+
+### 🛠　Build System
+
+* update build ([d36b18e](https://github.com/bluelovers/ws-yarn-workspaces/commit/d36b18eb8bf551ee734c729300654c6ecf24c73c))
+* update build ([add91ff](https://github.com/bluelovers/ws-yarn-workspaces/commit/add91ff8b82f54c467f470b957095efcdc768bb1))

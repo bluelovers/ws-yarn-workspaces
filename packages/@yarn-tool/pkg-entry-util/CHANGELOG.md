@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.42](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.41...@yarn-tool/pkg-entry-util@3.0.42) (2026-12-14)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/ws-yarn-to-pnpm:** 改進指令停用機制並優化 npx 轉換判定 ([50ece46](https://github.com/bluelovers/ws-yarn-workspaces/commit/50ece46eee80049e09fa7aa3ac2036f78eebfe02))
+
+
+### 🛠　Build System
+
+* update build ([d36b18e](https://github.com/bluelovers/ws-yarn-workspaces/commit/d36b18eb8bf551ee734c729300654c6ecf24c73c))
+
+
 ## [3.0.41](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.40...@yarn-tool/pkg-entry-util@3.0.41) (2026-12-06)
 
 

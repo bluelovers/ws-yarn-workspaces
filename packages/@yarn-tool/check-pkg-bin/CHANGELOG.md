@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.0.33](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/check-pkg-bin@4.0.32...@yarn-tool/check-pkg-bin@4.0.33) (2026-12-14)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/check-pkg-bin:** 強化 bin 檢查報告的詳細度與排序邏輯 ([a896452](https://github.com/bluelovers/ws-yarn-workspaces/commit/a8964526bacbbf2314c2c77f4f719386277fab9d))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/check-pkg-bin:** 實作 bin 缺失警告機制與顏色分級顯示 ([7423c5d](https://github.com/bluelovers/ws-yarn-workspaces/commit/7423c5d928bb6b153f4999a12139bb4e6a3ce246))
+
+
+### 🛠　Build System
+
+* update build ([bbcfac8](https://github.com/bluelovers/ws-yarn-workspaces/commit/bbcfac81d3cc2510dff53ded3992ba1abce1a8f2))
+
+
 ## [4.0.32](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/check-pkg-bin@4.0.31...@yarn-tool/check-pkg-bin@4.0.32) (2026-11-28)
 
 **Note:** Version bump only for package @yarn-tool/check-pkg-bin
