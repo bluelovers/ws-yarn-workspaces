@@ -1,0 +1,29 @@
+import { Argv } from 'yargs';
+import { IYargsSync, IYargsUnPackArgv } from '@yarn-tool/types';
+
+export function setupToYargs<T>(yargs: Argv<T>)
+{
+	const _return = yargs
+		.option('cwd', {
+			string: true,
+			describe: 'Working directory',
+		})
+		.option('write', {
+			boolean: true,
+			default: false,
+			describe: 'Write the safe conversions back to disk',
+		})
+		.option('dry-run', {
+			boolean: true,
+			default: false,
+			describe: 'Report only, never write',
+		})
+		.option('json', {
+			boolean: true,
+			default: false,
+			describe: 'Print the report as JSON',
+		})
+		;
+
+	return _return as any as IYargsSync<typeof _return>
+}
