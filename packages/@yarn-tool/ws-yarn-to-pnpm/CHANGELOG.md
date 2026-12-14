@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.2](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-yarn-to-pnpm@1.0.1...@yarn-tool/ws-yarn-to-pnpm@1.0.2) (2026-12-14)
+
+
+
+### ♻️　Chores
+
+* **config:** 優化靜態檔案構建指令並清理忽略檔案設定 ([23514d4](https://github.com/bluelovers/ws-yarn-workspaces/commit/23514d4fdf38fee26dde98724f45f762165114af))
+
+
 ## 1.0.1 (2026-12-14)
 
 

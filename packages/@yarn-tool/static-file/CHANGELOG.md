@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.52](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.51...@yarn-tool/static-file@3.0.52) (2026-12-14)
+
+
+
+### ♻️　Chores
+
+* **config:** 優化靜態檔案構建指令並清理忽略檔案設定 ([23514d4](https://github.com/bluelovers/ws-yarn-workspaces/commit/23514d4fdf38fee26dde98724f45f762165114af))
+
+
 ## [3.0.51](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.50...@yarn-tool/static-file@3.0.51) (2026-12-14)
 
 
