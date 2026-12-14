@@ -1,8 +1,11 @@
+import { relative as relativePath } from 'node:path';
+
 import {
 	EnumConversionDisposition,
 	IConversionFinding,
 	IConversionPlan,
 } from './types';
+
 import {
 	listConversionFindings,
 } from './plan';
@@ -19,45 +22,39 @@ export interface IFormatConversionOptions
 }
 
 /**
- * 將多行片段收斂成單行，避免 script 內容把報告撐成數段
+ * 單邊顯示的長度上限，過長的 script 內容截斷，避免一行撐爆報告
+ */
+const SIDE_LIMIT = 60;
+
+/**
+ * 處置說明的長度上限；說明本身就要給出做法，因此給足長度不輕易截斷
+ */
+const MESSAGE_LIMIT = 160;
+
+/**
+ * 將多行片段收斂成單行並截斷到顯示上限
  *
  * @param text - 片段文字
+ * @param limit - 顯示上限
  * @returns 單行文字
  */
-function singleLine(text: string): string
+function singleLine(text: string, limit: number): string
 {
-	return text.replace(/\s+/g, ' ').trim();
+	const flat = text.replace(/\s+/g, ' ').trim();
+
+	return flat.length > limit ? `${flat.slice(0, limit - 3)}...` : flat;
 }
 
 /**
- * 依檔案分組輸出發現，同一檔案只標示一次路徑
+ * 取相對於 workspace 根目錄的路徑，避免報告充斥重複的完整路徑
  *
- * @param lines - 輸出緩衝
- * @param findings - 發現清單
+ * @param root - workspace 根目錄
+ * @param file - 檔案路徑
+ * @returns 相對路徑
  */
-function appendFindings(lines: string[], findings: readonly IConversionFinding[]): void
+function toRelativePath(root: string, file: string): string
 {
-	let currentFile: string | undefined;
-
-	for (const finding of findings)
-	{
-		if (finding.file !== currentFile)
-		{
-			currentFile = finding.file;
-			lines.push(`  ${finding.file}`);
-		}
-
-		lines.push(`    [${finding.location}] ${finding.message}`);
-
-		if (finding.after !== undefined)
-		{
-			lines.push(`      ${singleLine(finding.before)} -> ${singleLine(finding.after)}`);
-		}
-		else if (finding.before !== '')
-		{
-			lines.push(`      before: ${singleLine(finding.before)}`);
-		}
-	}
+	return relativePath(root, file).replace(/\\/g, '/') || '.';
 }
 
 /**
@@ -77,6 +74,54 @@ function partitionFindings(plan: IConversionPlan): { auto: IConversionFinding[];
 }
 
 /**
+ * 依檔案分組輸出發現：檔案路徑頂格當作模組標頭，模組之間以空行分隔
+ *
+ * @param lines - 輸出緩衝
+ * @param root - workspace 根目錄，用於換算相對路徑
+ * @param findings - 發現清單
+ */
+function appendFindings(lines: string[], root: string, findings: readonly IConversionFinding[]): void
+{
+	let currentFile: string | undefined;
+
+	for (const finding of findings)
+	{
+		if (finding.file !== currentFile)
+		{
+			if (currentFile !== undefined)
+			{
+				lines.push('');
+			}
+
+			currentFile = finding.file;
+			lines.push(toRelativePath(root, finding.file));
+		}
+
+		lines.push(`  ${finding.location}`);
+
+		/**
+		 * 自動改寫直接呈現改寫前後，規則識別只留在 JSON 報告；
+		 * 人工待辦先給出原文再給處置說明
+		 */
+		if (finding.disposition === EnumConversionDisposition.AUTO)
+		{
+			const after = finding.after === undefined ? '(removed)' : singleLine(finding.after, SIDE_LIMIT);
+
+			lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)} -> ${after}`);
+		}
+		else
+		{
+			if (finding.before !== '')
+			{
+				lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)}`);
+			}
+
+			lines.push(`    ! ${singleLine(finding.message, MESSAGE_LIMIT)}`);
+		}
+	}
+}
+
+/**
  * 產生文字報告：安全改寫與人工待辦分段列出
  *
  * @param plan - 轉換計畫
@@ -88,23 +133,33 @@ export function formatConversionReport(plan: IConversionPlan, options: IFormatCo
 	const { auto: autoFindings, manual: manualFindings } = partitionFindings(plan);
 
 	const lines: string[] = [
-		`yarn -> pnpm conversion (${plan.root})`,
+		'yarn -> pnpm conversion',
+		`root: ${plan.root}`,
 		`mode: ${options.applied ? 'applied' : 'dry-run'}`,
 		'',
 		`auto-converted (${autoFindings.length})`,
 	];
 
-	appendFindings(lines, autoFindings);
+	if (autoFindings.length > 0)
+	{
+		lines.push('');
+		appendFindings(lines, plan.root, autoFindings);
+	}
 
 	lines.push('');
 	lines.push(`needs manual review (${manualFindings.length})`);
-	appendFindings(lines, manualFindings);
+
+	if (manualFindings.length > 0)
+	{
+		lines.push('');
+		appendFindings(lines, plan.root, manualFindings);
+	}
 
 	lines.push('');
 	lines.push(
 		`summary: ${autoFindings.length} auto, ${manualFindings.length} manual, `
-		+ `${options.written.length} file(s) written, `
-		+ `${plan.files.filter((file) => file.changed).length} file(s) changed`,
+		+ `${options.written.length} written, `
+		+ `${plan.files.filter((file) => file.changed).length} changed`,
 	);
 
 	return lines.join('\n');

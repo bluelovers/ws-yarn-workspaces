@@ -8,7 +8,7 @@ import { hideBin } from 'yargs/helpers';
 
 const argv = setupToYargs(yargs(hideBin(process.argv))).argv;
 
-/** 預設套用安全改寫，`--dry-run` 只回報不落盤 */
+/** 兩者皆未指定時只回報不落盤；`--write` 才寫入，`--dry-run` 同時給時優先 */
 const applied = Boolean(argv.write) && !Boolean(argv['dry-run']);
 
 const { plan, written } = runConversion({
