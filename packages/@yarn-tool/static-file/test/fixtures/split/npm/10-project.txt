@@ -29,3 +29,7 @@ bin/tsconfig.*.json
 /*.md
 !/README.md
 !/CHANGELOG.md
+!/docs
+!/docs/**
+!/docs/*.md
+!/docs/**/*.md
