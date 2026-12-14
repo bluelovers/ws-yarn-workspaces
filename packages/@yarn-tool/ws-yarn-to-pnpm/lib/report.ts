@@ -4,6 +4,7 @@ import {
 	EnumConversionDisposition,
 	IConversionFinding,
 	IConversionPlan,
+	IConvertedFile,
 } from './types';
 
 import {
@@ -19,6 +20,8 @@ export interface IFormatConversionOptions
 	applied: boolean;
 	/** 寫入的檔案清單 */
 	written: readonly string[];
+	/** 是否逐筆列出自動改寫；預設只出模組統計與人工待辦 */
+	verbose?: boolean;
 }
 
 /**
@@ -74,6 +77,33 @@ function partitionFindings(plan: IConversionPlan): { auto: IConversionFinding[];
 }
 
 /**
+ * 輸出單筆發現：自動改寫呈現改寫前後，人工待辦先給原文再給處置說明
+ *
+ * @param lines - 輸出緩衝
+ * @param finding - 單筆發現
+ */
+function appendFinding(lines: string[], finding: IConversionFinding): void
+{
+	lines.push(`  ${finding.location}`);
+
+	if (finding.disposition === EnumConversionDisposition.AUTO)
+	{
+		const after = finding.after === undefined ? '(removed)' : singleLine(finding.after, SIDE_LIMIT);
+
+		lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)} -> ${after}`);
+	}
+	else
+	{
+		if (finding.before !== '')
+		{
+			lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)}`);
+		}
+
+		lines.push(`    ! ${singleLine(finding.message, MESSAGE_LIMIT)}`);
+	}
+}
+
+/**
  * 依檔案分組輸出發現：檔案路徑頂格當作模組標頭，模組之間以空行分隔
  *
  * @param lines - 輸出緩衝
@@ -97,32 +127,53 @@ function appendFindings(lines: string[], root: string, findings: readonly IConve
 			lines.push(toRelativePath(root, finding.file));
 		}
 
-		lines.push(`  ${finding.location}`);
+		appendFinding(lines, finding);
+	}
+}
 
-		/**
-		 * 自動改寫直接呈現改寫前後，規則識別只留在 JSON 報告；
-		 * 人工待辦先給出原文再給處置說明
-		 */
-		if (finding.disposition === EnumConversionDisposition.AUTO)
+/**
+ * 預設模式：每個模組一行統計，只展開需要人工確認的發現
+ *
+ * @param lines - 輸出緩衝
+ * @param root - workspace 根目錄，用於換算相對路徑
+ * @param files - 全部轉換結果
+ */
+function appendModuleSummaries(lines: string[], root: string, files: readonly IConvertedFile[]): void
+{
+	let emitted = false;
+
+	for (const file of files)
+	{
+		const auto = file.findings.filter((finding) => finding.disposition === EnumConversionDisposition.AUTO).length;
+		const manual = file.findings.length - auto;
+
+		if (auto === 0 && manual === 0)
 		{
-			const after = finding.after === undefined ? '(removed)' : singleLine(finding.after, SIDE_LIMIT);
-
-			lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)} -> ${after}`);
+			continue;
 		}
-		else
+
+		if (emitted)
 		{
-			if (finding.before !== '')
+			lines.push('');
+		}
+
+		emitted = true;
+		lines.push(`${toRelativePath(root, file.file)}  auto ${auto}, manual ${manual}`);
+
+		for (const finding of file.findings)
+		{
+			if (finding.disposition === EnumConversionDisposition.AUTO)
 			{
-				lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)}`);
+				continue;
 			}
 
-			lines.push(`    ! ${singleLine(finding.message, MESSAGE_LIMIT)}`);
+			appendFinding(lines, finding);
 		}
 	}
 }
 
 /**
- * 產生文字報告：安全改寫與人工待辦分段列出
+ * 產生文字報告：預設只出模組統計與人工待辦，`verbose` 才逐筆列出自動改寫
  *
  * @param plan - 轉換計畫
  * @param options - 報告格式化選項
@@ -131,32 +182,44 @@ function appendFindings(lines: string[], root: string, findings: readonly IConve
 export function formatConversionReport(plan: IConversionPlan, options: IFormatConversionOptions): string
 {
 	const { auto: autoFindings, manual: manualFindings } = partitionFindings(plan);
+	const body: string[] = [];
+
+	if (options.verbose)
+	{
+		body.push(`auto-converted (${autoFindings.length})`);
+
+		if (autoFindings.length > 0)
+		{
+			body.push('');
+			appendFindings(body, plan.root, autoFindings);
+		}
+
+		body.push('', `needs manual review (${manualFindings.length})`);
+
+		if (manualFindings.length > 0)
+		{
+			body.push('');
+			appendFindings(body, plan.root, manualFindings);
+		}
+	}
+	else
+	{
+		appendModuleSummaries(body, plan.root, plan.files);
+	}
 
 	const lines: string[] = [
 		'yarn -> pnpm conversion',
 		`root: ${plan.root}`,
 		`mode: ${options.applied ? 'applied' : 'dry-run'}`,
-		'',
-		`auto-converted (${autoFindings.length})`,
 	];
 
-	if (autoFindings.length > 0)
+	if (body.length > 0)
 	{
-		lines.push('');
-		appendFindings(lines, plan.root, autoFindings);
+		lines.push('', ...body);
 	}
 
-	lines.push('');
-	lines.push(`needs manual review (${manualFindings.length})`);
-
-	if (manualFindings.length > 0)
-	{
-		lines.push('');
-		appendFindings(lines, plan.root, manualFindings);
-	}
-
-	lines.push('');
 	lines.push(
+		'',
 		`summary: ${autoFindings.length} auto, ${manualFindings.length} manual, `
 		+ `${options.written.length} written, `
 		+ `${plan.files.filter((file) => file.changed).length} changed`,
@@ -166,7 +229,7 @@ export function formatConversionReport(plan: IConversionPlan, options: IFormatCo
 }
 
 /**
- * 產生 JSON 報告，供腳本後續處理
+ * 產生 JSON 報告，供腳本後續處理；不受 `verbose` 影響，一律完整輸出
  *
  * @param plan - 轉換計畫
  * @param options - 報告格式化選項

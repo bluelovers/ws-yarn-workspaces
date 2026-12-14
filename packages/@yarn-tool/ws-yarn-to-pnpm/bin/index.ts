@@ -18,6 +18,6 @@ const { plan, written } = runConversion({
 
 const output = Boolean(argv.json)
 	? formatConversionJson(plan, { applied, written })
-	: formatConversionReport(plan, { applied, written });
+	: formatConversionReport(plan, { applied, written, verbose: Boolean(argv.verbose) });
 
 process.stdout.write(`${output}\n`);

@@ -23,6 +23,11 @@ export function setupToYargs<T>(yargs: Argv<T>)
 			default: false,
 			describe: 'Print the report as JSON',
 		})
+		.option('verbose', {
+			boolean: true,
+			default: false,
+			describe: 'List every safe conversion instead of per-module totals',
+		})
 		;
 
 	return _return as any as IYargsSync<typeof _return>
