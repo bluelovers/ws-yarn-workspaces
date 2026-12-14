@@ -28,11 +28,6 @@ export const YARN_COMMAND_PATTERN = new RegExp(YARN_TOKEN, 'g');
  */
 export const YARN_COMMAND_RULES: readonly ITextRewriteRule[] = [
 	{
-		id: 'yarn-run-strip-separator',
-		pattern: new RegExp(String.raw`${YARN_TOKEN} run (\S+) --(?=\s|$)`, 'g'),
-		replacement: 'pnpm run $1',
-	},
-	{
 		id: 'yarn-run',
 		pattern: new RegExp(String.raw`${YARN_TOKEN} run `, 'g'),
 		replacement: 'pnpm run ',
@@ -72,6 +67,36 @@ export const YARN_SHORTHAND_PATTERN = new RegExp(
 	String.raw`${YARN_TOKEN}\s+(\S+)(?:\s+--(?=\s|$))?`,
 	'g',
 );
+
+/**
+ * `yarn run <name>` 比對：可攜帶 `--` 分隔符與其後的參數，參數取到該指令段結尾
+ */
+export const YARN_RUN_PATTERN = new RegExp(
+	String.raw`${YARN_TOKEN} run (\S+)(?:\s+--(?=\s|$)\s*([\s\S]*)$)?`,
+);
+
+/**
+ * script 名稱含此類符號（如 `test:tsc`）時，執行寫法改走 node --run
+ */
+export const SCRIPT_NAME_SYMBOL_PATTERN = /[^\w-]/;
+
+/**
+ * 決定 script 的執行寫法：名稱含符號且原指令帶 `--` 時走 node --run（該寫法必須以 `--` 分隔參數），
+ * 其餘一律 pnpm run 並移除分隔符（pnpm 不需要 `--`）
+ *
+ * @param name - script 名稱
+ * @param args - 分隔符之後的參數；原指令沒有 `--` 時為 undefined
+ * @returns 執行寫法
+ */
+export function resolveScriptRun(name: string, args?: string): string
+{
+	if (args !== undefined && SCRIPT_NAME_SYMBOL_PATTERN.test(name))
+	{
+		return `node --run ${name}${args ? ` -- ${args}` : ''}`;
+	}
+
+	return `pnpm run ${name}${args ? ` ${args}` : ''}`;
+}
 
 /**
  * 需人工判定的 yarn 內建子指令。

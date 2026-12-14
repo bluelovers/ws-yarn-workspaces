@@ -15,12 +15,14 @@ import {
 	YARN_BUILTIN_MANUAL,
 	YARN_COMMAND_PATTERN,
 	YARN_COMMAND_RULES,
+	YARN_RUN_PATTERN,
 	YARN_SHORTHAND_PATTERN,
 	YARN_TOOL_ROOT_MESSAGE,
 	YARN_TOOL_ROOT_PATTERN,
 	YARN_WORKSPACE_ROOT_PATTERN,
 	describeYarnLeftover,
 	isFixWsLinksInvocation,
+	resolveScriptRun,
 } from './rules';
 
 /**
@@ -215,6 +217,21 @@ export function rewriteCommand(input: string, options: IRewriteCommandOptions = 
 				before: value.trim(),
 			});
 		}
+	}
+
+	/**
+	 * script 執行寫法：名稱含符號且原指令帶 `--` 走 node --run（該寫法需 `--` 分隔參數），
+	 * 其餘一律 pnpm run 並移除分隔符。此步驟須早於通用 yarn 指令規則
+	 */
+	const runResult = value.replace(YARN_RUN_PATTERN, (_match, name: string, args: string | undefined) =>
+	{
+		return resolveScriptRun(name, args);
+	});
+
+	if (runResult !== value)
+	{
+		value = runResult;
+		applied.push('yarn-run');
 	}
 
 	/**
