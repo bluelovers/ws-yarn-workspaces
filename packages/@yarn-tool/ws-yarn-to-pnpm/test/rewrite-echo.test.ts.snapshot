@@ -1,0 +1,48 @@
+exports[`echo 註解 > node --run 參照不註解 1`] = `
+{
+  "value": "node --run prepare:fix-ws-links",
+  "notes": []
+}
+`;
+
+exports[`echo 註解 > run 參照不註解 1`] = `
+{
+  "value": "pnpm run sync-lockfile",
+  "notes": []
+}
+`;
+
+exports[`echo 註解 > 停用指令加上 echo 前綴 1`] = `
+{
+  "value": "echo ynpx @yarn-tool/fix-ws-links",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: echo-disable",
+      "before": "ynpx @yarn-tool/fix-ws-links",
+      "after": "echo ynpx @yarn-tool/fix-ws-links"
+    }
+  ]
+}
+`;
+
+exports[`echo 註解 > 已註解者不重複加前綴 1`] = `
+{
+  "value": "echo ynpx @yarn-tool/fix-ws-links",
+  "notes": []
+}
+`;
+
+exports[`echo 註解 > 直接呼叫的停用指令也註解 1`] = `
+{
+  "value": "echo sync-lockfile",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: echo-disable",
+      "before": "sync-lockfile",
+      "after": "echo sync-lockfile"
+    }
+  ]
+}
+`;

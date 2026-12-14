@@ -1,0 +1,74 @@
+exports[`npx 執行器 > 停用指令的 npx 先改寫再註解 1`] = `
+{
+  "value": "echo ynpx sync-lockfile",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: npx-ynpx, echo-disable",
+      "before": "npx sync-lockfile",
+      "after": "echo ynpx sync-lockfile"
+    }
+  ]
+}
+`;
+
+exports[`npx 執行器 > 已宣告為依賴者直接呼叫 1`] = `
+{
+  "value": "nyc",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: npx-direct",
+      "before": "npx nyc",
+      "after": "nyc"
+    }
+  ]
+}
+`;
+
+exports[`npx 執行器 > 未宣告的依賴改用 ynpx 並回報 1`] = `
+{
+  "value": "ynpx mocha",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: npx-ynpx",
+      "before": "npx mocha",
+      "after": "ynpx mocha"
+    },
+    {
+      "disposition": "manual",
+      "message": "npx rewritten to ynpx; decide whether to keep the runner or call the dependency directly",
+      "before": "npx mocha"
+    }
+  ]
+}
+`;
+
+exports[`npx 執行器 > 本就該經執行器的指令不回報 1`] = `
+{
+  "value": "ynpx nyc",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: npx-ynpx",
+      "before": "npx nyc",
+      "after": "ynpx nyc"
+    }
+  ]
+}
+`;
+
+exports[`npx 執行器 > 直接呼叫的指令移除執行器 1`] = `
+{
+  "value": "jest --passWithNoTests",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: npx-direct",
+      "before": "npx jest --passWithNoTests",
+      "after": "jest --passWithNoTests"
+    }
+  ]
+}
+`;

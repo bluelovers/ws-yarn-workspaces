@@ -1,0 +1,308 @@
+exports[`script 簡寫與內建子指令 > 內建子指令的參數保留 1`] = `
+{
+  "value": "pnpm why --json",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-shorthand",
+      "before": "yarn why --json",
+      "after": "pnpm why --json"
+    }
+  ]
+}
+`;
+
+exports[`script 簡寫與內建子指令 > 同名內建子指令維持原樣 1`] = `
+{
+  "value": "pnpm why",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-shorthand",
+      "before": "yarn why",
+      "after": "pnpm why"
+    }
+  ]
+}
+`;
+
+exports[`script 簡寫與內建子指令 > 無同名對應的內建子指令只回報不改寫 1`] = `
+{
+  "value": "yarn global add foo",
+  "notes": [
+    {
+      "disposition": "manual",
+      "message": "yarn global usage; pnpm installs global packages with \`pnpm add -g\`",
+      "before": "yarn global add foo"
+    }
+  ]
+}
+`;
+
+exports[`script 簡寫與內建子指令 > 簡寫 script 換成同名 pnpm 指令 1`] = `
+{
+  "value": "pnpm build",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-shorthand",
+      "before": "yarn build",
+      "after": "pnpm build"
+    }
+  ]
+}
+`;
+
+exports[`script 簡寫與內建子指令 > 缺少參數的 yarn 只回報不改寫 1`] = `
+{
+  "value": "yarn",
+  "notes": [
+    {
+      "disposition": "manual",
+      "message": "unmapped yarn usage; map it to the pnpm equivalent manually",
+      "before": "yarn"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > -- 後接旗標不視為分隔符 1`] = `
+{
+  "value": "pnpm run test --coverage",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-run",
+      "before": "yarn run test --coverage",
+      "after": "pnpm run test --coverage"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > workspace exec 改用 --filter 1`] = `
+{
+  "value": "pnpm --filter @scope/pkg exec foo",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-workspace",
+      "before": "yarn workspace @scope/pkg exec foo",
+      "after": "pnpm --filter @scope/pkg exec foo"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > workspace 子指令改用 --filter 1`] = `
+{
+  "value": "pnpm --filter @scope/pkg run build",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-workspace-run",
+      "before": "yarn workspace @scope/pkg run build",
+      "after": "pnpm --filter @scope/pkg run build"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > yarn run 換成 pnpm run 1`] = `
+{
+  "value": "pnpm run test",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-run",
+      "before": "yarn run test",
+      "after": "pnpm run test"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > 分隔符後無參數不留尾隨 -- 1`] = `
+{
+  "value": "pnpm run test",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-run",
+      "before": "yarn run test --",
+      "after": "pnpm run test"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > 名稱含符號且帶 -- 改走 node --run 1`] = `
+{
+  "value": "node --run test:tsc -- -u",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-run",
+      "before": "yarn run test:tsc -- -u",
+      "after": "node --run test:tsc -- -u"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > 名稱含符號但無 -- 走 pnpm run 1`] = `
+{
+  "value": "pnpm run test:tsc",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-run",
+      "before": "yarn run test:tsc",
+      "after": "pnpm run test:tsc"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > 多段指令逐一改寫 1`] = `
+{
+  "value": "pnpm run test && pnpm run build",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-run",
+      "before": "yarn run test && yarn run build",
+      "after": "pnpm run test && pnpm run build"
+    }
+  ]
+}
+`;
+
+exports[`yarn run 寫法 > 移除傳參分隔符 1`] = `
+{
+  "value": "pnpm run test -u",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-run",
+      "before": "yarn run test -- -u",
+      "after": "pnpm run test -u"
+    }
+  ]
+}
+`;
+
+exports[`yarn 基本指令 > add 的 workspace root 參數改小寫 1`] = `
+{
+  "value": "pnpm add -w typescript",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-add, workspace-root-flag",
+      "before": "yarn add -W typescript",
+      "after": "pnpm add -w typescript"
+    }
+  ]
+}
+`;
+
+exports[`yarn 基本指令 > install 改寫 1`] = `
+{
+  "value": "pnpm install --frozen-lockfile",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-install",
+      "before": "yarn install --frozen-lockfile",
+      "after": "pnpm install --frozen-lockfile"
+    }
+  ]
+}
+`;
+
+exports[`yarn 基本指令 > yarn-tool root run 改用 -w 1`] = `
+{
+  "value": "pnpm -w run build",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-tool-root-run",
+      "before": "yarn-tool root run build",
+      "after": "pnpm -w run build"
+    }
+  ]
+}
+`;
+
+exports[`yarn 基本指令 > yarn-tool 是套件名不改寫 1`] = `
+{
+  "value": "yarn-tool sort",
+  "notes": []
+}
+`;
+
+exports[`yarn 基本指令 > yarn.lock 不是指令不改寫 1`] = `
+{
+  "value": "echo yarn.lock dedup",
+  "notes": []
+}
+`;
+
+exports[`需人工判定 > workflow 內的指令同樣改寫 1`] = `
+{
+  "value": "run: pnpm run ci:build",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-run",
+      "before": "run: yarn run ci:build",
+      "after": "run: pnpm run ci:build"
+    }
+  ]
+}
+`;
+
+exports[`需人工判定 > 不支援的參數改寫後仍回報 1`] = `
+{
+  "value": "pnpm install --ignore-engines",
+  "notes": [
+    {
+      "disposition": "auto",
+      "message": "applied: yarn-install",
+      "before": "yarn install --ignore-engines",
+      "after": "pnpm install --ignore-engines"
+    },
+    {
+      "disposition": "manual",
+      "message": "pnpm does not support --ignore-engines; drop it, or switch to --ignore-scripts / the engine-strict config",
+      "before": "--ignore-engines"
+    }
+  ]
+}
+`;
+
+exports[`需人工判定 > 未映射的 yarn 內建子指令回報 1`] = `
+{
+  "value": "yarn upgrade --latest",
+  "notes": [
+    {
+      "disposition": "manual",
+      "message": "unmapped yarn usage; map it to the pnpm equivalent manually",
+      "before": "yarn upgrade --latest"
+    }
+  ]
+}
+`;
+
+exports[`需人工判定 > 未映射的 yarn-tool root 回報 1`] = `
+{
+  "value": "yarn-tool root exec foo",
+  "notes": [
+    {
+      "disposition": "manual",
+      "message": "unmapped \`yarn-tool root\` usage; the pnpm equivalent is \`pnpm -w\`",
+      "before": "yarn-tool root exec foo"
+    }
+  ]
+}
+`;
