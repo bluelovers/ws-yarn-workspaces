@@ -99,7 +99,7 @@ function appendFinding(lines: string[], finding: IConversionFinding): void
 			lines.push(`    ${singleLine(finding.before, SIDE_LIMIT)}`);
 		}
 
-		lines.push(`    ! ${singleLine(finding.message, MESSAGE_LIMIT)}`);
+		lines.push(`  [!] ${singleLine(finding.message, MESSAGE_LIMIT)}`);
 	}
 }
 
