@@ -6,11 +6,6 @@
     "importHelpers": true,
     "noPropertyAccessFromIndexSignature": true,
     "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./*"],
-      "#/*": ["./*"]
-    },
     "types": [
       "node"
     ]

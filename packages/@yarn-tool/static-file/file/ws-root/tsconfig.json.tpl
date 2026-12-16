@@ -1,9 +1,14 @@
 {
-  "extends": "@bluelovers/tsconfig/esm/mapfile.json",
+  "extends": "../tsconfig.json",
   "compilerOptions": {
-    "module": "Node16",
-    "moduleResolution": "Node16",
-    "importHelpers": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "declaration": false,
+    "noUnusedParameters": false,
+    "allowUnusedLabels": true,
+    "noUnusedLocals": false,
+    "noPropertyAccessFromIndexSignature": false,
     "ignoreDeprecations": "6.0",
     "types": [
       "jest",
@@ -11,11 +16,9 @@
     ]
   },
   "exclude": [
-    "dist",
     "node_modules",
     "__fixtures__",
     "__snapshots__",
-    "coverage",
-    "test"
+    "coverage"
   ]
 }

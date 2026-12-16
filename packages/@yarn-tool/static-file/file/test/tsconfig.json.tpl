@@ -11,6 +11,10 @@
     "noPropertyAccessFromIndexSignature": false,
     "ignoreDeprecations": "6.0",
     "rootDir": "../",
+    "baseUrl": "../",
+    "paths": {
+      "@/*": ["../*"]
+    },
     "types": [
       "jest",
       "node"
