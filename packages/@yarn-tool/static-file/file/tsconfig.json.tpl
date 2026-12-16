@@ -1,9 +1,10 @@
 {
   "extends": "@bluelovers/tsconfig/esm/mapfile.json",
   "compilerOptions": {
-    "module": "Node16",
-    "moduleResolution": "Node16",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "importHelpers": true,
+    "noPropertyAccessFromIndexSignature": true,
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
@@ -11,7 +12,6 @@
       "#/*": ["./*"]
     },
     "types": [
-      "jest",
       "node"
     ]
   },

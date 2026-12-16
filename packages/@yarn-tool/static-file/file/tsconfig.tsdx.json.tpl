@@ -1,8 +1,9 @@
 {
   "extends": "@bluelovers/tsconfig/tsdx/index.json",
   "compilerOptions": {
-    "importHelpers": true,
     "moduleResolution": "bundler",
+    "importHelpers": true,
+    "noPropertyAccessFromIndexSignature": true,
     "ignoreDeprecations": "6.0",
     "rootDir": "src",
     "paths": {
