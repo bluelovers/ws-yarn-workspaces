@@ -56,7 +56,7 @@ export const enum EnumScriptsEntry
 	VERSION_LERNA = "node --run prepublishOnly:lerna",
 
 	/** 執行 preversion 腳本 */
-	RUN_PREVERSION = "node --run preversion",
+	RUN_PREVERSION = "node --run preversion && node --run prepublishOnly:check-bin",
 }
 
 /**
