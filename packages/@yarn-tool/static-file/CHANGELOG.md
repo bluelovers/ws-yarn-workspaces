@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.53](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.52...@yarn-tool/static-file@3.0.53) (2026-12-17)
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/static-file:** 更新 tsconfig 模板配置以優化路徑解析與模組解析策略 ([f62f395](https://github.com/bluelovers/ws-yarn-workspaces/commit/f62f3952dc45a7c12148a739d796e3d897ca52b8))
+* **@yarn-tool/static-file:** 優化 tsconfig 模板配置 ([bf9f82f](https://github.com/bluelovers/ws-yarn-workspaces/commit/bf9f82f595051c1fb130d414884950a02b77f329))
+
+
 ## [3.0.52](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.51...@yarn-tool/static-file@3.0.52) (2026-12-14)
 
 

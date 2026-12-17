@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.43](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.42...@yarn-tool/pkg-entry-util@3.0.43) (2026-12-17)
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/pkg-entry-util:** 在 preversion 階段新增 bin 檢查腳本 ([266c64e](https://github.com/bluelovers/ws-yarn-workspaces/commit/266c64e0eab8c446e43147104527e3a775cb4829))
+
+
+### 🔖　Miscellaneous
+
+* . ([c52da5d](https://github.com/bluelovers/ws-yarn-workspaces/commit/c52da5d80df76b0ac50ada17f208d896f3f96de8))
+
+
 ## [3.0.42](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.41...@yarn-tool/pkg-entry-util@3.0.42) (2026-12-14)
 
 
