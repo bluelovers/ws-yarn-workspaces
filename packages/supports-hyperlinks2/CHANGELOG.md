@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 1.0.2 (2026-12-17)
+
+
+
+### ✨　Features
+
+* **supports-hyperlinks2:** 新增終端機超連結支援偵測套件 ([280b1e1](https://github.com/bluelovers/ws-yarn-workspaces/commit/280b1e12b57cb5925ae60ba0d929af461e324149))
+
+
+### ♻️　Chores
+
+* **release:** publish ([ca4571d](https://github.com/bluelovers/ws-yarn-workspaces/commit/ca4571d8d4168093dcef469031fff5a5ac01b993))
+* **supports-hyperlinks2:** 重構套件名稱並優化設定檔 ([36f205b](https://github.com/bluelovers/ws-yarn-workspaces/commit/36f205bac42ca49f531b81e1ec1382ab35933087))
+
+
+### 🔖　Miscellaneous
+
+* . ([27a28d9](https://github.com/bluelovers/ws-yarn-workspaces/commit/27a28d934e83c7298e00c5e1f82ab86bbe57c485))
+
+
 ## 1.0.1 (2026-12-17)
 
 
