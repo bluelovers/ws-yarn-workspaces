@@ -1,5 +1,5 @@
 {
-  "name": "supports-hyperlinks2",
+  "name": "@lazy-node/supports-hyperlinks",
   "version": "1.0.1",
   "description": "Detect whether the current terminal supports hyperlinks, per output stream (stdout / stderr), with a VSCode terminal special case",
   "keywords": [
@@ -97,5 +97,6 @@
     "@cjser/supports-hyperlinks": "5.1.0-cjser.2",
     "@types/node": "^26.6.6",
     "ts-type": "^3.0.28"
-  }
+  },
+  "gitHead": "ca4571d8d4168093dcef469031fff5a5ac01b993"
 }

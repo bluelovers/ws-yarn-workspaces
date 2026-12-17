@@ -1,4 +1,4 @@
-# supports-hyperlinks2
+# @lazy-node/supports-hyperlinks
 
 Detect whether the current terminal supports clickable hyperlinks, per output stream (`stdout` / `stderr`), with a special case for VSCode terminals.
 
@@ -10,18 +10,18 @@ Detect whether the current terminal supports clickable hyperlinks, per output st
 
 ```bash
 # Using yarn
-yarn add supports-hyperlinks2
+yarn add @lazy-node/supports-hyperlinks
 
 # Using yarn-tool
-yarn-tool add supports-hyperlinks2
+yarn-tool add @lazy-node/supports-hyperlinks
 # yt is an alias for yarn-tool
-yt add supports-hyperlinks2
+yt add @lazy-node/supports-hyperlinks
 
 # Using pnpm
-pnpm add supports-hyperlinks2
+pnpm add @lazy-node/supports-hyperlinks
 
 # Using npm
-npm install supports-hyperlinks2
+npm install @lazy-node/supports-hyperlinks
 ```
 
 ## Usage
@@ -31,7 +31,7 @@ import supportsHyperlinks, {
 	isSupportsHyperlinks,
 	isVSCodeTerminal,
 	createSupportsHyperlinks,
-} from 'supports-hyperlinks2';
+} from '@lazy-node/supports-hyperlinks';
 
 // Detection results for each output stream
 supportsHyperlinks.stdout; // boolean
