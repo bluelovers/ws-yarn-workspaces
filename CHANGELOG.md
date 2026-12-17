@@ -100,6 +100,7 @@ Please see the individual package changelogs for what's new:
 * 🌏 [`npm-init2`](./packages/npm-init2/CHANGELOG.md "packages/npm-init2") *packages/npm-init2*
 * 🌏 [`sort-package-json-scripts`](./packages/sort-package-json-scripts/CHANGELOG.md "packages/sort-package-json-scripts") *packages/sort-package-json-scripts*
 * 🌏 [`sort-package-json3`](./packages/sort-package-json3/CHANGELOG.md "packages/sort-package-json3") *packages/sort-package-json3*
+* 🌏 [`@lazy-node/supports-hyperlinks`](./packages/supports-hyperlinks2/CHANGELOG.md "packages/supports-hyperlinks2") *packages/supports-hyperlinks2*
 * 🌏 [`sync-lockfile`](./packages/sync-lockfile/CHANGELOG.md "packages/sync-lockfile") *packages/sync-lockfile*
 * 🌏 [`up-require`](./packages/up-require/CHANGELOG.md "packages/up-require") *packages/up-require*
 * 🌏 [`workspaces-config`](./packages/workspaces-config/CHANGELOG.md "packages/workspaces-config") *packages/workspaces-config*
