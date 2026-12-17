@@ -1,6 +1,6 @@
 {
   "name": "supports-hyperlinks2",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Detect whether the current terminal supports hyperlinks, per output stream (stdout / stderr), with a VSCode terminal special case",
   "keywords": [
     "supports-hyperlinks",
