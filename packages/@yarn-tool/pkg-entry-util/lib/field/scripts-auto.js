@@ -140,7 +140,7 @@ function createSharedScriptsAuto(rootData) {
         if ((0, dummy_1.isDummyEchoMaybe)(sharedScript.prepublishOnly)) {
             delete sharedScript.prepublishOnly;
         }
-        (_a = sharedScript.prepublishOnly) !== null && _a !== void 0 ? _a : (sharedScript.prepublishOnly = "node --run preversion" /* EnumScriptsEntry.RUN_PREVERSION */);
+        (_a = sharedScript.prepublishOnly) !== null && _a !== void 0 ? _a : (sharedScript.prepublishOnly = "node --run preversion && node --run prepublishOnly:check-bin" /* EnumScriptsEntry.RUN_PREVERSION */);
     }
     if (rootData.hasWorkspace) {
         if (rootData.isPkg) {

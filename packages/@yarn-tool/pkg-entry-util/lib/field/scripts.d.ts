@@ -45,7 +45,7 @@ export declare const enum EnumScriptsEntry {
     /** Lerna 版本管理 */
     VERSION_LERNA = "node --run prepublishOnly:lerna",
     /** 執行 preversion 腳本 */
-    RUN_PREVERSION = "node --run preversion"
+    RUN_PREVERSION = "node --run preversion && node --run prepublishOnly:check-bin"
 }
 /**
  * 判斷腳本命令是否為「未指定測試」的佔位訊息

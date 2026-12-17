@@ -155,15 +155,15 @@ function convertPackageJsonScripts(data, dependencies, push) {
         if (typeof value !== 'string') {
             continue;
         }
-        const result = (0, rewrite_1.rewriteCommand)(value, { structural: true, dependencies });
-        const next = result.value === '' && value.trim() !== '' ? rules_1.FIX_WS_LINKS_SKIP_SCRIPT : result.value;
+        const result = (0, rewrite_1.rewriteCommand)(value, { dependencies });
+        const next = result.value;
         if (next !== value) {
             scripts[name] = next;
         }
         for (const note of result.notes) {
             push(`scripts.${name}`, note);
         }
-        if (next === rules_1.FIX_WS_LINKS_SKIP_SCRIPT && value !== rules_1.FIX_WS_LINKS_SKIP_SCRIPT) {
+        if ((0, rewrite_1.isEchoDisabledScript)(next)) {
             neutralized.add(name);
         }
     }
@@ -183,7 +183,7 @@ function convertPackageJsonScripts(data, dependencies, push) {
         if (!dropped.dropped) {
             continue;
         }
-        const next = dropped.value === '' ? rules_1.FIX_WS_LINKS_SKIP_SCRIPT : dropped.value;
+        const next = dropped.value === '' ? `echo ${value.trim()}` : dropped.value;
         scripts[name] = next;
         push(`scripts.${name}`, {
             disposition: types_1.EnumConversionDisposition.AUTO,
@@ -290,7 +290,7 @@ function analyzeWorkflowText(input) {
         if (/^\s*#/.test(line)) {
             continue;
         }
-        const result = (0, rewrite_1.rewriteCommand)(line, { structural: false });
+        const result = (0, rewrite_1.rewriteCommand)(line);
         if (result.value !== line) {
             parts[index] = result.value;
         }
