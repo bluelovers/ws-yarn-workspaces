@@ -47,6 +47,9 @@ importers:
       tslib:
         specifier: '>=2.8.1'
         version: 2.8.1
+      undici-types:
+        specifier: ^8.14.1
+        version: 8.14.1
       upath2:
         specifier: ^3.1.25
         version: 3.1.25(ts-toolbelt@9.6.0)
@@ -2451,6 +2454,18 @@ importers:
         specifier: '>=2.8.1'
         version: 2.8.1
 
+  packages/supports-hyperlinks2:
+    dependencies:
+      '@cjser/supports-hyperlinks':
+        specifier: 5.1.0-cjser.2
+        version: 5.1.0-cjser.2
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+      ts-type:
+        specifier: ^3.0.28
+        version: 3.0.28(ts-toolbelt@9.6.0)
+
   packages/sync-lockfile:
     dependencies:
       '@yarn-tool/find-root':
@@ -2782,6 +2797,18 @@ packages:
 
   '@bluelovers/tsconfig@2.0.3':
     resolution: {integrity: sha512-bbGqvlH3SPDxm8omUjYq1zjhq3hyqPlx8lWeXPzXYzRAT03Wbi0ozzC8KSDUmE5Io9tuD4JSLv1d6Qloy72zMQ==}
+
+  '@cjser/has-flag@5.0.1-cjser.2':
+    resolution: {integrity: sha512-skvOBEVTrQS22+XT/IAYALavE4/HTZFo/RLLzc55Cs6tw1uyUhJrBcB3uS9V/nGpH3U7YnpEhQM7q851SpgZNw==}
+    engines: {node: '>=12'}
+
+  '@cjser/supports-color@11.0.0-cjser.2':
+    resolution: {integrity: sha512-Ox1uYjlKwkjjOzkJbcW109hd8IsdPa+hlXuYeCzxZeHsjSHFlaTwPDphhEZyUaksNervtu+GRvlAv+uF6AUU3w==}
+    engines: {node: '>=22'}
+
+  '@cjser/supports-hyperlinks@5.1.0-cjser.2':
+    resolution: {integrity: sha512-RaWsRFDD0YOEGvoeq8Z6d0sXUN/7W7UC5ZCmkXs2JeGZ6V4NU/y6sqZhblkiHNs8CIUyUhI15saTs7kSxDpLwQ==}
+    engines: {node: '>=22'}
 
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
@@ -7361,6 +7388,9 @@ packages:
     resolution: {integrity: sha512-nWJ91DjeOkej/TA8pXQ3myruKpKEYgqvpw9lz4OPHj/NWFNluYrjbz9j01CJ8yKQd2g4jFoOkINCTW2I5LEEyw==}
     engines: {node: '>= 0.4'}
 
+  undici-types@8.14.1:
+    resolution: {integrity: sha512-yzyRonQ9qjBl2nyeY0t5/7K6j54Liqfi7zPRCn+GH1a+sIAUG+PMatjpIeKyZKgphmKmvtl5nX7xa3J6RJMqgQ==}
+
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
@@ -7863,6 +7893,15 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
+  '@cjser/has-flag@5.0.1-cjser.2': {}
+
+  '@cjser/supports-color@11.0.0-cjser.2': {}
+
+  '@cjser/supports-hyperlinks@5.1.0-cjser.2':
+    dependencies:
+      '@cjser/has-flag': 5.0.1-cjser.2
+      '@cjser/supports-color': 11.0.0-cjser.2
+
   '@clack/core@1.6.0':
     dependencies:
       fast-string-width: 3.0.2
@@ -8242,7 +8281,7 @@ snapshots:
     dependencies:
       big.js: 6.2.2
       lodash: 4.18.1
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
       tslib: 2.8.1
     transitivePeerDependencies:
       - ts-toolbelt
@@ -8274,7 +8313,7 @@ snapshots:
   '@lazy-cjk/jp-table-voice@1.0.40(ts-toolbelt@9.6.0)':
     dependencies:
       array-hyper-unique: 2.1.10(ts-toolbelt@9.6.0)
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
       tslib: 2.8.1
     transitivePeerDependencies:
       - ts-toolbelt
@@ -8330,7 +8369,7 @@ snapshots:
       '@lazy-cjk/zh-convert': 1.0.55(ts-toolbelt@9.6.0)
       array-hyper-unique: 2.1.10(ts-toolbelt@9.6.0)
       deepmerge-plus: 3.0.2
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
       tslib: 2.8.1
     transitivePeerDependencies:
       - ts-toolbelt
@@ -8415,7 +8454,7 @@ snapshots:
   '@lazy-spawn/stringify@2.0.3(ts-toolbelt@9.6.0)':
     dependencies:
       '@lazy-spawn/strip-ansi': 2.0.3
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
     transitivePeerDependencies:
       - ts-toolbelt
 
@@ -10238,7 +10277,7 @@ snapshots:
       isobject: 4.1.1
       set-value: 4.1.0
       split-string: 6.1.0
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
       tslib: 2.8.1
     transitivePeerDependencies:
       - ts-toolbelt
@@ -10649,7 +10688,7 @@ snapshots:
       fs-extra: 11.4.1
       fs-stat: 1.0.29
       path-is-same: 1.0.29(ts-toolbelt@9.6.0)
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
       tslib: 2.8.1
     transitivePeerDependencies:
       - ts-toolbelt
@@ -10811,7 +10850,7 @@ snapshots:
       bluebird: 3.7.2
       chai: 4.5.0
       fs-extra: 11.4.1
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
       tslib: 2.8.1
       upath2: 3.1.25(ts-toolbelt@9.6.0)
     transitivePeerDependencies:
@@ -12532,7 +12571,7 @@ snapshots:
 
   path-env2@1.0.0(ts-toolbelt@9.6.0):
     dependencies:
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
     transitivePeerDependencies:
       - ts-toolbelt
 
@@ -13447,7 +13486,7 @@ snapshots:
     dependencies:
       '@types/node': 26.6.6
       ts-toolbelt: 9.6.0
-      tslib: 2.9.1
+      tslib: 2.8.1
       typedarray-dts: 1.0.0
 
   tsconfig@7.0.0:
@@ -13547,6 +13586,8 @@ snapshots:
       has-bigints: 1.1.0
       has-symbols: 1.1.0
       which-boxed-primitive: 1.1.1
+
+  undici-types@8.14.1: {}
 
   undici-types@8.9.0: {}
 
@@ -13664,7 +13705,7 @@ snapshots:
 
   value-from-record@3.0.4(ts-toolbelt@9.6.0):
     dependencies:
-      ts-type: 3.0.19(ts-toolbelt@9.6.0)
+      ts-type: 3.0.28(ts-toolbelt@9.6.0)
       ts-type-predicates: 1.0.15
     transitivePeerDependencies:
       - ts-toolbelt
