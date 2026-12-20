@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.27](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/node-modules@3.0.26...@yarn-tool/node-modules@3.0.27) (2026-12-20)
+
+
+
+### 🐛　Bug Fixes
+
+* **deps:** 更換 fast-glob 依賴並修正型別檢查錯誤 ([0ed5e10](https://github.com/bluelovers/ws-yarn-workspaces/commit/0ed5e10a881acac7051d3f9df75db74f4d3aca8e))
+
+
+### 📦　Code Refactoring
+
+* **deps:** 優化 fast-glob 模組的匯入方式 ([41787a6](https://github.com/bluelovers/ws-yarn-workspaces/commit/41787a6da7ada489297e96371c8993e802995a23))
+
+
+### 🛠　Build System
+
+* update build ([7f805fd](https://github.com/bluelovers/ws-yarn-workspaces/commit/7f805fd829ef9cfe3dc99769c0e30637d79bc455))
+
+
 ## [3.0.26](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/node-modules@3.0.25...@yarn-tool/node-modules@3.0.26) (2026-11-26)
 
 **Note:** Version bump only for package @yarn-tool/node-modules

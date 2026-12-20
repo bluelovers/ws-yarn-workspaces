@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.25](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-scope@3.0.24...@yarn-tool/ws-scope@3.0.25) (2026-12-20)
+
+
+
+### 🚨　Tests
+
+* **@yarn-tool/ws-scope:** 更新 yaml 測試檔案的路徑 ([67c9d75](https://github.com/bluelovers/ws-yarn-workspaces/commit/67c9d75d3694cff041e612a5063a425f2d8fa732))
+
+
 ## [3.0.24](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-scope@3.0.23...@yarn-tool/ws-scope@3.0.24) (2026-11-26)
 
 **Note:** Version bump only for package @yarn-tool/ws-scope

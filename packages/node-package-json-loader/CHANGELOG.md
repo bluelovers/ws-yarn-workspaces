@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.44](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-package-json-loader@3.0.43...npm-package-json-loader@3.0.44) (2026-12-20)
+
+**Note:** Version bump only for package npm-package-json-loader
+
+
+
+
+
 ## [3.0.43](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-package-json-loader@3.0.42...npm-package-json-loader@3.0.43) (2026-12-17)
 
 **Note:** Version bump only for package npm-package-json-loader

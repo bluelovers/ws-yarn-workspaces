@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.33](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/yarnlock-ncu@3.0.32...@yarn-tool/yarnlock-ncu@3.0.33) (2026-12-20)
+
+
+
+### ♻️　Chores
+
+* update snapshot ([3b8f411](https://github.com/bluelovers/ws-yarn-workspaces/commit/3b8f411abe6993af61210681d0875e287a729e2a))
+
+
 ## [3.0.32](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/yarnlock-ncu@3.0.31...@yarn-tool/yarnlock-ncu@3.0.32) (2026-11-27)
 
 

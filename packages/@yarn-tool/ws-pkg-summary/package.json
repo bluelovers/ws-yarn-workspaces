@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/ws-pkg-summary",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "",
   "keywords": [
     "monorepo",
@@ -77,7 +77,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
-    "@yarn-tool/find-root": "^2.0.37",
+    "@yarn-tool/find-root": "^2.0.38",
     "@yarn-tool/table": "^2.0.31",
     "@yarn-tool/types": "^1.0.28",
     "cmd-table": "^1.6.0",
@@ -90,7 +90,7 @@
     "ts-type": "^3.0.29",
     "tslib": ">=2.8.1",
     "upath2": "^3.1.29",
-    "ws-pkg-list": "^3.0.25",
+    "ws-pkg-list": "^3.0.26",
     "yargs": "<18 >=17.7.2"
   },
   "publishConfig": {

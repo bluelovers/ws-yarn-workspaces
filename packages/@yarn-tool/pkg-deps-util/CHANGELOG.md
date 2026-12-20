@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.30](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-deps-util@3.0.29...@yarn-tool/pkg-deps-util@3.0.30) (2026-12-20)
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/pkg-deps-util:** 為 existsDependencies 函式明確定義回傳型別 ([4fd4870](https://github.com/bluelovers/ws-yarn-workspaces/commit/4fd487013cf7465b0f269bffd236c1fae09da06d))
+
+
 ## [3.0.29](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-deps-util@3.0.28...@yarn-tool/pkg-deps-util@3.0.29) (2026-11-26)
 
 **Note:** Version bump only for package @yarn-tool/pkg-deps-util

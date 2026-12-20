@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.36](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/workspaces-project@3.0.35...@yarn-tool/workspaces-project@3.0.36) (2026-12-20)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/ws-pkg-summary:** 新增工作區套件測試檔案偵測工具 ([f952e53](https://github.com/bluelovers/ws-yarn-workspaces/commit/f952e53b8f293df5a655f5f75c9857839ae0efa2))
+
+
 ## [3.0.35](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/workspaces-project@3.0.34...@yarn-tool/workspaces-project@3.0.35) (2026-11-28)
 
 

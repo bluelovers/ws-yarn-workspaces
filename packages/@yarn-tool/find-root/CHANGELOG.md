@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.38](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/find-root@2.0.37...@yarn-tool/find-root@2.0.38) (2026-12-20)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/ws-pkg-summary:** 新增工作區套件測試檔案偵測工具 ([f952e53](https://github.com/bluelovers/ws-yarn-workspaces/commit/f952e53b8f293df5a655f5f75c9857839ae0efa2))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/find-root:** 重構回傳型別定義以提升型別安全性 ([4e77707](https://github.com/bluelovers/ws-yarn-workspaces/commit/4e7770733e2c513b426f1c51f2a201d207125058))
+
+
+### 📚　Documentation
+
+* 新增 AGENTS.md 並更新依賴版本 ([1f9b8a0](https://github.com/bluelovers/ws-yarn-workspaces/commit/1f9b8a098c67c3a1e9dd7f35c85c51eb7bd9e2a9))
+
+
 ## [2.0.37](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/find-root@2.0.36...@yarn-tool/find-root@2.0.37) (2026-11-26)
 
 

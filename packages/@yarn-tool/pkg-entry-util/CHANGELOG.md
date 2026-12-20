@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.44](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.43...@yarn-tool/pkg-entry-util@3.0.44) (2026-12-20)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/ws-pkg-summary:** 新增工作區套件測試檔案偵測工具 ([f952e53](https://github.com/bluelovers/ws-yarn-workspaces/commit/f952e53b8f293df5a655f5f75c9857839ae0efa2))
+
+
+### ♻️　Chores
+
+* **@yarn-tool/pkg-entry-util:** 新增預設的 pretest 腳本指令 ([5ece6cc](https://github.com/bluelovers/ws-yarn-workspaces/commit/5ece6cce807977ffec3e130d08f06458ef9f7701))
+
+
 ## [3.0.43](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.42...@yarn-tool/pkg-entry-util@3.0.43) (2026-12-17)
 
 
