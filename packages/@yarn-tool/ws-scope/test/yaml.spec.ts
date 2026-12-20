@@ -20,7 +20,7 @@ describe(basename(__filename, extname(__filename)), () =>
 
 	test(`test`, () =>
 	{
-		const file = join(__ROOT_WS, 'packages', '@yarn-tool/static-file', 'file/pnpm-workspace.yaml');
+		const file = join(__ROOT_WS, 'packages', '@yarn-tool/static-file', 'file', 'ws-root', 'pnpm-workspace.yaml');
 
 		let wss = new ScopeYaml(file);
 		wss.loadFile();
