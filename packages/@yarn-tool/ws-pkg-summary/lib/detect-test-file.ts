@@ -333,8 +333,16 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	let processed = 0;
 
 	const maxProcessed = limit + 20;
+	const seen = new Set<string>();
 
 	const fn = (entry: Entry) => {
+		if (seen.has(entry.path))
+		{
+			return;
+		}
+
+		seen.add(entry.path);
+
 		const value = parse(entry);
 		processed++;
 
@@ -346,8 +354,8 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 		}
 	};
 
-	const stop = () => {
-		return samples.length >= limit || processed >= maxProcessed;
+	const stop = (extend?: boolean) => {
+		return samples.length >= limit || processed >= (extend ? maxProcessed : limit);
 	};
 
 	const genTs = globAsyncGenerator(pattern, {
@@ -355,16 +363,19 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 		ignore: ignore as string[],
 	});
 
+	let hasTs = false;
+
 	for await (const entry of genTs)
 	{
 		const sample = fn(entry);
 
-		if (sample)
+		if (sample && sample.value.ext === WS_PKG_FILE_EXT_TS)
 		{
 			yield sample;
+			hasTs = true;
 		}
 
-		if (stop())
+		if (stop() || hasTs && processed >= 5)
 		{
 			break;
 		}
@@ -399,7 +410,7 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 			yield sample;
 		}
 
-		if (stop())
+		if (stop(true))
 		{
 			break;
 		}
