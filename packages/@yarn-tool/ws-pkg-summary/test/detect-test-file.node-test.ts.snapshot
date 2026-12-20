@@ -1,0 +1,62 @@
+exports[`detectSourceFileAt 取樣原始碼並排除編譯產物與宣告檔 1`] = `
+{
+  "exists": true,
+  "ext": ".ts",
+  "files": [
+    "index.ts",
+    "standalone.d.ts",
+    "lib/util.js"
+  ]
+}
+`;
+
+exports[`detectTestFileAt 取樣測試檔並排除編譯產物 1`] = `
+{
+  "exists": true,
+  "patterns": [
+    "test",
+    "spec",
+    "test-d"
+  ],
+  "ext": ".ts",
+  "files": [
+    "test/bar.test.ts",
+    "test/foo.spec.ts",
+    "test/types.test-d.ts"
+  ]
+}
+`;
+
+exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
+{
+  "pkgRoot": "<ws-yarn-workspaces>/packages/@yarn-tool/ws-pkg-summary",
+  "name": "@yarn-tool/ws-pkg-summary",
+  "test": {
+    "exists": true,
+    "patterns": [
+      "test",
+      "spec",
+      "node-test",
+      "test-d"
+    ],
+    "ext": ".ts",
+    "files": [
+      "test/detect-test-file.node-test.ts",
+      "test/normalizePathForSnapshot.node-test.ts",
+      "test/fixtures/detect-test-file/test/bar.test.ts",
+      "test/fixtures/detect-test-file/test/foo.spec.ts",
+      "test/fixtures/detect-test-file/test/types.test-d.ts"
+    ]
+  },
+  "source": {
+    "exists": true,
+    "ext": ".ts",
+    "files": [
+      "index.ts",
+      "bin/index.ts",
+      "lib/detect-test-file.ts",
+      "lib/cli/yargs-setting.ts"
+    ]
+  }
+}
+`;

@@ -370,7 +370,7 @@ function pickOriginalSamples<T extends IFileNameParts>(root: string,
 /**
  * 於指定套件根目錄 (Package Root) 取樣並判定測試檔命名慣例與是否存在。
  */
-async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTestFileDetectResult>
+export async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTestFileDetectResult>
 {
 	const samples = await collectFileSamples(
 		root,
@@ -393,7 +393,7 @@ async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTest
 /**
  * 於指定套件根目錄 (Package Root) 取樣原始碼副檔名與檔案清單，判定邏輯與測試檔相同。
  */
-async function detectSourceFileAt(root: string, limit: number): Promise<IWsPkgSourceFileDetectResult>
+export async function detectSourceFileAt(root: string, limit: number): Promise<IWsPkgSourceFileDetectResult>
 {
 	const samples = await collectFileSamples(
 		root,
