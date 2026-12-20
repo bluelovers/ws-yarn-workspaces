@@ -23,7 +23,7 @@ import { IPackageJson } from '@ts-type/package-dts/package-json';
  */
 export function existsDependencies(name: string,
 	pkg: IPackageJson | Partial<Record<'dependencies' | 'devDependencies' | 'optionalDependencies', Record<string, string>>>,
-)
+): string
 {
 	/**
 	 * 以 `??` 串接：版本字串不會是 `null`/`undefined`，因此遇到第一個命中的欄位即可停止
