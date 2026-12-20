@@ -99,6 +99,7 @@
   },
   "dependencies": {
     "@bluelovers/conventional-changelog-bluelovers": "^5.0.30",
+    "@lazy-assert/node-snapshot-serializers": "^1.0.13",
     "@lerna/conventional-commits": "^6.4.1",
     "bluebird": "^3.7.2",
     "chalk": "< 3 >= 2",

@@ -60,3 +60,18 @@ exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
   }
 }
 `;
+
+exports[`取樣上限以 limit 筆原始命中為準 1`] = `
+{
+  "exists": true,
+  "patterns": [
+    "test",
+    "spec"
+  ],
+  "ext": ".ts",
+  "files": [
+    "test/bar.test.ts",
+    "test/foo.spec.ts"
+  ]
+}
+`;

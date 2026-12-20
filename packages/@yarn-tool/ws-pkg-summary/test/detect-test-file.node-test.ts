@@ -59,9 +59,12 @@ test('detectSourceFileAt 取樣原始碼並排除編譯產物與宣告檔', asyn
 
 test('取樣上限以 limit 筆原始命中為準', async (t: TestContext) =>
 {
-	const result = await detectTestFileAt(fixtureRoot, 1);
+	const result = await detectTestFileAt(fixtureRoot, 5);
 
-	t.assert.ok(result.files.length <= 1);
+	t.assert.ok(result.files.length > 0);
+	t.assert.ok(result.files.length <= 5);
+
+	t.assert.snapshot(result, snapshotOptions);
 });
 
 test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: TestContext) =>
