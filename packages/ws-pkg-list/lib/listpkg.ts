@@ -5,7 +5,7 @@
 import findWorkspaceRoot from 'find-yarn-workspace-root2/core';
 import { getConfig } from 'workspaces-config';
 import { join, dirname, relative } from "upath2";
-import * as fg from 'fast-glob';
+import { sync } from 'fast-glob';
 
 /**
  * 列出目前 Yarn Workspaces（工作區）內所有套件的資料夾路徑。
@@ -45,7 +45,7 @@ export function workspacesPackagesList(cwd?, absolute?: boolean): string[]
 
 	// 同步比對所有 package.json 並取其所在資料夾；absolute:false 時轉為相對路徑。
 	// Glob-match every `package.json` synchronously and reduce to its folder; convert to relative paths when `absolute:false`.
-	return fg.sync(ps, {
+	return sync(ps, {
 		cwd: root,
 		absolute: true,
 	}).map(function (v: string)

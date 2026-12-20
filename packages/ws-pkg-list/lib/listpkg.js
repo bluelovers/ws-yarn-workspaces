@@ -8,7 +8,7 @@ const tslib_1 = require("tslib");
 const core_1 = tslib_1.__importDefault(require("find-yarn-workspace-root2/core"));
 const workspaces_config_1 = require("workspaces-config");
 const upath2_1 = require("upath2");
-const fg = tslib_1.__importStar(require("fast-glob"));
+const fast_glob_1 = require("fast-glob");
 function workspacesPackagesList(cwd, absolute) {
     // 第一個參數為布林值時，代表舊版只有 absolute 的呼叫形式，需重新對應參數位置。
     // When the first argument is a boolean it represents the legacy `absolute`-only call form, so remap the parameters.
@@ -30,7 +30,7 @@ function workspacesPackagesList(cwd, absolute) {
     });
     // 同步比對所有 package.json 並取其所在資料夾；absolute:false 時轉為相對路徑。
     // Glob-match every `package.json` synchronously and reduce to its folder; convert to relative paths when `absolute:false`.
-    return fg.sync(ps, {
+    return (0, fast_glob_1.sync)(ps, {
         cwd: root,
         absolute: true,
     }).map(function (v) {
