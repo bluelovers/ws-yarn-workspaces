@@ -137,7 +137,7 @@ function findRoot(options, _throwError) {
  * 可覆寫部分屬性並自動重新計算 isRoot、isWorkspace 和 isPkg。
  *
  * @param {IFindRootReturnType} rootData - 原始的根目錄資料
- * @param {ITSPickExtra<IFindRootReturnType, 'pkg'>} input - 要覆寫的屬性
+ * @param {ITSPickRequiredAndPartialOther<IFindRootReturnType, 'pkg'>} input - 要覆寫的屬性
  * @returns {IFindRootReturnType} 新的根目錄資料物件
  *
  * @example
