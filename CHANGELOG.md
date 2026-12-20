@@ -69,6 +69,7 @@ Please see the individual package changelogs for what's new:
 * 🌏 [`@yarn-tool/write-package-json`](./packages/@yarn-tool/write-package-json/CHANGELOG.md "packages/@yarn-tool/write-package-json") *packages/@yarn-tool/write-package-json*
 * 🌏 [`@yarn-tool/ws-changed`](./packages/@yarn-tool/ws-changed/CHANGELOG.md "packages/@yarn-tool/ws-changed") *packages/@yarn-tool/ws-changed*
 * 🌏 [`@yarn-tool/ws-find-up-paths`](./packages/@yarn-tool/ws-find-up-paths/CHANGELOG.md "packages/@yarn-tool/ws-find-up-paths") *packages/@yarn-tool/ws-find-up-paths*
+* 🌏 [`@yarn-tool/ws-pkg-summary`](./packages/@yarn-tool/ws-pkg-summary/CHANGELOG.md "packages/@yarn-tool/ws-pkg-summary") *packages/@yarn-tool/ws-pkg-summary*
 * 🌏 [`@yarn-tool/ws-scope`](./packages/@yarn-tool/ws-scope/CHANGELOG.md "packages/@yarn-tool/ws-scope") *packages/@yarn-tool/ws-scope*
 * 🌏 [`@yarn-tool/ws-yarn-to-pnpm`](./packages/@yarn-tool/ws-yarn-to-pnpm/CHANGELOG.md "packages/@yarn-tool/ws-yarn-to-pnpm") *packages/@yarn-tool/ws-yarn-to-pnpm*
 * 🌏 [`@yarn-tool/yargs-util`](./packages/@yarn-tool/yargs-util/CHANGELOG.md "packages/@yarn-tool/yargs-util") *packages/@yarn-tool/yargs-util*
