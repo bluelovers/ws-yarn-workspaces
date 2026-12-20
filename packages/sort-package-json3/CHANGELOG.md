@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.22](https://github.com/bluelovers/ws-yarn-workspaces/compare/sort-package-json3@3.0.21...sort-package-json3@3.0.22) (2026-12-20)
+
+
+
+### 📌　Dependencies
+
+* update deps ([9919acb](https://github.com/bluelovers/ws-yarn-workspaces/commit/9919acb5b08e67b645a0245176fe6e026412e54c))
+
+
 ## [3.0.21](https://github.com/bluelovers/ws-yarn-workspaces/compare/sort-package-json3@3.0.20...sort-package-json3@3.0.21) (2026-11-17)
 
 **Note:** Version bump only for package sort-package-json3

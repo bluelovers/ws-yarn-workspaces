@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.61](https://github.com/bluelovers/ws-yarn-workspaces/compare/find-pkg-ws@1.0.60...find-pkg-ws@1.0.61) (2026-12-20)
+
+
+
+### 📌　Dependencies
+
+* update deps ([9919acb](https://github.com/bluelovers/ws-yarn-workspaces/commit/9919acb5b08e67b645a0245176fe6e026412e54c))
+
+
 ## [1.0.60](https://github.com/bluelovers/ws-yarn-workspaces/compare/find-pkg-ws@1.0.59...find-pkg-ws@1.0.60) (2026-11-17)
 
 

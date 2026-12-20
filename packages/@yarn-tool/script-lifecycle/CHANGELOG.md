@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.25](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/script-lifecycle@2.0.24...@yarn-tool/script-lifecycle@2.0.25) (2026-12-20)
+
+
+
+### 📌　Dependencies
+
+* update deps ([9919acb](https://github.com/bluelovers/ws-yarn-workspaces/commit/9919acb5b08e67b645a0245176fe6e026412e54c))
+
+
 ## [2.0.24](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/script-lifecycle@2.0.23...@yarn-tool/script-lifecycle@2.0.24) (2026-11-17)
 
 

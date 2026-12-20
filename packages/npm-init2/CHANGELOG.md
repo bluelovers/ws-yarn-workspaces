@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.65](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-init2@3.0.64...npm-init2@3.0.65) (2026-12-20)
+
+
+
+### 📌　Dependencies
+
+* update deps ([9919acb](https://github.com/bluelovers/ws-yarn-workspaces/commit/9919acb5b08e67b645a0245176fe6e026412e54c))
+
+
 ## [3.0.64](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-init2@3.0.63...npm-init2@3.0.64) (2026-12-20)
 
 **Note:** Version bump only for package npm-init2

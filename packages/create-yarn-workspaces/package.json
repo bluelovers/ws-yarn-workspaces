@@ -1,6 +1,6 @@
 {
   "name": "create-yarn-workspaces",
-  "version": "3.0.70",
+  "version": "3.0.71",
   "description": "Quickly initialize a Workspaces project structure compatible with both Yarn and pnpm And Lerna",
   "keywords": [
     "create",
@@ -68,27 +68,27 @@
     "@ts-type/package-dts": "^3.0.25",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
-    "@yarn-tool/find-root": "^2.0.38",
-    "@yarn-tool/fix-all": "^3.0.61",
-    "@yarn-tool/pkg-entry-util": "^3.0.44",
-    "@yarn-tool/require-resolve": "^4.0.20",
-    "@yarn-tool/static-file": "^3.0.54",
-    "@yarn-tool/ws-find-up-paths": "^1.0.36",
+    "@yarn-tool/find-root": "^2.0.39",
+    "@yarn-tool/fix-all": "^3.0.62",
+    "@yarn-tool/pkg-entry-util": "^3.0.45",
+    "@yarn-tool/require-resolve": "^4.0.21",
+    "@yarn-tool/static-file": "^3.0.55",
+    "@yarn-tool/ws-find-up-paths": "^1.0.37",
     "debug-color2": "^3.0.2",
     "fast-glob": "^3.3.3",
-    "find-yarn-workspace-root2": "^1.2.61",
+    "find-yarn-workspace-root2": "^1.2.62",
     "fs-extra": "^11.4.1",
     "path-is-same": "^1.0.34",
     "pkg-dir": "<6 >=5",
-    "sort-package-json3": "^3.0.21",
+    "sort-package-json3": "^3.0.22",
     "ts-type": "^3.0.29",
     "tslib": "^2.9.1",
     "upath2": "^3.1.29",
     "yargs": "<18 >=17.7.2"
   },
   "devDependencies": {
-    "@yarn-tool/ncu": "^3.0.30",
-    "@yarn-tool/write-package-json": "^1.0.24"
+    "@yarn-tool/ncu": "^3.0.31",
+    "@yarn-tool/write-package-json": "^1.0.25"
   },
   "gitHead": "46d4d576f34d2d5218822811286119ea7a44d08b"
 }

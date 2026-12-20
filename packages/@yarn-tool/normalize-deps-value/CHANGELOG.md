@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.20](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/normalize-deps-value@2.0.19...@yarn-tool/normalize-deps-value@2.0.20) (2026-12-20)
+
+**Note:** Version bump only for package @yarn-tool/normalize-deps-value
+
+
+
+
+
 ## [2.0.19](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/normalize-deps-value@2.0.18...@yarn-tool/normalize-deps-value@2.0.19) (2026-11-17)
 
 
