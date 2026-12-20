@@ -52,24 +52,37 @@ export enum EnumTestFilePattern
 export const WS_PKG_FILE_SEARCH_LIMIT = 20;
 
 /**
- * 最優先的副檔名；取樣中存在即直接採用，不受出現次數影響。
+ * 取樣搜尋條件預期的副檔名 (Extension) 集合 (Enum)；
+ * 宣告序即為候選副檔名的裁決序（.ts 最優先），
+ * 宣告檔 (Declaration) 形式列於末尾、僅歸入 .ts 段而不參與裁決。
  */
-const WS_PKG_FILE_EXT_TS = '.ts';
+export enum EnumFileExt
+{
+	ts = '.ts',
+	mts = '.mts',
+	cts = '.cts',
+	tsx = '.tsx',
+	js = '.js',
+	mjs = '.mjs',
+	cjs = '.cjs',
+	/**
+	 * 宣告檔形式；同 basename 存在語言副檔名原始檔時即為編譯產物
+	 */
+	dTs = '.d.ts',
+}
 
 /**
- * 副檔名 (Extension) 優先序：出現次數相同時的裁決序，未知副檔名排最後。
+ * 副檔名 (Extension) 優先序：出現次數相同時的裁決序，未知副檔名排最後；
+ * 取自 EnumFileExt 宣告序，宣告檔形式不列入候選。
  */
-const WS_PKG_FILE_EXT_PRIORITY = [WS_PKG_FILE_EXT_TS, '.mts', '.cts', '.tsx', '.js', '.mjs', '.cjs'];
+const WS_PKG_FILE_EXT_PRIORITY: readonly string[] = Object.values(EnumFileExt)
+	.filter(ext => ext !== EnumFileExt.dTs);
 
 /**
- * .ts 段比對的副檔名集合：語言副檔名與其宣告檔 (Declaration) 形式，兩者同屬優先段。
+ * .ts 段副檔名的大括號展開主體（如 `ts,d.ts`），
+ * 由 EnumFileExt 的語言副檔名與其宣告檔形式組成，供各式拼接複用。
  */
-const WS_PKG_FILE_EXT_TS_GROUP = [WS_PKG_FILE_EXT_TS, '.d.ts'];
-
-/**
- * .ts 段副檔名的大括號展開主體（如 `ts,d.ts`），供各式拼接複用。
- */
-const WS_PKG_FILE_EXT_TS_BODY = WS_PKG_FILE_EXT_TS_GROUP.map(ext => ext.slice(1)).join(',');
+const WS_PKG_FILE_EXT_TS_BODY = [EnumFileExt.ts, EnumFileExt.dTs].map(ext => ext.slice(1)).join(',');
 
 /**
  * 第一階段 .ts 優先取樣的筆數上限；先取得足夠的 .ts 樣本再交棒其餘段。
@@ -101,6 +114,12 @@ const WS_PKG_SOURCE_FILE_IGNORE = [
 ];
 
 /**
+ * 副檔名 (Extension)：搜尋條件預期者收斂為 EnumFileExt 以保留自動完成提示，
+ * 未知副檔名則維持任意 string。
+ */
+type IFileExt = EnumFileExt | (string & {});
+
+/**
  * 檔名解析結果的共同組成。
  */
 interface IFileNameParts
@@ -108,7 +127,7 @@ interface IFileNameParts
 	/**
 	 * 副檔名（含前導點，如 .ts；宣告檔為 .d.ts）
 	 */
-	ext: (string & {});
+	ext: IFileExt;
 }
 
 /**
@@ -267,7 +286,7 @@ function buildSourceFileGlobPatterns(): IFileGlobPatterns
  * 拆解檔名片段並取副檔名（含前導點），無延伸段時 ext 為 null；
  * 宣告檔的 .d 與語言副檔名合併為單一副檔名（如 index.d.ts → .d.ts）。
  */
-export function splitFileName(name: string): { segments: string[]; ext: string | null }
+export function splitFileName(name: string): { segments: string[]; ext: IFileExt | null }
 {
 	const segments = name.split('.');
 
@@ -328,7 +347,7 @@ function parseSourceFileName(entry: Entry): IFileNameParts | null
  * （如 options.spec.ts 存在時的 options.spec.js）。
  * 最高優先序（.ts）與未知副檔名永遠視為原始檔，不發起檔案系統檢查。
  */
-export function isCompiledArtifact(root: string, entry: Entry, ext: string): boolean
+export function isCompiledArtifact(root: string, entry: Entry, ext: IFileExt): boolean
 {
 	const base = entry.path.slice(0, entry.path.length - ext.length);
 
@@ -367,7 +386,7 @@ export function resolveTestFilePatterns(parsed: readonly ITestFileNaming[]): Enu
  * 取樣中若存在 .ts 一律優先採用；其餘候選依出現次數最多者判定，
  * 次數相同才依 WS_PKG_FILE_EXT_PRIORITY 序裁決，未知副檔名排最後。
  */
-export function resolveFileExt(exts: readonly string[]): string | null
+export function resolveFileExt(exts: readonly IFileExt[]): IFileExt | null
 {
 	const counts = new Map<string, number>();
 
@@ -377,14 +396,14 @@ export function resolveFileExt(exts: readonly string[]): string | null
 	}
 
 	/**
-	 * .ts 為專案預設來源副檔名，短路回傳以跳過次數比較
+	 * EnumFileExt.ts 為專案預設來源副檔名，短路回傳以跳過次數比較
 	 */
-	if (counts.has(WS_PKG_FILE_EXT_TS))
+	if (counts.has(EnumFileExt.ts))
 	{
-		return WS_PKG_FILE_EXT_TS;
+		return EnumFileExt.ts;
 	}
 
-	let resolved: string | null = null;
+	let resolved: IFileExt | null = null;
 	let resolvedCount = 0;
 	let resolvedRank = Number.POSITIVE_INFINITY;
 
