@@ -14,6 +14,15 @@ function globAsyncGenerator(...argv: Parameters<typeof globStream>): AsyncGenera
 	}) as any
 }
 
+export async function arrayfromAsync<T>(asyncIterable: AsyncIterable<T>): Promise<T[]>
+{
+	const result: T[] = [];
+	for await (const element of asyncIterable) {
+		result.push(element);
+	}
+	return result;
+}
+
 /**
  * 測試檔名 pattern 慣例的有限集合 (Enum)，同時是 glob 比對式與分類判定的單一來源 (SSoT)；宣告順序即為結果陣列的排列序。
  */
@@ -327,25 +336,36 @@ export function resolveFileExt(exts: readonly string[]): string | null
 /**
  * 串流取樣：以 glob 式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
  */
-async function collectFileSamples<T extends IFileNameParts>(root: string,
+export async function* collectFileSamplesGenerator<T extends IFileNameParts>(root: string,
 	pattern: string,
 	ignore: readonly string[],
 	limit: number,
 	parse: (entry: Entry) => T | null,
-): Promise<IFileSample<T>[]>
+)
 {
 	const samples: IFileSample<T>[] = [];
+
+	const fn = (entry: Entry) => {
+		const value = parse(entry);
+
+		if (value)
+		{
+			const sample: IFileSample<T> = { entry, value };
+			samples.push(sample);
+			return sample
+		}
+	}
 
 	for await (const entry of globAsyncGenerator(pattern, {
 		cwd: root,
 		ignore: [...ignore],
 	}))
 	{
-		const value = parse(entry);
+		const sample = fn(entry);
 
-		if (value)
+		if (sample)
 		{
-			samples.push({ entry, value });
+			yield sample;
 		}
 
 		if (samples.length >= limit)
@@ -353,8 +373,17 @@ async function collectFileSamples<T extends IFileNameParts>(root: string,
 			break;
 		}
 	}
+}
 
-	return samples;
+export async function collectFileSamples<T extends IFileNameParts>(root: string,
+	pattern: string,
+	ignore: readonly string[],
+	limit: number,
+	parse: (entry: Entry) => T | null,
+)
+{
+	const gen = collectFileSamplesGenerator(root, pattern, ignore, limit, parse);
+	return [...await arrayfromAsync(gen)];
 }
 
 /**
