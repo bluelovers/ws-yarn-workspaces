@@ -16,14 +16,9 @@ import errcode from 'err-code';
 import { pathIsSame } from 'path-is-same';
 
 import { sync as pkgDir } from 'pkg-dir';
-import { ITSPickExtra } from 'ts-type/lib/type/record';
+import { ITSPickRequiredAndPartialOther, ITSPickPartialAndRequiredOther } from 'ts-type/lib/type/record';
 
-/**
- * findRoot 函數的返回類型
- *
- * 包含 workspace 相關的所有路徑資訊和狀態標記。
- */
-export interface IFindRootReturnType
+export interface IFindRootReturnTypeOnlyPaths
 {
 	/** Current working directory (the given input path) */
 	cwd: string,
@@ -34,7 +29,10 @@ export interface IFindRootReturnType
 
 	/** Project root (workspace root if present, otherwise package root) */
 	root: string;
+}
 
+export interface IFindRootReturnTypeOnlyFlags
+{
 	/** Whether the nearest package root is the project root */
 	isRoot: boolean;
 
@@ -57,7 +55,34 @@ export interface IFindRootReturnType
 	isPkg: boolean;
 }
 
-export type IFindRootReturnTypeFlags = ITSPickExtra<IFindRootReturnType, 'hasWorkspace' | 'isWorkspace' | 'isRoot' | 'isPkg'>;
+/**
+ * findRoot 函數的返回類型
+ *
+ * 包含 workspace 相關的所有路徑資訊和狀態標記。
+ */
+export interface IFindRootReturnType extends IFindRootReturnTypeOnlyPaths, IFindRootReturnTypeOnlyFlags
+{
+
+}
+
+/**
+ * findRoot 回傳型別的全欄位可選版本 (Partial)
+ *
+ * 供驗證與合併流程使用：此處的根目錄資料允許欄位尚未齊備，
+ * 完整必填的合約仍由 IFindRootReturnType 表達。
+ */
+export type IFindRootReturnTypePartial = Partial<IFindRootReturnType>;
+
+/** 路徑欄位鍵 (Path Keys) 集合，僅取自路徑型別 IFindRootReturnTypeOnlyPaths */
+export type IFindRootPathKeys = keyof IFindRootReturnTypeOnlyPaths;
+
+/**
+ * 以路徑為可選、其餘欄位為必填切出的回傳型別
+ *
+ * IFindRootPathKeys 標記為 Partial，未被標記的旗標欄位維持 Required，
+ * 用於只需路徑可缺、狀態旗標必須到位的場合。
+ */
+export type IFindRootReturnTypeFlags = ITSPickPartialAndRequiredOther<IFindRootReturnType, IFindRootPathKeys>;
 
 /**
  * findRoot 函數的選項配置
@@ -219,13 +244,13 @@ export function findRoot(options: IFindRootOptions, _throwError?: boolean): IFin
  * 可覆寫部分屬性並自動重新計算 isRoot、isWorkspace 和 isPkg。
  *
  * @param {IFindRootReturnType} rootData - 原始的根目錄資料
- * @param {ITSPickExtra<IFindRootReturnType, 'pkg'>} input - 要覆寫的屬性
+ * @param {ITSPickRequiredAndPartialOther<IFindRootReturnType, 'pkg'>} input - 要覆寫的屬性
  * @returns {IFindRootReturnType} 新的根目錄資料物件
  *
  * @example
  * const newRootData = newFakeRootData(rootData, { pkg: '/new/pkg/path' });
  */
-export function newFakeRootData(rootData: IFindRootReturnType, input: ITSPickExtra<IFindRootReturnType, 'pkg'>): IFindRootReturnType
+export function newFakeRootData(rootData: IFindRootReturnType, input: ITSPickRequiredAndPartialOther<IFindRootReturnType, 'pkg'>): IFindRootReturnType
 {
 	/** 計算是否為根目錄（若未提供則自動計算） */
 	const isRoot = input.isRoot ?? pathIsSame(input.pkg, rootData.root);
@@ -270,8 +295,6 @@ export interface IAssertFindRootReturnTypeOptions
 	 */
 	skipValidatePath?: boolean;
 }
-
-export type IFindRootReturnTypePartial = Partial<IFindRootReturnType>;
 
 /**
  * 條件式驗證根目錄資料的內部一致性
