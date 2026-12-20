@@ -72,18 +72,34 @@ const WS_PKG_SOURCE_FILE_IGNORE = [
 ];
 
 /**
+ * 檔名解析結果的共同組成。
+ */
+interface IFileNameParts
+{
+	/**
+	 * 副檔名（含前導點，如 .ts；宣告檔為 .d.ts）
+	 */
+	ext: string;
+}
+
+/**
+ * 單筆取樣：glob 命中 (Entry) 與其解析結果。
+ */
+interface IFileSample<T>
+{
+	entry: Entry;
+	value: T;
+}
+
+/**
  * 單一測試檔拆解出的命名組成。
  */
-interface ITestFileNaming
+interface ITestFileNaming extends IFileNameParts
 {
 	/**
 	 * 檔名中綴 (Infix) 對應的 pattern 慣例
 	 */
 	pattern: EnumTestFilePattern;
-	/**
-	 * 副檔名（含前導點，如 .ts）
-	 */
-	ext: string;
 }
 
 export interface IWsPkgTestFileDetectResult
@@ -144,11 +160,27 @@ export interface IWsPkgTestFileDetectPkgResult
 }
 
 /**
+ * 組出以大括號展開副檔名的 glob 式（如 `{ts,js}` 展開），比對值與後綴由呼叫端給定。
+ */
+function buildBraceGlobPattern(values: readonly string[], suffix: string): string
+{
+	return `**/*.{${values.join(',')}}${suffix}`;
+}
+
+/**
  * 組出同時涵蓋所有 pattern 慣例的單一 glob 式，比對值一律取自 EnumTestFilePattern。
  */
 function buildTestFileGlobPattern(): string
 {
-	return `**/*.{${Object.values(EnumTestFilePattern).join(',')}}.*`;
+	return buildBraceGlobPattern(Object.values(EnumTestFilePattern), '.*');
+}
+
+/**
+ * 組出涵蓋所有候選副檔名的原始碼 glob 式，候選集合取自 WS_PKG_FILE_EXT_PRIORITY（單一來源）。
+ */
+function buildSourceFileGlobPattern(): string
+{
+	return buildBraceGlobPattern(WS_PKG_FILE_EXT_PRIORITY.map(ext => ext.slice(1)), '');
 }
 
 /**
@@ -197,6 +229,16 @@ function parseTestFileName(entry: Entry): ITestFileNaming | null
 		pattern,
 		ext,
 	};
+}
+
+/**
+ * 解析原始檔名為副檔名組成，無延伸段時回傳 null。
+ */
+function parseSourceFileName(entry: Entry): IFileNameParts | null
+{
+	const { ext } = splitFileName(entry.name);
+
+	return ext ? { ext } : null;
 }
 
 /**
@@ -283,26 +325,27 @@ function resolveFileExt(exts: readonly string[]): string | null
 }
 
 /**
- * 於指定套件根目錄 (Package Root) 取樣並判定測試檔命名慣例與是否存在。
+ * 串流取樣：以 glob 式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
  */
-async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTestFileDetectResult>
+async function collectFileSamples<T extends IFileNameParts>(root: string,
+	pattern: string,
+	ignore: readonly string[],
+	limit: number,
+	parse: (entry: Entry) => T | null,
+): Promise<IFileSample<T>[]>
 {
-	const samples: { entry: Entry; naming: ITestFileNaming }[] = [];
+	const samples: IFileSample<T>[] = [];
 
-	/**
-	 * 以單一 glob 式涵蓋所有 pattern 慣例並套用共用忽略清單（排除 node_modules），
-	 * 串流逐筆解析並在取滿 limit 筆命中時中止，避免掃描整個目錄樹。
-	 */
-	for await (const entry of globAsyncGenerator(buildTestFileGlobPattern(), {
+	for await (const entry of globAsyncGenerator(pattern, {
 		cwd: root,
-		ignore: [...WS_PKG_FILE_IGNORE_NODE_MODULES],
+		ignore: [...ignore],
 	}))
 	{
-		const naming = parseTestFileName(entry);
+		const value = parse(entry);
 
-		if (naming)
+		if (value)
 		{
-			samples.push({ entry, naming });
+			samples.push({ entry, value });
 		}
 
 		if (samples.length >= limit)
@@ -311,35 +354,40 @@ async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTest
 		}
 	}
 
-	const files: string[] = [];
-	const parsed: ITestFileNaming[] = [];
-
-	/**
-	 * 取樣完成後才判定編譯產物，使次數與清單只反映原始檔
-	 */
-	for (const { entry, naming } of samples)
-	{
-		if (!isCompiledArtifact(root, entry, naming.ext))
-		{
-			parsed.push(naming);
-			files.push(entry.path);
-		}
-	}
-
-	return {
-		exists: parsed.length > 0,
-		patterns: resolveTestFilePatterns(parsed),
-		ext: resolveFileExt(parsed.map(({ ext }) => ext)),
-		files,
-	};
+	return samples;
 }
 
 /**
- * 組出涵蓋所有候選副檔名的原始碼 glob 式，候選集合取自 WS_PKG_FILE_EXT_PRIORITY（單一來源）。
+ * 取樣完成後過濾編譯產物，使次數與清單只反映原始檔。
  */
-function buildSourceFileGlobPattern(): string
+function pickOriginalSamples<T extends IFileNameParts>(root: string,
+	samples: readonly IFileSample<T>[],
+): IFileSample<T>[]
 {
-	return `**/*.{${WS_PKG_FILE_EXT_PRIORITY.map(ext => ext.slice(1)).join(',')}}`;
+	return samples.filter(({ entry, value }) => !isCompiledArtifact(root, entry, value.ext));
+}
+
+/**
+ * 於指定套件根目錄 (Package Root) 取樣並判定測試檔命名慣例與是否存在。
+ */
+async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTestFileDetectResult>
+{
+	const samples = await collectFileSamples(
+		root,
+		buildTestFileGlobPattern(),
+		WS_PKG_FILE_IGNORE_NODE_MODULES,
+		limit,
+		parseTestFileName,
+	);
+
+	const originals = pickOriginalSamples(root, samples);
+
+	return {
+		exists: originals.length > 0,
+		patterns: resolveTestFilePatterns(originals.map(({ value }) => value)),
+		ext: resolveFileExt(originals.map(({ value }) => value.ext)),
+		files: originals.map(({ entry }) => entry.path),
+	};
 }
 
 /**
@@ -347,49 +395,20 @@ function buildSourceFileGlobPattern(): string
  */
 async function detectSourceFileAt(root: string, limit: number): Promise<IWsPkgSourceFileDetectResult>
 {
-	const samples: { entry: Entry; ext: string }[] = [];
+	const samples = await collectFileSamples(
+		root,
+		buildSourceFileGlobPattern(),
+		[...WS_PKG_FILE_IGNORE_NODE_MODULES, ...WS_PKG_SOURCE_FILE_IGNORE],
+		limit,
+		parseSourceFileName,
+	);
 
-	/**
-	 * 排除測試、設定與產物路徑，使取樣只反映套件自有原始碼；
-	 * 串流取樣並在取滿 limit 筆命中時中止，避免掃描整個目錄樹。
-	 */
-	for await (const entry of globAsyncGenerator(buildSourceFileGlobPattern(), {
-		cwd: root,
-		ignore: [...WS_PKG_FILE_IGNORE_NODE_MODULES, ...WS_PKG_SOURCE_FILE_IGNORE],
-	}))
-	{
-		const { ext } = splitFileName(entry.name);
-
-		if (ext)
-		{
-			samples.push({ entry, ext });
-		}
-
-		if (samples.length >= limit)
-		{
-			break;
-		}
-	}
-
-	const files: string[] = [];
-	const exts: string[] = [];
-
-	/**
-	 * 取樣完成後才判定編譯產物，使次數與清單只反映原始檔
-	 */
-	for (const { entry, ext } of samples)
-	{
-		if (!isCompiledArtifact(root, entry, ext))
-		{
-			exts.push(ext);
-			files.push(entry.path);
-		}
-	}
+	const originals = pickOriginalSamples(root, samples);
 
 	return {
-		exists: exts.length > 0,
-		ext: resolveFileExt(exts),
-		files,
+		exists: originals.length > 0,
+		ext: resolveFileExt(originals.map(({ value }) => value.ext)),
+		files: originals.map(({ entry }) => entry.path),
 	};
 }
 
