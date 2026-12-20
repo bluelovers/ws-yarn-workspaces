@@ -4,8 +4,8 @@ exports[`detectSourceFileAt 取樣原始碼並排除編譯產物與宣告檔 1`]
   "ext": ".ts",
   "files": [
     "index.ts",
-    "standalone.d.ts",
-    "lib/util.js"
+    "lib/util.js",
+    "standalone.d.ts"
   ]
 }
 `;
@@ -42,20 +42,20 @@ exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
     "ext": ".ts",
     "files": [
       "test/detect-test-file.node-test.ts",
-      "test/normalizePathForSnapshot.node-test.js",
       "test/fixtures/detect-test-file/test/bar.test.ts",
       "test/fixtures/detect-test-file/test/foo.spec.ts",
-      "test/fixtures/detect-test-file/test/types.test-d.ts"
+      "test/fixtures/detect-test-file/test/types.test-d.ts",
+      "test/normalizePathForSnapshot.node-test.js"
     ]
   },
   "source": {
     "exists": true,
     "ext": ".ts",
     "files": [
-      "index.ts",
       "bin/index.ts",
-      "lib/detect-test-file.ts",
-      "lib/cli/yargs-setting.ts"
+      "index.ts",
+      "lib/cli/yargs-setting.ts",
+      "lib/detect-test-file.ts"
     ]
   }
 }
@@ -66,12 +66,14 @@ exports[`取樣上限以 limit 筆原始命中為準 1`] = `
   "exists": true,
   "patterns": [
     "test",
-    "spec"
+    "spec",
+    "test-d"
   ],
   "ext": ".ts",
   "files": [
     "test/bar.test.ts",
-    "test/foo.spec.ts"
+    "test/foo.spec.ts",
+    "test/types.test-d.ts"
   ]
 }
 `;
