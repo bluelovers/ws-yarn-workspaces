@@ -9,6 +9,7 @@ import {
 	detectSourceFileAt,
 	detectTestFileAt,
 	detectWsPkgTestFile,
+	EnumFileExt,
 	EnumTestFilePattern,
 	isCompiledArtifact,
 	parseTestFileName,
@@ -41,8 +42,32 @@ test('detectTestFileAt 取樣測試檔並排除編譯產物', async (t: TestCont
 	const result = await detectTestFileAt(fixtureRoot, WS_PKG_FILE_SEARCH_LIMIT);
 
 	/**
-	 * foo.spec.js 因同目錄存在 foo.spec.ts 而排除；node_modules、dist、coverage 不列入取樣
+	 * 三種命名慣例皆判定為存在，取樣到的副檔名為 .ts
 	 */
+	t.assert.equal(result.exists, true);
+	t.assert.equal(result.ext, EnumFileExt.ts);
+	t.assert.deepEqual(result.patterns, [
+		EnumTestFilePattern.test,
+		EnumTestFilePattern.spec,
+		EnumTestFilePattern.testD,
+	]);
+
+	/**
+	 * 三份 .ts 測試檔必須在取樣結果中
+	 */
+	for (const file of ['test/bar.test.ts', 'test/foo.spec.ts', 'test/types.test-d.ts'])
+	{
+		t.assert.ok(result.files.includes(file), `取樣結果應包含 ${file}`);
+	}
+
+	/**
+	 * foo.spec.js 因同目錄存在 foo.spec.ts 而排除；node_modules 內的測試檔不列入取樣
+	 */
+	for (const file of ['test/foo.spec.js', 'node_modules/dep/test/dep.test.ts'])
+	{
+		t.assert.ok(!result.files.includes(file), `取樣結果應排除 ${file}`);
+	}
+
 	t.assert.snapshot(result, snapshotOptions);
 });
 
@@ -72,6 +97,16 @@ test('取樣上限以 limit 筆原始命中為準', async (t: TestContext) =>
 	t.assert.ok(result.files.length > 0);
 	t.assert.ok(result.files.length <= 5);
 
+	/**
+	 * 上限收緊取的是全量取樣的前綴，不應出現全量取樣以外的檔案
+	 */
+	const full = await detectTestFileAt(fixtureRoot, WS_PKG_FILE_SEARCH_LIMIT);
+
+	for (const file of result.files)
+	{
+		t.assert.ok(full.files.includes(file), `${file} 應也在全量取樣結果中`);
+	}
+
 	t.assert.snapshot(result, snapshotOptions);
 });
 
@@ -99,6 +134,20 @@ test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: T
 	{
 		return t.assert.fail('workspace 結果應包含 @yarn-tool/ws-pkg-summary');
 	}
+
+	/**
+	 * 分組結果須指向該套件的根目錄，且其測試檔與原始碼皆判定為存在
+	 */
+	t.assert.ok(pkg.pkgRoot.endsWith('ws-pkg-summary'), `pkgRoot 應指向 ws-pkg-summary，實際為 ${pkg.pkgRoot}`);
+	t.assert.equal(pkg.test.exists, true);
+	t.assert.equal(pkg.source.exists, true);
+
+	/**
+	 * 該套件自有的 .node-test.ts 必須判定為 nodeTest 慣例；
+	 * 原始碼取樣以 .ts 起頭，副檔名判定為 .ts
+	 */
+	t.assert.ok(pkg.test.patterns.includes(EnumTestFilePattern.nodeTest), '測試檔慣例應包含 nodeTest');
+	t.assert.equal(pkg.source.ext, EnumFileExt.ts);
 
 	t.assert.snapshot(pkg, snapshotOptions);
 });
