@@ -1,11 +1,20 @@
 import { test, type TestContext } from 'node:test';
+import type { Entry } from 'fast-glob';
 import { createSnapshotStringify, type ISerializeHookFn } from '@lazy-assert/node-snapshot-serializers';
 import { __ROOT_WS } from '../../../../__root_ws';
 import { _normalizePathForSnapshot } from '../../../../test/lib/normalizePathForSnapshot';
 import {
+	buildSourceFileGlobPattern,
+	buildTestFileGlobPattern,
 	detectSourceFileAt,
 	detectTestFileAt,
 	detectWsPkgTestFile,
+	EnumTestFilePattern,
+	isCompiledArtifact,
+	parseTestFileName,
+	resolveFileExt,
+	resolveTestFilePatterns,
+	splitFileName,
 	WS_PKG_FILE_SEARCH_LIMIT,
 } from '../lib/detect-test-file';
 
@@ -81,4 +90,82 @@ test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: T
 	}
 
 	t.assert.snapshot(pkg, snapshotOptions);
+});
+
+test('splitFileName 拆解副檔名，宣告檔合併為單一副檔名', (t: TestContext) =>
+{
+	t.assert.deepEqual(splitFileName('index.ts'), { segments: ['index', 'ts'], ext: '.ts' });
+	t.assert.deepEqual(splitFileName('a.b.test.ts'), { segments: ['a', 'b', 'test', 'ts'], ext: '.ts' });
+	t.assert.deepEqual(splitFileName('index.d.ts'), { segments: ['index', 'd', 'ts'], ext: '.d.ts' });
+	t.assert.deepEqual(splitFileName('loader-import.d.mts'), { segments: ['loader-import', 'd', 'mts'], ext: '.d.mts' });
+	t.assert.equal(splitFileName('README').ext, null);
+});
+
+test('parseTestFileName 判定檔名中綴是否屬已知 pattern 慣例', (t: TestContext) =>
+{
+	const parse = (name: string) => parseTestFileName({ name } as unknown as Entry);
+
+	t.assert.deepEqual(parse('a.test.ts'), { pattern: EnumTestFilePattern.test, ext: '.ts' });
+	t.assert.deepEqual(parse('a.node-spec.ts'), { pattern: EnumTestFilePattern.nodeSpec, ext: '.ts' });
+	t.assert.deepEqual(parse('a.test-d.ts'), { pattern: EnumTestFilePattern.testD, ext: '.ts' });
+	t.assert.equal(parse('a.unknown.ts'), null);
+	t.assert.equal(parse('a.ts'), null);
+});
+
+test('resolveTestFilePatterns 去重後依 EnumTestFilePattern 宣告序回傳', (t: TestContext) =>
+{
+	const resolved = resolveTestFilePatterns([
+		{ pattern: EnumTestFilePattern.spec, ext: '.ts' },
+		{ pattern: EnumTestFilePattern.test, ext: '.js' },
+		{ pattern: EnumTestFilePattern.spec, ext: '.ts' },
+	]);
+
+	t.assert.deepEqual(resolved, [
+		EnumTestFilePattern.test,
+		EnumTestFilePattern.spec,
+	]);
+});
+
+test('resolveFileExt：.ts 存在即優先，不受出現次數影響', (t: TestContext) =>
+{
+	t.assert.equal(resolveFileExt(['.js', '.js', '.js', '.js', '.ts']), '.ts');
+});
+
+test('resolveFileExt：無 .ts 時取次數最多者，平手依優先序、未知排最後', (t: TestContext) =>
+{
+	t.assert.equal(resolveFileExt(['.js', '.js', '.mjs']), '.js');
+	t.assert.equal(resolveFileExt(['.mjs', '.js']), '.js');
+	t.assert.equal(resolveFileExt(['.json', '.mjs']), '.mjs');
+	t.assert.equal(resolveFileExt(['.json']), '.json');
+	t.assert.equal(resolveFileExt([]), null);
+});
+
+test('isCompiledArtifact 判定宣告檔與編譯產物', (t: TestContext) =>
+{
+	const entry = (path: string) => ({ path } as unknown as Entry);
+
+	/**
+	 * 宣告檔僅在同目錄存在同語言原始檔時為產物
+	 */
+	t.assert.equal(isCompiledArtifact(fixtureRoot, entry('index.d.ts'), '.d.ts'), true);
+	t.assert.equal(isCompiledArtifact(fixtureRoot, entry('standalone.d.ts'), '.d.ts'), false);
+
+	/**
+	 * 同 basename 存在更高優先序副檔名時為產物，否則為原始檔
+	 */
+	t.assert.equal(isCompiledArtifact(fixtureRoot, entry('index.js'), '.js'), true);
+	t.assert.equal(isCompiledArtifact(fixtureRoot, entry('test/foo.spec.js'), '.js'), true);
+	t.assert.equal(isCompiledArtifact(fixtureRoot, entry('lib/util.js'), '.js'), false);
+
+	/**
+	 * 最高優先序與未知副檔名直接視為原始檔，不發起檔案系統檢查
+	 */
+	t.assert.equal(isCompiledArtifact(fixtureRoot, entry('index.ts'), '.ts'), false);
+	t.assert.equal(isCompiledArtifact(fixtureRoot, entry('data.json'), '.json'), false);
+});
+
+test('glob 比對式由單一來源展開', (t: TestContext) =>
+{
+	t.assert.equal(buildTestFileGlobPattern(), '**/*.{test,spec,node-test,node-spec,test-d}.*');
+	t.assert.equal(buildSourceFileGlobPattern(), '**/*.{ts,mts,cts,tsx,js,mjs,cjs}');
 });

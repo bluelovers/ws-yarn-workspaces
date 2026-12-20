@@ -42,7 +42,7 @@ exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
     "ext": ".ts",
     "files": [
       "test/detect-test-file.node-test.ts",
-      "test/normalizePathForSnapshot.node-test.ts",
+      "test/normalizePathForSnapshot.node-test.js",
       "test/fixtures/detect-test-file/test/bar.test.ts",
       "test/fixtures/detect-test-file/test/foo.spec.ts",
       "test/fixtures/detect-test-file/test/types.test-d.ts"

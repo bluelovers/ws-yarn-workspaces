@@ -170,7 +170,7 @@ function buildBraceGlobPattern(values: readonly string[], suffix: string): strin
 /**
  * 組出同時涵蓋所有 pattern 慣例的單一 glob 式，比對值一律取自 EnumTestFilePattern。
  */
-function buildTestFileGlobPattern(): string
+export function buildTestFileGlobPattern(): string
 {
 	return buildBraceGlobPattern(Object.values(EnumTestFilePattern), '.*');
 }
@@ -178,7 +178,7 @@ function buildTestFileGlobPattern(): string
 /**
  * 組出涵蓋所有候選副檔名的原始碼 glob 式，候選集合取自 WS_PKG_FILE_EXT_PRIORITY（單一來源）。
  */
-function buildSourceFileGlobPattern(): string
+export function buildSourceFileGlobPattern(): string
 {
 	return buildBraceGlobPattern(WS_PKG_FILE_EXT_PRIORITY.map(ext => ext.slice(1)), '');
 }
@@ -187,7 +187,7 @@ function buildSourceFileGlobPattern(): string
  * 拆解檔名片段並取副檔名（含前導點），無延伸段時 ext 為 null；
  * 宣告檔的 .d 與語言副檔名合併為單一副檔名（如 index.d.ts → .d.ts）。
  */
-function splitFileName(name: string): { segments: string[]; ext: string | null }
+export function splitFileName(name: string): { segments: string[]; ext: string | null }
 {
 	const segments = name.split('.');
 
@@ -209,7 +209,7 @@ function splitFileName(name: string): { segments: string[]; ext: string | null }
  * 拆解測試檔名為 pattern 慣例與副檔名；
  * 檔名須具備 名稱.中綴.副檔名 三段且中綴屬已知慣例，否則回傳 null。
  */
-function parseTestFileName(entry: Entry): ITestFileNaming | null
+export function parseTestFileName(entry: Entry): ITestFileNaming | null
 {
 	const { segments, ext } = splitFileName(entry.name);
 
@@ -248,7 +248,7 @@ function parseSourceFileName(entry: Entry): IFileNameParts | null
  * （如 options.spec.ts 存在時的 options.spec.js）。
  * 最高優先序（.ts）與未知副檔名永遠視為原始檔，不發起檔案系統檢查。
  */
-function isCompiledArtifact(root: string, entry: Entry, ext: string): boolean
+export function isCompiledArtifact(root: string, entry: Entry, ext: string): boolean
 {
 	const base = entry.path.slice(0, entry.path.length - ext.length);
 
@@ -276,7 +276,7 @@ function isCompiledArtifact(root: string, entry: Entry, ext: string): boolean
  * 收集取樣中出現過的 pattern 慣例並依 EnumTestFilePattern 宣告序去重排列；
  * 多種慣例並存時全部回傳，交由呼叫端自行裁決。
  */
-function resolveTestFilePatterns(parsed: readonly ITestFileNaming[]): EnumTestFilePattern[]
+export function resolveTestFilePatterns(parsed: readonly ITestFileNaming[]): EnumTestFilePattern[]
 {
 	const detected = new Set(parsed.map(({ pattern }) => pattern));
 
@@ -287,7 +287,7 @@ function resolveTestFilePatterns(parsed: readonly ITestFileNaming[]): EnumTestFi
  * 取樣中若存在 .ts 一律優先採用；其餘候選依出現次數最多者判定，
  * 次數相同才依 WS_PKG_FILE_EXT_PRIORITY 序裁決，未知副檔名排最後。
  */
-function resolveFileExt(exts: readonly string[]): string | null
+export function resolveFileExt(exts: readonly string[]): string | null
 {
 	const counts = new Map<string, number>();
 
