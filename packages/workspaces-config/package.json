@@ -30,6 +30,7 @@
   },
   "scripts": {
     "coverage": "npx nyc pnpm run test",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "jest --passWithNoTests",
     "test:jest:coverage": "pnpm run test:jest -- --coverage",

@@ -68,15 +68,15 @@
     "tsc:showConfig": "ynpx get-current-tsconfig -p"
   },
   "dependencies": {
-    "@bluelovers/fs-json": "^1.0.17",
+    "@bluelovers/fs-json": "^1.0.22",
     "@yarn-tool/find-root": "^2.0.38",
     "@yarn-tool/sort-lerna-json": "^3.0.19",
     "@yarn-tool/write-package-json": "^1.0.24",
     "array-hyper-unique": "^2.1.10",
     "fs-extra": "^11.4.1",
-    "path-in-dir": "^1.0.13",
+    "path-in-dir": "^1.0.17",
     "tslib": ">=2.8.1",
-    "upath2": "^3.1.25",
+    "upath2": "^3.1.29",
     "yawn-yaml": "^3.0.0"
   },
   "publishConfig": {

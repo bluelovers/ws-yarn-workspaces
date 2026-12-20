@@ -34,6 +34,7 @@
   "scripts": {
     "coverage": "pnpm run test -- --coverage",
     "lint": "ynpx --quiet eslint -- **/*.ts",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "jest",
     "test:jest:coverage": "pnpm run test:jest -- --coverage",
@@ -59,7 +60,7 @@
     "lru-cache2": "^6.0.7",
     "semver": "^7.8.6",
     "split-smartly2": "^2.0.1",
-    "ts-type": "^3.0.19",
+    "ts-type": "^3.0.29",
     "tslib": ">=2.8.1"
   },
   "publishConfig": {

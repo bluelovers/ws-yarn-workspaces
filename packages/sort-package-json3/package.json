@@ -27,6 +27,7 @@
   "scripts": {
     "coverage": "npx nyc pnpm run test",
     "lint": "npx eslint **/*.ts",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "jest --passWithNoTests",
     "test:jest:coverage": "pnpm run test:jest -- --coverage",
@@ -52,7 +53,7 @@
     "tsc:showConfig": "ynpx get-current-tsconfig -p"
   },
   "dependencies": {
-    "@ts-type/package-dts": "^3.0.15",
+    "@ts-type/package-dts": "^3.0.25",
     "@yarn-tool/sort-package-json-exports": "^1.0.16",
     "@yarn-tool/sort-package-json-order": "^2.0.13",
     "is-plain-obj": "<4 >=3",

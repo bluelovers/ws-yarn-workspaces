@@ -72,18 +72,18 @@
     "tsc:showConfig": "ynpx get-current-tsconfig -p"
   },
   "dependencies": {
-    "@ts-type/is-array": "^1.0.21",
+    "@ts-type/is-array": "^1.0.32",
     "@yarn-tool/find-root": "^2.0.38",
     "@yarn-tool/ws-find-up-paths": "^1.0.36",
     "array-hyper-unique": "^2.1.10",
     "crlf-normalize": "^1.0.26",
     "fast-glob": "^3.3.3",
     "fs-extra": "^11.4.1",
-    "fs-iconv": "^3.1.21",
-    "ignore": "^7.0.16",
+    "fs-iconv": "^3.1.27",
+    "ignore": "^7.0.18",
     "split2": "^4.2.0",
-    "ts-type": "^3.0.19",
-    "ts-type-predicates": "^1.0.15",
+    "ts-type": "^3.0.29",
+    "ts-type-predicates": "^1.0.17",
     "tslib": ">=2.8.1"
   },
   "publishConfig": {

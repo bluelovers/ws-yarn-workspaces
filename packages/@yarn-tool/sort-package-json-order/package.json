@@ -95,7 +95,7 @@
     "crlf-normalize": "^1.0.26"
   },
   "devDependencies": {
-    "sort-package-json": "^4.1.0"
+    "sort-package-json": "^4.2.0"
   },
   "publishConfig": {
     "access": "public"

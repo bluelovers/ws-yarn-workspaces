@@ -36,6 +36,7 @@
   "main": "index.js",
   "scripts": {
     "coverage": "pnpm run test --coverage",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "jest --passWithNoTests",
     "test:jest:coverage": "pnpm run test:jest --coverage",
@@ -60,7 +61,7 @@
     "@types/npm-package-arg": "*",
     "@yarn-tool/pkg-name-util": "^1.0.19",
     "npm-package-arg": "^14.0.0",
-    "ts-type": "^3.0.19",
+    "ts-type": "^3.0.29",
     "tslib": ">=2.8.1"
   },
   "engines": {

@@ -27,6 +27,7 @@
   },
   "scripts": {
     "coverage": "pnpm run test -- --coverage",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "jest --passWithNoTests",
     "test:jest:coverage": "pnpm run test:jest -- --coverage",
@@ -53,7 +54,7 @@
     "find-yarn-workspace-root2": "^1.2.61",
     "fs-extra": "^11.4.1",
     "tslib": ">=2.8.1",
-    "upath2": "^3.1.25"
+    "upath2": "^3.1.29"
   },
   "gitHead": "40676553ac196265d354e537459d4c78d67f0a8c"
 }

@@ -28,6 +28,7 @@
   "main": "index.js",
   "scripts": {
     "coverage": "pnpm run test -- --coverage",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "jest --passWithNoTests",
     "test:jest:coverage": "node --run test:jest -- --coverage",
@@ -44,7 +45,7 @@
     "tsc:showConfig": "ynpx get-current-tsconfig -p"
   },
   "dependencies": {
-    "ts-type": "^3.0.19",
+    "ts-type": "^3.0.29",
     "tslib": ">=2.8.1"
   },
   "devDependencies": {

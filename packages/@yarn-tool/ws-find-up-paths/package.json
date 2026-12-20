@@ -83,8 +83,8 @@
   },
   "dependencies": {
     "@yarn-tool/find-root": "^2.0.38",
-    "find-up-paths": "^1.0.20",
-    "path-parents": "^1.0.36",
+    "find-up-paths": "^1.0.25",
+    "path-parents": "^1.0.41",
     "tslib": ">=2.8.1"
   },
   "publishConfig": {

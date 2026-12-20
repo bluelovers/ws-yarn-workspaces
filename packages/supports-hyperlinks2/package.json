@@ -58,6 +58,7 @@
   "typings": "dist/index.d.ts",
   "scripts": {
     "coverage": "pnpm run test --coverage",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node --",
     "test:jest": "jest --passWithNoTests",
     "test:jest:coverage": "node --run test:jest -- --coverage",
@@ -95,8 +96,8 @@
   },
   "dependencies": {
     "@cjser/supports-hyperlinks": "5.1.0-cjser.2",
-    "@types/node": "^26.6.6",
-    "ts-type": "^3.0.28"
+    "@types/node": "^26.6.12",
+    "ts-type": "^3.0.29"
   },
   "publishConfig": {
     "access": "public"

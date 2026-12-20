@@ -65,7 +65,7 @@
   "dependencies": {
     "@yarn-tool/find-root": "^2.0.38",
     "tslib": ">=2.8.1",
-    "upath2": "^3.1.25",
+    "upath2": "^3.1.29",
     "ws-pkg-list": "^3.0.26"
   },
   "gitHead": "46d4d576f34d2d5218822811286119ea7a44d08b"

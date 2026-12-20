@@ -52,14 +52,14 @@
     "tsc:showConfig": "ynpx get-current-tsconfig -p"
   },
   "dependencies": {
-    "@ts-type/package-dts": "^3.0.15",
+    "@ts-type/package-dts": "^3.0.25",
     "@yarn-tool/find-root": "^2.0.38",
     "@yarn-tool/node-modules": "^3.0.27",
     "find-yarn-workspace-root2": "^1.2.61",
     "fs-extra": "^11.4.1",
-    "fs-symlink-extra": "^1.0.26",
+    "fs-symlink-extra": "^1.0.31",
     "tslib": ">=2.8.1",
-    "upath2": "^3.1.25",
+    "upath2": "^3.1.29",
     "yargs": "<18 >=17.7.2"
   },
   "publishConfig": {
