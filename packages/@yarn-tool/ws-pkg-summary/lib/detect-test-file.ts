@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { findRootLazy } from '@yarn-tool/find-root';
 import { globStream, Entry } from 'fast-glob';
 import { wsPkgListable } from 'ws-pkg-list/lib/listable';
@@ -26,6 +27,8 @@ export enum EnumTestFilePattern
 	nodeTest = 'node-test',
 	/** a.node-spec.ts */
 	nodeSpec = 'node-spec',
+	/** a.test-d.ts */
+	testD = 'test-d',
 }
 
 /**
@@ -51,6 +54,7 @@ const WS_PKG_FILE_IGNORE_NODE_MODULES = ['**/node_modules/**'];
 
 /**
  * 原始碼取樣排除的路徑：測試目錄、設定檔與建置產物，使取樣只反映套件自有原始碼。
+ * 宣告檔不在 glob 階段排除，交由 isCompiledArtifact 判定。
  */
 const WS_PKG_SOURCE_FILE_IGNORE = [
 	'**/__root*',
@@ -64,6 +68,7 @@ const WS_PKG_SOURCE_FILE_IGNORE = [
 	'**/dist/**',
 	'**/out/**',
 	'**/output/**',
+	'**/coverage/**',
 ];
 
 /**
@@ -96,12 +101,28 @@ export interface IWsPkgTestFileDetectResult
 	 */
 	ext: string | null;
 	/**
-	 * 命中的測試檔相對路徑（相對於該次取樣根目錄，最多 WS_PKG_FILE_SEARCH_LIMIT 筆）
+	 * 命中的測試檔原始檔相對路徑（相對於該次取樣根目錄，最多 WS_PKG_FILE_SEARCH_LIMIT 筆）
 	 */
 	files: string[];
 }
 
-export interface IWsPkgTestFileDetectPkgResult extends IWsPkgTestFileDetectResult
+export interface IWsPkgSourceFileDetectResult
+{
+	/**
+	 * 是否存在原始檔
+	 */
+	exists: boolean;
+	/**
+	 * 原始碼副檔名（含前導點，如 .ts；宣告檔為 .d.ts），取樣中無原始檔時為 null
+	 */
+	ext: string | null;
+	/**
+	 * 命中的原始檔相對路徑（相對於該次取樣根目錄，最多 WS_PKG_FILE_SEARCH_LIMIT 筆）
+	 */
+	files: string[];
+}
+
+export interface IWsPkgTestFileDetectPkgResult
 {
 	/**
 	 * 該次取樣所屬的套件根目錄 (Package Root)
@@ -113,9 +134,13 @@ export interface IWsPkgTestFileDetectPkgResult extends IWsPkgTestFileDetectResul
 	 */
 	name: string | null;
 	/**
-	 * 該 pkg 的原始碼副檔名（含前導點，如 .ts），取樣中無原始碼時為 null
+	 * 測試檔偵測結果
 	 */
-	sourceExt: string | null;
+	test: IWsPkgTestFileDetectResult;
+	/**
+	 * 原始碼偵測結果
+	 */
+	source: IWsPkgSourceFileDetectResult;
 }
 
 /**
@@ -127,11 +152,20 @@ function buildTestFileGlobPattern(): string
 }
 
 /**
- * 拆解檔名片段並取最後一段作為副檔名（含前導點），無延伸段時 ext 為 null。
+ * 拆解檔名片段並取副檔名（含前導點），無延伸段時 ext 為 null；
+ * 宣告檔的 .d 與語言副檔名合併為單一副檔名（如 index.d.ts → .d.ts）。
  */
 function splitFileName(name: string): { segments: string[]; ext: string | null }
 {
 	const segments = name.split('.');
+
+	if (segments.length > 2 && segments[segments.length - 2] === 'd')
+	{
+		return {
+			segments,
+			ext: `.${segments[segments.length - 2]}.${segments[segments.length - 1]}`,
+		};
+	}
 
 	return {
 		segments,
@@ -163,6 +197,37 @@ function parseTestFileName(entry: Entry): ITestFileNaming | null
 		pattern,
 		ext,
 	};
+}
+
+/**
+ * 判斷是否為編譯產物 (Build Artifact)：
+ * 宣告檔 (Declaration)（ext 形如 .d.ts）僅在同目錄存在同語言副檔名原始檔（index.ts）時排除；
+ * 其餘檔案在同 basename 存在優先序更高的原始檔副檔名時排除
+ * （如 options.spec.ts 存在時的 options.spec.js）。
+ * 最高優先序（.ts）與未知副檔名永遠視為原始檔，不發起檔案系統檢查。
+ */
+function isCompiledArtifact(root: string, entry: Entry, ext: string): boolean
+{
+	const base = entry.path.slice(0, entry.path.length - ext.length);
+
+	/**
+	 * 宣告檔的原始檔為同 basename 的語言副檔名檔案（.d.ts → .ts）
+	 */
+	if (ext.startsWith('.d.'))
+	{
+		return existsSync(`${root}/${base}${ext.slice(2)}`);
+	}
+
+	const rank = WS_PKG_FILE_EXT_PRIORITY.indexOf(ext);
+
+	if (rank <= 0)
+	{
+		return false;
+	}
+
+	return WS_PKG_FILE_EXT_PRIORITY.slice(0, rank).some(candidate =>
+		existsSync(`${root}/${base}${candidate}`),
+	);
 }
 
 /**
@@ -222,12 +287,11 @@ function resolveFileExt(exts: readonly string[]): string | null
  */
 async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTestFileDetectResult>
 {
-	const files: string[] = [];
-	const parsed: ITestFileNaming[] = [];
+	const samples: { entry: Entry; naming: ITestFileNaming }[] = [];
 
 	/**
-	 * 以單一 glob 式涵蓋四種 pattern 慣例並套用共用忽略清單（排除 node_modules），
-	 * 串流逐筆解析並在達上限時中止，避免掃描整個目錄樹。
+	 * 以單一 glob 式涵蓋所有 pattern 慣例並套用共用忽略清單（排除 node_modules），
+	 * 串流逐筆解析並在取滿 limit 筆命中時中止，避免掃描整個目錄樹。
 	 */
 	for await (const entry of globAsyncGenerator(buildTestFileGlobPattern(), {
 		cwd: root,
@@ -238,13 +302,27 @@ async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTest
 
 		if (naming)
 		{
-			parsed.push(naming);
-			files.push(entry.path);
+			samples.push({ entry, naming });
 		}
 
-		if (files.length >= limit)
+		if (samples.length >= limit)
 		{
 			break;
+		}
+	}
+
+	const files: string[] = [];
+	const parsed: ITestFileNaming[] = [];
+
+	/**
+	 * 取樣完成後才判定編譯產物，使次數與清單只反映原始檔
+	 */
+	for (const { entry, naming } of samples)
+	{
+		if (!isCompiledArtifact(root, entry, naming.ext))
+		{
+			parsed.push(naming);
+			files.push(entry.path);
 		}
 	}
 
@@ -265,15 +343,15 @@ function buildSourceFileGlobPattern(): string
 }
 
 /**
- * 於指定套件根目錄 (Package Root) 取樣原始碼副檔名，判定邏輯與測試檔副檔名相同。
+ * 於指定套件根目錄 (Package Root) 取樣原始碼副檔名與檔案清單，判定邏輯與測試檔相同。
  */
-async function detectSourceFileExt(root: string, limit: number): Promise<string | null>
+async function detectSourceFileAt(root: string, limit: number): Promise<IWsPkgSourceFileDetectResult>
 {
-	const exts: string[] = [];
+	const samples: { entry: Entry; ext: string }[] = [];
 
 	/**
 	 * 排除測試、設定與產物路徑，使取樣只反映套件自有原始碼；
-	 * 串流取樣並在達上限時中止，避免掃描整個目錄樹。
+	 * 串流取樣並在取滿 limit 筆命中時中止，避免掃描整個目錄樹。
 	 */
 	for await (const entry of globAsyncGenerator(buildSourceFileGlobPattern(), {
 		cwd: root,
@@ -284,20 +362,40 @@ async function detectSourceFileExt(root: string, limit: number): Promise<string 
 
 		if (ext)
 		{
-			exts.push(ext);
+			samples.push({ entry, ext });
 		}
 
-		if (exts.length >= limit)
+		if (samples.length >= limit)
 		{
 			break;
 		}
 	}
 
-	return resolveFileExt(exts);
+	const files: string[] = [];
+	const exts: string[] = [];
+
+	/**
+	 * 取樣完成後才判定編譯產物，使次數與清單只反映原始檔
+	 */
+	for (const { entry, ext } of samples)
+	{
+		if (!isCompiledArtifact(root, entry, ext))
+		{
+			exts.push(ext);
+			files.push(entry.path);
+		}
+	}
+
+	return {
+		exists: exts.length > 0,
+		ext: resolveFileExt(exts),
+		files,
+	};
 }
 
 /**
- * 偵測指定路徑所屬套件群組的測試檔命名慣例、是否存在與原始碼副檔名。
+ * 偵測指定路徑所屬套件群組的測試檔（pattern 慣例、是否存在、檔案清單）
+ * 與原始碼（副檔名、是否存在、檔案清單）。
  *
  * findRootLazy 與 wsPkgListable 判定出子套件時逐 pkg 獨立取樣並各回傳一筆結果；
  * 未判定到子套件時退回單一目錄取樣，不區分 pkg（回傳單一元素陣列）。
@@ -321,8 +419,8 @@ export async function detectWsPkgTestFile(cwd: string,
 		return [{
 			pkgRoot: root,
 			name: null,
-			...await detectTestFileAt(root, limit),
-			sourceExt: await detectSourceFileExt(root, limit),
+			test: await detectTestFileAt(root, limit),
+			source: await detectSourceFileAt(root, limit),
 		}];
 	}
 
@@ -336,8 +434,8 @@ export async function detectWsPkgTestFile(cwd: string,
 		results.push({
 			pkgRoot: row.location,
 			name: row.name,
-			...await detectTestFileAt(row.location, limit),
-			sourceExt: await detectSourceFileExt(row.location, limit),
+			test: await detectTestFileAt(row.location, limit),
+			source: await detectSourceFileAt(row.location, limit),
 		});
 	}
 
