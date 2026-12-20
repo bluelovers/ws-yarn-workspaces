@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { findRootLazy } from '@yarn-tool/find-root';
 import { globStream, Entry } from 'fast-glob';
 import { wsPkgListable } from 'ws-pkg-list/lib/listable';
+import { ITSRecordWithNullFrom } from 'ts-type';
 
 /**
  * 以 objectMode 串流回傳 glob 命中 (Entry)，呼叫端可在達取樣上限時中止迭代。
@@ -89,7 +90,7 @@ interface IFileNameParts
 	/**
 	 * 副檔名（含前導點，如 .ts；宣告檔為 .d.ts）
 	 */
-	ext: string;
+	ext: (string & {});
 }
 
 /**
@@ -112,40 +113,24 @@ interface ITestFileNaming extends IFileNameParts
 	pattern: EnumTestFilePattern;
 }
 
-export interface IWsPkgTestFileDetectResult
-{
-	/**
-	 * 是否存在測試檔
-	 */
-	exists: boolean;
-	/**
-	 * 取樣中偵測到的檔名 pattern 慣例（依 EnumTestFilePattern 宣告序去重排列），無測試檔時為空陣列
-	 */
-	patterns: EnumTestFilePattern[];
-	/**
-	 * 測試檔副檔名（含前導點，如 .ts），取樣中無測試檔時為 null
-	 */
-	ext: string | null;
-	/**
-	 * 命中的測試檔原始檔相對路徑（相對於該次取樣根目錄，最多 WS_PKG_FILE_SEARCH_LIMIT 筆）
-	 */
-	files: string[];
-}
-
-export interface IWsPkgSourceFileDetectResult
+export interface IWsPkgSourceFileDetectResult extends ITSRecordWithNullFrom<IFileNameParts>
 {
 	/**
 	 * 是否存在原始檔
 	 */
 	exists: boolean;
 	/**
-	 * 原始碼副檔名（含前導點，如 .ts；宣告檔為 .d.ts），取樣中無原始檔時為 null
-	 */
-	ext: string | null;
-	/**
 	 * 命中的原始檔相對路徑（相對於該次取樣根目錄，最多 WS_PKG_FILE_SEARCH_LIMIT 筆）
 	 */
 	files: string[];
+}
+
+export interface IWsPkgTestFileDetectResult extends IWsPkgSourceFileDetectResult
+{
+	/**
+	 * 取樣中偵測到的檔名 pattern 慣例（依 EnumTestFilePattern 宣告序去重排列），無測試檔時為空陣列
+	 */
+	patterns: EnumTestFilePattern[];
 }
 
 export interface IWsPkgTestFileDetectPkgResult
@@ -347,6 +332,8 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	const samples: IFileSample<T>[] = [];
 	let processed = 0;
 
+	const maxProcessed = limit + 20;
+
 	const fn = (entry: Entry) => {
 		const value = parse(entry);
 		processed++;
@@ -357,12 +344,18 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 			samples.push(sample);
 			return sample
 		}
-	}
+	};
 
-	for await (const entry of globAsyncGenerator(pattern, {
+	const stop = () => {
+		return samples.length >= limit || processed >= maxProcessed;
+	};
+
+	const genTs = globAsyncGenerator(pattern, {
 		cwd: root,
 		ignore: ignore as string[],
-	}))
+	});
+
+	for await (const entry of genTs)
 	{
 		const sample = fn(entry);
 
@@ -371,7 +364,42 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 			yield sample;
 		}
 
-		if (samples.length >= limit || processed >= limit + 20)
+		if (stop())
+		{
+			break;
+		}
+	}
+
+	const genOther = globAsyncGenerator(pattern, {
+		cwd: root,
+		ignore: ignore as string[],
+	});
+
+	for await (const entry of genOther)
+	{
+		const sample = fn(entry);
+
+		if (sample)
+		{
+			yield sample;
+		}
+
+		if (stop())
+		{
+			break;
+		}
+	}
+
+	for await (const entry of genTs)
+	{
+		const sample = fn(entry);
+
+		if (sample)
+		{
+			yield sample;
+		}
+
+		if (stop())
 		{
 			break;
 		}
