@@ -8,7 +8,7 @@
 
 import pkgDir from 'pkg-dir';
 import { dirname, resolve } from 'upath2';
-import fg from '@bluelovers/fast-glob';
+import * as fg from 'fast-glob';
 import { getModulesDir } from './util';
 
 /**
@@ -31,7 +31,7 @@ export function findModulesPackagePathsCore(cwd: string, dir?: string)
 	 * 使用 fast-glob 同步搜尋所有 package.json 檔案
 	 * Use fast-glob to synchronously search for all package.json files
 	 */
-	let modules = fg.sync<string>([
+	let modules = fg.sync([
 			'@*/*/package.json',  /** 尋找 scoped packages（如 @types/node） / Find scoped packages (e.g. @types/node) */
 			'*/package.json',     /** 尋找一般 packages / Find regular packages */
 		], {

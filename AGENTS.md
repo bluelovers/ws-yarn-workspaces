@@ -42,3 +42,7 @@ import { hideBin } from 'yargs/helpers';
 
 const argv = setupToYargs(yargs(hideBin(process.argv))).argv;
 ```
+
+## 型別檢查：忽略 @bluelovers/fast-glob 的 `var default: typeof FastGlob;` 錯誤
+
+執行型別檢查 (Type Check) 時，`@bluelovers/fast-glob` 會產生 `var default: typeof FastGlob;` 相關錯誤。此錯誤源自該套件本身的型別定義 (`.d.ts`)，非專案代碼問題，一律忽略，不得為此修正或改動專案代碼。

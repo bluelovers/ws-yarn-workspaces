@@ -5,7 +5,7 @@
 import findWorkspaceRoot from 'find-yarn-workspace-root2/core';
 import { getConfig } from 'workspaces-config';
 import { join, dirname, relative } from "upath2";
-import fg from '@bluelovers/fast-glob';
+import * as fg from 'fast-glob';
 
 /**
  * 列出目前 Yarn Workspaces（工作區）內所有套件的資料夾路徑。
