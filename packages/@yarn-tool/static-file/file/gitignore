@@ -208,6 +208,7 @@ test-results/.last-run.json
 .codenomad
 .logs
 .agentbridge
+nul
 
 # whitelist exceptions · git only
 !test/tsconfig.json
