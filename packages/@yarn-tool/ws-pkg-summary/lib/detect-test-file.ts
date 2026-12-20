@@ -11,6 +11,7 @@ function globAsyncGenerator(...argv: Parameters<typeof globStream>): AsyncGenera
 	return globStream(argv[0], {
 		...argv[1],
 		objectMode: true,
+		unique: true,
 	}) as any
 }
 
@@ -344,9 +345,11 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 )
 {
 	const samples: IFileSample<T>[] = [];
+	let processed = 0;
 
 	const fn = (entry: Entry) => {
 		const value = parse(entry);
+		processed++;
 
 		if (value)
 		{
@@ -358,7 +361,7 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 
 	for await (const entry of globAsyncGenerator(pattern, {
 		cwd: root,
-		ignore: [...ignore],
+		ignore: ignore as string[],
 	}))
 	{
 		const sample = fn(entry);
@@ -368,13 +371,16 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 			yield sample;
 		}
 
-		if (samples.length >= limit)
+		if (samples.length >= limit || processed >= limit + 20)
 		{
 			break;
 		}
 	}
 }
 
+/**
+ * 串流取樣：以 glob 式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
+ */
 export async function collectFileSamples<T extends IFileNameParts>(root: string,
 	pattern: string,
 	ignore: readonly string[],
