@@ -15,6 +15,7 @@ import { EnumScriptsEntry } from '../../field/scripts';
 export function defaultPkgScripts()
 {
 	return {
+		"pretest": "node --run test:tsc:all --",
 		"test": EnumScriptsEntry.DEFAULT_TEST,
 		"coverage": "pnpm run test --coverage",
 		"test:jest": EnumScriptsEntry.JEST_TEST,
