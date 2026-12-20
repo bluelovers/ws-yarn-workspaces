@@ -51,6 +51,14 @@ test('detectSourceFileAt 取樣原始碼並排除編譯產物與宣告檔', asyn
 	const result = await detectSourceFileAt(fixtureRoot, WS_PKG_FILE_SEARCH_LIMIT);
 
 	/**
+	 * 三個應保留的檔案必須確實出現在取樣結果
+	 */
+	for (const file of ['index.ts', 'lib/util.js', 'standalone.d.ts'])
+	{
+		t.assert.ok(result.files.includes(file), `取樣結果應包含 ${file}`);
+	}
+
+	/**
 	 * index.d.ts 與 index.js 因同目錄存在 index.ts 而排除；
 	 * 無對應原始檔的 standalone.d.ts 與 lib/util.js 保留
 	 */

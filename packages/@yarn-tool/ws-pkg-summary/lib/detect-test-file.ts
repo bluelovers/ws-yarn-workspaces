@@ -54,7 +54,7 @@ export const WS_PKG_FILE_SEARCH_LIMIT = 20;
 /**
  * 取樣搜尋條件預期的副檔名 (Extension) 集合 (Enum)；
  * 宣告序即為候選副檔名的裁決序（.ts 最優先），
- * 宣告檔 (Declaration) 形式列於末尾、僅歸入 .ts 段而不參與裁決。
+ * 宣告檔 (Declaration) 形式列於末尾、歸入其餘段取樣而不參與裁決。
  */
 export enum EnumFileExt
 {
@@ -79,10 +79,10 @@ const WS_PKG_FILE_EXT_PRIORITY: readonly string[] = Object.values(EnumFileExt)
 	.filter(ext => ext !== EnumFileExt.dTs);
 
 /**
- * .ts 段副檔名的大括號展開主體（如 `ts,d.ts`），
- * 由 EnumFileExt 的語言副檔名與其宣告檔形式組成，供各式拼接複用。
+ * 其餘段列舉的副檔名：EnumFileExt 扣除純 .ts，宣告檔 .d.ts 隨之納入其餘段。
  */
-const WS_PKG_FILE_EXT_TS_BODY = [EnumFileExt.ts, EnumFileExt.dTs].map(ext => ext.slice(1)).join(',');
+const WS_PKG_FILE_EXT_OTHER: readonly string[] = Object.values(EnumFileExt)
+	.filter(ext => ext !== EnumFileExt.ts);
 
 /**
  * 第一階段 .ts 優先取樣的筆數上限；先取得足夠的 .ts 樣本再交棒其餘段。
@@ -207,32 +207,20 @@ export interface IWsPkgTestFileDetectPkgResult
 }
 
 /**
- * 取樣用 glob 式組 (Glob Pattern Set)：.ts 段與其餘段分開宣告，
- * 使取樣得以先掃 .ts、之後才掃其餘。
+ * 取樣用 glob 式組 (Glob Pattern Set)：純 .ts 段與其餘段分開宣告，
+ * 使取樣得以先掃純 .ts、之後才掃其餘；宣告檔 (.d.ts) 屬其餘段。
  */
 export interface IFileGlobPatterns
 {
 	/**
-	 * 僅命中 .ts 段的式；取樣優先段與接力段使用
+	 * 僅命中純 .ts 的式；取樣優先段與接力段使用，
+	 * 命中的宣告檔由呼叫端跳過
 	 */
 	ts: string;
 	/**
-	 * 其餘段式：以完整式搭配負向 pattern (Negative Pattern) 排除 .ts 段，
-	 * 兩段並集恆等於完整式
+	 * 其餘段式：涵蓋完整式扣除純 .ts 後的所有命中，宣告檔 .d.ts 在內
 	 */
 	other: string[];
-}
-
-/**
- * 以完整式為基準切出 .ts 段與其餘段；其餘段沿用完整式並負向排除 .ts 段，
- * 使切分不縮減完整式原本的比對範圍。
- */
-function splitGlobPatterns(base: string, ts: string): IFileGlobPatterns
-{
-	return {
-		ts,
-		other: [base, `!${ts}`],
-	};
 }
 
 /**
@@ -260,26 +248,34 @@ export function buildSourceFileGlobPattern(): string
 }
 
 /**
- * 組出測試檔的取樣式組：.ts 段以 pattern 慣例搭配 .ts 段副檔名，
- * 其餘段承接完整式扣除 .ts 段後的其餘副檔名。
+ * 組出測試檔的取樣式組：純 .ts 段以 pattern 慣例搭配 .ts 後綴，
+ * 其餘段沿用完整式並負向排除純 .ts；宣告檔 (.d.ts) 不匹配該負向式，
+ * 因此保留於其餘段。
  */
 function buildTestFileGlobPatterns(): IFileGlobPatterns
 {
 	const ts = buildBraceGlobPattern(
 		Object.values(EnumTestFilePattern),
-		`.{${WS_PKG_FILE_EXT_TS_BODY}}`,
+		`.${EnumFileExt.ts.slice(1)}`,
 	);
 
-	return splitGlobPatterns(buildTestFileGlobPattern(), ts);
+	return {
+		ts,
+		other: [buildTestFileGlobPattern(), `!${ts}`],
+	};
 }
 
 /**
- * 組出原始碼的取樣式組：切分方式與測試檔相同，
- * 差異僅在比對主體為候選副檔名集合而非 pattern 慣例。
+ * 組出原始碼的取樣式組：其餘段直接列舉除純 .ts 外的已知副檔名（含宣告檔 .d.ts）；
+ * 不以負向式切分是因為純 .ts 的式連宣告檔一併命中，
+ * 負向排除會把宣告檔一併推出其餘段。
  */
 function buildSourceFileGlobPatterns(): IFileGlobPatterns
 {
-	return splitGlobPatterns(buildSourceFileGlobPattern(), `**/*.{${WS_PKG_FILE_EXT_TS_BODY}}`);
+	return {
+		ts: `**/*${EnumFileExt.ts}`,
+		other: [buildBraceGlobPattern(WS_PKG_FILE_EXT_OTHER.map(ext => ext.slice(1)), '')],
+	};
 }
 
 /**
@@ -338,6 +334,15 @@ function parseSourceFileName(entry: Entry): IFileNameParts | null
 	const { ext } = splitFileName(entry.name);
 
 	return ext ? { ext } : null;
+}
+
+/**
+ * 判定命中是否為宣告檔 (.d.ts)；宣告檔由其餘段串流取樣，
+ * 純 .ts 段串流一律略過。
+ */
+function isDeclarationEntry(entry: Entry): boolean
+{
+	return splitFileName(entry.name).ext === EnumFileExt.dTs;
 }
 
 /**
@@ -424,7 +429,7 @@ export function resolveFileExt(exts: readonly IFileExt[]): IFileExt | null
 }
 
 /**
- * 串流取樣：依 .ts 段與其餘段的式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
+ * 串流取樣：依純 .ts 段與其餘段的式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
  *
  * 取樣依序推進三個階段：genTs 先取 WS_PKG_FILE_TS_FIRST_LIMIT 筆 .ts 樣本；
  * genOther 與 genTs 輪流各取一筆直到 stop()；最後由 genTs 接力至延伸上限。
@@ -488,9 +493,12 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	 * 以手動 next() 推進串流並回傳下一筆有效樣本；
 	 * 不以 for-await 迭代是因為 break 會關閉串流，使 genTs 無法於後續階段接力。
 	 *
-	 * 迴圈逐筆跳過解析失敗的命中，直到串流耗盡、取得樣本或 stop() 命中才回傳
+	 * 迴圈逐筆跳過解析失敗的命中，直到串流耗盡、取得樣本或 stop() 命中才回傳；
+	 * skip 判定為真的命中直接略過，不進入 fn 處理
 	 */
-	const pull = async (gen: AsyncIterator<Entry>): Promise<IPullSampleResult<T>> =>
+	const pull = async (gen: AsyncIterator<Entry>,
+		skip?: (entry: Entry) => boolean,
+	): Promise<IPullSampleResult<T>> =>
 	{
 		for (;;)
 		{
@@ -499,6 +507,15 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 			if (done)
 			{
 				return { sample: null, done: true };
+			}
+
+			/**
+			 * 被略過的命中不入 seen、不計 processed，
+			 * 仍可由另一段串流取到
+			 */
+			if (skip?.(value))
+			{
+				continue;
 			}
 
 			const sample = fn(value);
@@ -516,8 +533,15 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	};
 
 	/**
+	 * .ts 段串流的推進：宣告檔 (.d.ts) 交由其餘段取樣，
+	 * 於此略過且不入 seen、不計 processed
+	 */
+	const pullTs = (gen: AsyncIterator<Entry>) => pull(gen, isDeclarationEntry);
+
+	/**
 	 * .ts 段迭代器：三個階段共用同一實例與掃描進度，
-	 * 第一、二階段中斷後才能於第三階段原地接力
+	 * 第一、二階段中斷後才能於第三階段原地接力；
+	 * 推進時略過宣告檔 (.d.ts)，交由 genOther 取樣
 	 */
 	const genTs = globAsyncIterator(patterns.ts, {
 		cwd: root,
@@ -528,11 +552,12 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 
 	/**
 	 * 第一階段：genTs 優先取滿 WS_PKG_FILE_TS_FIRST_LIMIT 筆 .ts 樣本；
-	 * 解析失敗的命中不計入 taken，串流提前耗盡則以 tsDone 收束
+	 * 宣告檔 (.d.ts) 與解析失敗的命中皆不計入 taken，
+	 * 串流提前耗盡則以 tsDone 收束
 	 */
 	for (let taken = 0; taken < WS_PKG_FILE_TS_FIRST_LIMIT && !tsDone;)
 	{
-		const { sample, done } = await pull(genTs);
+		const { sample, done } = await pullTs(genTs);
 
 		tsDone = done;
 
@@ -549,7 +574,8 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	}
 
 	/**
-	 * 其餘段迭代器：於第二階段才建立，第一階段不啟動其餘段的掃描
+	 * 其餘段迭代器：於第二階段才建立，第一階段不啟動其餘段的掃描；
+	 * 宣告檔 (.d.ts) 與其餘副檔名皆由此段取樣
 	 */
 	const genOther = globAsyncIterator(patterns.other, {
 		cwd: root,
@@ -584,7 +610,7 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 
 		if (!tsDone)
 		{
-			const { sample, done } = await pull(genTs);
+			const { sample, done } = await pullTs(genTs);
 
 			tsDone = done;
 
@@ -607,7 +633,7 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	 */
 	while (!tsDone)
 	{
-		const { sample, done } = await pull(genTs);
+		const { sample, done } = await pullTs(genTs);
 
 		tsDone = done;
 
@@ -624,7 +650,7 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 }
 
 /**
- * 串流取樣：依 .ts 段與其餘段的式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
+ * 串流取樣：依純 .ts 段與其餘段的式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
  */
 export async function collectFileSamples<T extends IFileNameParts>(root: string,
 	patterns: IFileGlobPatterns,
