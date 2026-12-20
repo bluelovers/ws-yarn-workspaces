@@ -11,6 +11,7 @@ import { EnumScriptsEntry } from '../../field/scripts';
  * 適用於一般套件專案的常用測試與建構腳本
  */
 export declare function defaultPkgScripts(): {
+    pretest: string;
     test: EnumScriptsEntry;
     coverage: string;
     "test:jest": EnumScriptsEntry;
@@ -49,6 +50,7 @@ export declare function defaultPkgNotOldExists(): {
     "tsc:default": string;
     "test:tsd": string;
     "tsc:showConfig": EnumScriptsEntry;
+    pretest: string;
     test: EnumScriptsEntry;
     coverage: string;
     "test:jest": EnumScriptsEntry;

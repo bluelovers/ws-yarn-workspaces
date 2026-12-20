@@ -15,6 +15,7 @@ exports.defaultPkgNotOldExists = defaultPkgNotOldExists;
  */
 function defaultPkgScripts() {
     return {
+        "pretest": "node --run test:tsc:all --",
         "test": "node --run test:node --" /* EnumScriptsEntry.DEFAULT_TEST */,
         "coverage": "pnpm run test --coverage",
         "test:jest": "jest --passWithNoTests" /* EnumScriptsEntry.JEST_TEST */,

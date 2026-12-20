@@ -137,7 +137,7 @@ export declare class WorkspacesProject {
         bump?: IReleaseType;
         allowBranch?: import("@ts-type/package-dts/lib/types").IBranch[];
         conventionalCommits?: boolean;
-        changelogPreset?: string | "@bluelovers/conventional-changelog-bluelovers";
+        changelogPreset?: (string & {}) | "@bluelovers/conventional-changelog-bluelovers";
         exact?: boolean;
         createRelease?: "gitlab" | "github";
         noPrivate?: boolean;
@@ -146,7 +146,7 @@ export declare class WorkspacesProject {
         bump?: IReleaseType;
         allowBranch?: import("@ts-type/package-dts/lib/types").IBranch[];
         conventionalCommits?: boolean;
-        changelogPreset?: string | "@bluelovers/conventional-changelog-bluelovers";
+        changelogPreset?: (string & {}) | "@bluelovers/conventional-changelog-bluelovers";
         exact?: boolean;
         createRelease?: "gitlab" | "github";
         noPrivate?: boolean;
@@ -154,20 +154,7 @@ export declare class WorkspacesProject {
         [k: string]: unknown;
         allowBranch?: string | string[];
         message?: string;
-    }, import("ts-type").ITSKeyofBothSame<{
-        [k: string]: unknown;
-        allowBranch?: string | string[];
-        message?: string;
-    }, {
-        concurrency?: number;
-        bump?: IReleaseType;
-        allowBranch?: import("@ts-type/package-dts/lib/types").IBranch[];
-        conventionalCommits?: boolean;
-        changelogPreset?: string | "@bluelovers/conventional-changelog-bluelovers";
-        exact?: boolean;
-        createRelease?: "gitlab" | "github";
-        noPrivate?: boolean;
-    }>> & import("ts-type").ITSPickBothDiff<{
+    }, never> & import("ts-type").ITSPickBothDiff<{
         [k: string]: unknown;
         ignoreChanges?: string | string[];
         message?: string;
@@ -193,20 +180,7 @@ export declare class WorkspacesProject {
         [k: string]: unknown;
         ignoreChanges?: string | string[];
         message?: string;
-    }, import("ts-type").ITSKeyofBothSame<{
-        [k: string]: unknown;
-        ignoreChanges?: string | string[];
-        message?: string;
-    }, {
-        concurrency?: number;
-        bump?: IReleaseType;
-        conventionalCommits?: boolean;
-        conventionalGraduate?: boolean;
-        distTag?: import("@ts-type/package-dts/package-json").IPackageJsonTag;
-        npmClient?: import("@ts-type/package-dts/lerna-json").INpmClient;
-        allowBranch?: import("@ts-type/package-dts/lib/types").IBranch[];
-        noPrivate?: boolean;
-    }>>, {
+    }, never>, {
         changelogPreset: import("@ts-type/package-dts/lerna-json").ILernaJsonCommand["version"]["changelogPreset"];
         conventionalGraduate: import("@ts-type/package-dts/lerna-json").ILernaJsonCommand["publish"]["conventionalGraduate"];
         bump: IReleaseType;
