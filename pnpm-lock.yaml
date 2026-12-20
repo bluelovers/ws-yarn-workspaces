@@ -389,8 +389,8 @@ importers:
   packages/@yarn-tool/find-root:
     dependencies:
       '@ts-type/package-dts':
-        specifier: ^3.0.24
-        version: 3.0.24(ts-toolbelt@9.6.0)
+        specifier: ^3.0.25
+        version: 3.0.25(ts-toolbelt@9.6.0)
       err-code:
         specifier: ^3.0.1
         version: 3.0.1
@@ -877,6 +877,9 @@ importers:
       '@bluelovers/fast-glob':
         specifier: ^3.0.4
         version: 3.0.4
+      fast-glob:
+        specifier: ^3.3.3
+        version: 3.3.3
       find-yarn-workspace-root2:
         specifier: ^1.2.61
         version: link:../../find-yarn-workspace-root2
@@ -2573,6 +2576,9 @@ importers:
       array-hyper-unique:
         specifier: ^2.1.10
         version: 2.1.10(ts-toolbelt@9.6.0)
+      fast-glob:
+        specifier: ^3.3.3
+        version: 3.3.3
       find-yarn-workspace-root2:
         specifier: ^1.2.61
         version: link:../find-yarn-workspace-root2
@@ -3466,6 +3472,9 @@ packages:
 
   '@ts-type/package-dts@3.0.24':
     resolution: {integrity: sha512-Qz/faLhf/gJNBoM7rbF1dn/aNVIBAVtJYbdOy2HSLGrJt+1PKK0shVFwH7WrCwIPb919EW52Vm0QE0qC1TfoAg==}
+
+  '@ts-type/package-dts@3.0.25':
+    resolution: {integrity: sha512-qvJeSPWVF6e+YdjUN/gh5s2aSR8QgjYY7o5LxlldClONQaLABWEvR5ONffutN2rygnnkAjGlNn9gqL6db3XaVQ==}
 
   '@tsconfig/node10@1.0.13':
     resolution: {integrity: sha512-gcLdvR9HO1ZJBypsOGqaP6TFEzb6vIta0KSTLt9NAQ6pXQO3cRgSVyCN6pzYqI9DlJgY71XKO0dpDhCf08b3pg==}
@@ -8950,6 +8959,14 @@ snapshots:
     transitivePeerDependencies:
       - ts-toolbelt
 
+  '@ts-type/package-dts@3.0.25(ts-toolbelt@9.6.0)':
+    dependencies:
+      '@types/semver': 7.8.0
+      ts-type: 3.0.29(ts-toolbelt@9.6.0)
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - ts-toolbelt
+
   '@tsconfig/node10@1.0.13': {}
 
   '@tsconfig/node12@1.0.11': {}
@@ -9337,7 +9354,7 @@ snapshots:
 
   '@yarn-tool/find-root@2.0.25(ts-toolbelt@9.6.0)':
     dependencies:
-      '@ts-type/package-dts': 3.0.24(ts-toolbelt@9.6.0)
+      '@ts-type/package-dts': 3.0.25(ts-toolbelt@9.6.0)
       err-code: 3.0.1
       find-yarn-workspace-root2: 1.2.55(ts-toolbelt@9.6.0)
       path-is-same: 1.0.34(ts-toolbelt@9.6.0)
@@ -9372,7 +9389,7 @@ snapshots:
 
   '@yarn-tool/require-resolve@4.0.20(ts-toolbelt@9.6.0)':
     dependencies:
-      '@ts-type/package-dts': 3.0.24(ts-toolbelt@9.6.0)
+      '@ts-type/package-dts': 3.0.25(ts-toolbelt@9.6.0)
       '@yarn-tool/get-paths-by-type': 2.0.30(ts-toolbelt@9.6.0)
       pkg-dir: 5.0.0
       tslib: 2.8.1
@@ -9394,7 +9411,7 @@ snapshots:
 
   '@yarn-tool/table@2.0.31(@types/bluebird@3.5.42)(@types/node@26.6.12)(debug@4.4.3(supports-color@8.1.1))(ts-toolbelt@9.6.0)':
     dependencies:
-      '@ts-type/package-dts': 3.0.24(ts-toolbelt@9.6.0)
+      '@ts-type/package-dts': 3.0.25(ts-toolbelt@9.6.0)
       '@yarn-tool/semver-diff': 2.0.30(@types/bluebird@3.5.42)(@types/node@26.6.12)(debug@4.4.3(supports-color@8.1.1))(ts-toolbelt@9.6.0)
       cli-table3: 0.6.5
       tslib: 2.8.1

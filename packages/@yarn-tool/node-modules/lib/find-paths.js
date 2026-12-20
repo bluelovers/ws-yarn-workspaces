@@ -12,7 +12,7 @@ exports.findModulesPackagePaths = findModulesPackagePaths;
 const tslib_1 = require("tslib");
 const pkg_dir_1 = tslib_1.__importDefault(require("pkg-dir"));
 const upath2_1 = require("upath2");
-const fast_glob_1 = tslib_1.__importDefault(require("@bluelovers/fast-glob"));
+const fg = tslib_1.__importStar(require("fast-glob"));
 const util_1 = require("./util");
 /**
  * 核心模組路徑尋找函數
@@ -32,7 +32,7 @@ function findModulesPackagePathsCore(cwd, dir) {
      * 使用 fast-glob 同步搜尋所有 package.json 檔案
      * Use fast-glob to synchronously search for all package.json files
      */
-    let modules = fast_glob_1.default.sync([
+    let modules = fg.sync([
         '@*/*/package.json', /** 尋找 scoped packages（如 @types/node） / Find scoped packages (e.g. @types/node) */
         '*/package.json', /** 尋找一般 packages / Find regular packages */
     ], {
