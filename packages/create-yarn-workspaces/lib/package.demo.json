@@ -9,6 +9,6 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
     "@yarn-tool/require-resolve": "^4.0.21",
-    "@yarn-tool/ws-find-up-paths": "^1.0.37"
+    "@yarn-tool/ws-find-up-paths": "^1.0.38"
   }
 }

@@ -36,6 +36,7 @@
   },
   "scripts": {
     "coverage": "pnpm run test -- --coverage",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "jest --passWithNoTests",
     "test:jest:coverage": "pnpm run test:jest -- --coverage",
