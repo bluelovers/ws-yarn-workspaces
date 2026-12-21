@@ -36,4 +36,5 @@ declare namespace findWorkspacePackageJson {
     var _a: typeof findWorkspacePackageJson;
     export { _a as default };
 }
-export = findWorkspacePackageJson;
+export { findWorkspacePackageJson, findWorkspacePackageJson as findPkg };
+export default findWorkspacePackageJson;

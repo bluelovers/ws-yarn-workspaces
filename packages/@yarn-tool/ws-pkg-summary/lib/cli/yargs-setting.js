@@ -12,6 +12,32 @@ function setupToYargs(yargs) {
         type: 'boolean',
         default: false,
         describe: 'print results as JSON instead of a human-readable report',
+    })
+        .option('workspaces', {
+        alias: ['workspace', 'w', 'W'],
+        type: 'boolean',
+        default: false,
+        describe: 'scan every package of the workspace instead of the nearest package',
+    })
+        .option('cwdFirst', {
+        alias: 'cwd-first',
+        type: 'boolean',
+        default: false,
+        describe: 'use cwd directly as the sampling root',
+    })
+        .option('deep', {
+        type: 'number',
+        describe: 'limit the directory depth of glob sampling',
+    })
+        .option('maxResults', {
+        alias: 'max-results',
+        type: 'number',
+        describe: 'limit the number of packages to report',
+    })
+        .option('startFrom', {
+        alias: 'start-from',
+        type: 'number',
+        describe: 'skip the first N packages before reporting',
     });
     return _return;
 }

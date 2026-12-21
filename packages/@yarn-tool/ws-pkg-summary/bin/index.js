@@ -13,11 +13,11 @@ const argv = (0, yargs_setting_1.setupToYargs)((0, yargs_1.default)((0, helpers_
  * 偵測失敗（如路徑不存在）時印出帶前綴的錯誤訊息，
  * 避免未處理的 Promise 拒絕與裸 Error 堆疊。
  */
-(0, detect_test_file_1.detectWsPkgTestFile)(argv.cwd)
-    .then(results => {
+(0, detect_test_file_1.detectWsPkgTestFile)(argv.cwd, argv)
+    .then(result => {
     console.log(argv.json
-        ? JSON.stringify(results, null, 2)
-        : (0, format_result_1.formatWsPkgTestFileResult)(results));
+        ? JSON.stringify(result, null, 2)
+        : (0, format_result_1.formatWsPkgTestFileResult)(result));
 })
     .catch((error) => console.error(`ws-pkg-summary: ${error.message}`));
 //# sourceMappingURL=index.js.map

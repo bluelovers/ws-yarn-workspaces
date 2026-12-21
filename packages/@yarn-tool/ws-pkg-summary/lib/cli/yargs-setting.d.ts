@@ -7,4 +7,14 @@ export declare function setupToYargs<T>(yargs: Argv<T>): IYargsSync<Argv<T & {
     cwd: string;
 } & {
     json: boolean;
+} & {
+    workspaces: boolean;
+} & {
+    cwdFirst: boolean;
+} & {
+    deep: number;
+} & {
+    maxResults: number;
+} & {
+    startFrom: number;
 }>>;

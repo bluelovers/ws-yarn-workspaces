@@ -1,0 +1,81 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.WS_PKG_SOURCE_FILE_IGNORE = exports.WS_PKG_FILE_IGNORE_NODE_MODULES = exports.WS_PKG_FILE_TS_FIRST_LIMIT = exports.WS_PKG_FILE_EXT_OTHER = exports.WS_PKG_FILE_EXT_PRIORITY = exports.EnumFileExt = exports.WS_PKG_FILE_SEARCH_LIMIT = exports.EnumTestFilePattern = void 0;
+/**
+ * 測試檔名 pattern 慣例的有限集合 (Enum)，同時是 glob 比對式與分類判定的單一來源 (SSoT)；宣告順序即為結果陣列的排列序。
+ */
+var EnumTestFilePattern;
+(function (EnumTestFilePattern) {
+    /** a.test.ts */
+    EnumTestFilePattern["test"] = "test";
+    /** a.spec.ts */
+    EnumTestFilePattern["spec"] = "spec";
+    /** a.node-test.ts */
+    EnumTestFilePattern["nodeTest"] = "node-test";
+    /** a.node-spec.ts */
+    EnumTestFilePattern["nodeSpec"] = "node-spec";
+    /** a.test-d.ts */
+    EnumTestFilePattern["testD"] = "test-d";
+})(EnumTestFilePattern || (exports.EnumTestFilePattern = EnumTestFilePattern = {}));
+/**
+ * 單一 pkg 單次取樣的檔案數量上限（測試檔與原始碼共用）；
+ * 樣本過大只會增加 I/O 與雜訊，20 筆已足夠判定命名慣例。
+ */
+exports.WS_PKG_FILE_SEARCH_LIMIT = 20;
+/**
+ * 取樣搜尋條件預期的副檔名 (Extension) 集合 (Enum)；
+ * 宣告序即為候選副檔名的裁決序（.ts 最優先），
+ * 宣告檔 (Declaration) 形式列於末尾、歸入其餘段取樣而不參與裁決。
+ */
+var EnumFileExt;
+(function (EnumFileExt) {
+    EnumFileExt["ts"] = ".ts";
+    EnumFileExt["mts"] = ".mts";
+    EnumFileExt["cts"] = ".cts";
+    EnumFileExt["tsx"] = ".tsx";
+    EnumFileExt["js"] = ".js";
+    EnumFileExt["mjs"] = ".mjs";
+    EnumFileExt["cjs"] = ".cjs";
+    /**
+     * 宣告檔形式；同 basename 存在語言副檔名原始檔時即為編譯產物
+     */
+    EnumFileExt["dTs"] = ".d.ts";
+})(EnumFileExt || (exports.EnumFileExt = EnumFileExt = {}));
+/**
+ * 副檔名 (Extension) 優先序：出現次數相同時的裁決序，未知副檔名排最後；
+ * 取自 EnumFileExt 宣告序，宣告檔形式不列入候選。
+ */
+exports.WS_PKG_FILE_EXT_PRIORITY = Object.values(EnumFileExt)
+    .filter(ext => ext !== EnumFileExt.dTs);
+/**
+ * 其餘段列舉的副檔名：EnumFileExt 扣除純 .ts，宣告檔 .d.ts 隨之納入其餘段。
+ */
+exports.WS_PKG_FILE_EXT_OTHER = Object.values(EnumFileExt)
+    .filter(ext => ext !== EnumFileExt.ts);
+/**
+ * 第一階段 .ts 優先取樣的筆數上限；先取得足夠的 .ts 樣本再交棒其餘段。
+ */
+exports.WS_PKG_FILE_TS_FIRST_LIMIT = 5;
+/**
+ * 兩類取樣皆排除 node_modules，避免相依套件的檔案污染該 pkg 的判定。
+ */
+exports.WS_PKG_FILE_IGNORE_NODE_MODULES = ['**/node_modules/**'];
+/**
+ * 原始碼取樣排除的路徑：測試目錄、設定檔與建置產物，使取樣只反映套件自有原始碼。
+ * 宣告檔不在 glob 階段排除，交由 isCompiledArtifact 判定。
+ */
+exports.WS_PKG_SOURCE_FILE_IGNORE = [
+    '**/__root*',
+    '**/__root*/**',
+    '**/test/**',
+    '**/__test__/**',
+    '**/tests/**',
+    '**/__tests__/**',
+    '**/*.config.*',
+    '**/*rc.*',
+    '**/dist/**',
+    '**/out/**',
+    '**/output/**',
+    '**/coverage/**',
+];
+//# sourceMappingURL=const.js.map

@@ -24,7 +24,8 @@ const _defaultCopyStaticFiles = [
      */
     ['tsconfig.json', 'file/tsconfig.json.tpl'],
     ['tsconfig.json.tpl', 'file/tsconfig.json.tpl'],
-    ['test/tsconfig.json.tpl', 'file/test/tsconfig.json.tpl', 'test/tsconfig.json'],
+    ['test/tsconfig.json', 'file/test/tsconfig.json.tpl', 'test/tsconfig.json.tpl'],
+    ['test/tsconfig.json.tpl', 'file/test/tsconfig.json.tpl'],
     ['tsconfig.esm.json.tpl', 'file/tsconfig.esm.json.tpl', 'tsconfig.esm.json'],
     ['tsconfig.tsdx.json.tpl', 'file/tsconfig.tsdx.json.tpl', 'tsconfig.tsdx.json'],
     /**
@@ -66,6 +67,9 @@ const _defaultCopyStaticFiles = [
          * 測試固定檔案
          */
         'fixtures/.gitkeep',
+        'benchmark/.gitkeep',
+        'benchmark/benchmark-mitata.ts.tpl',
+        'test-helper/.gitkeep',
     ].map(file => [
         `test/${file}`,
         `file/test/${file}`

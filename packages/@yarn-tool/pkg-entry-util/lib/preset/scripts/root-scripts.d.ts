@@ -40,6 +40,7 @@ export declare function defaultRootScripts(): {
     "ws:fix-all": string;
     "ws:fix-all:addStaticFiles": string;
     "ws:fix-all:resetStaticFiles": string;
+    pretest: string;
     test: EnumScriptsEntry;
     coverage: string;
     "test:jest": EnumScriptsEntry;

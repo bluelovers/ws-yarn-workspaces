@@ -10,6 +10,9 @@
  *
  * @packageDocumentation
  */
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.findWorkspacePackageJson = findWorkspacePackageJson;
+exports.findPkg = findWorkspacePackageJson;
 /**
  * Created by user on 2018/5/14/014.
  */
@@ -69,5 +72,5 @@ function findWorkspacePackageJson(cwd) {
  */
 findWorkspacePackageJson.findPkg = findWorkspacePackageJson;
 findWorkspacePackageJson.default = findWorkspacePackageJson;
-module.exports = findWorkspacePackageJson;
+exports.default = findWorkspacePackageJson;
 //# sourceMappingURL=index.js.map
