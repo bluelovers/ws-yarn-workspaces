@@ -2,7 +2,13 @@ import { globStream, Entry, Options } from 'fast-glob';
 import { WS_PKG_FILE_TS_FIRST_LIMIT } from './const';
 import { isDeclarationEntry } from './parse-file-name';
 import { isCompiledArtifact } from './resolve-file';
-import { IFileSample, IFileNameParts, IPullSampleResult, ICollectFileSamplesOptions } from './types';
+import {
+	IFileSample,
+	ICollectFileSamplesOptions,
+	ISinglePatternSampleOptions,
+	IFileNameParts,
+	IPullSampleResult,
+} from './types';
 
 /**
  * 以 objectMode 串流取得 glob 命中 (Entry) 的迭代器 (Iterator)，
@@ -263,6 +269,49 @@ export async function collectFileSamples<T extends IFileNameParts>(
 {
 	const gen = collectFileSamplesGenerator(options);
 	return [...await arrayfromAsync(gen)].sort((a, b) => a.entry.path.localeCompare(b.entry.path));
+}
+
+/**
+ * 以單一 glob 式取樣：用於不需分段優先序的場景（如一般語言偵測），
+ * 逐筆收集前 limit 筆有效命中即止，同樣以 deep 限制目錄深度。
+ */
+export async function collectFileSamplesByPattern<T extends IFileNameParts>(
+	options: ISinglePatternSampleOptions<T>,
+): Promise<IFileSample<T>[]>
+{
+	const { root, pattern, ignore, limit, parse, deep } = options;
+
+	const samples: IFileSample<T>[] = [];
+
+	const gen = globAsyncIterator(pattern, {
+		cwd: root,
+		ignore: ignore as string[],
+		...(deep == null ? {} : { deep }),
+	});
+
+	for (;;)
+	{
+		const { value: entry, done } = await gen.next();
+
+		if (done)
+		{
+			break;
+		}
+
+		const parsed = parse(entry);
+
+		if (parsed)
+		{
+			samples.push({ entry, value: parsed });
+		}
+
+		if (samples.length >= limit)
+		{
+			break;
+		}
+	}
+
+	return samples.sort((a, b) => a.entry.path.localeCompare(b.entry.path));
 }
 
 /**

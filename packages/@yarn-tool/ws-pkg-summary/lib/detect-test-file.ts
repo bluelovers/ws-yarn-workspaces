@@ -6,17 +6,25 @@ import { wsPkgListable } from 'ws-pkg-list/lib/listable';
 import { IListableRow } from 'ws-pkg-list/lib/types';
 import type { IWsPkgSummaryArgvPartial } from './cli/yargs-setting';
 import {
+	EnumFileExt,
+	EnumLangFileExt,
+	EnumTestFilePattern,
 	WS_PKG_FILE_IGNORE_NODE_MODULES,
 	WS_PKG_FILE_SEARCH_LIMIT,
 	WS_PKG_SOURCE_FILE_IGNORE,
 } from './const';
-import { collectFileSamples, pickOriginalSamples } from './collect-file-samples';
-import { buildSourceFileGlobPatterns, buildTestFileGlobPatterns } from './glob-pattern';
+import { collectFileSamples, collectFileSamplesByPattern, pickOriginalSamples } from './collect-file-samples';
+import {
+	buildLangFileGlobPattern,
+	buildSourceFileGlobPatterns,
+	buildTestFileGlobPatterns,
+} from './glob-pattern';
 import { parseSourceFileName, parseTestFileName } from './parse-file-name';
 import { readManifestName } from './read-manifest';
 import { resolveFileExt, resolveTestFilePatterns } from './resolve-file';
 import {
 	IFileSamplingOptions,
+	ILangFileDetectResult,
 	IWsPkgSourceFileDetectResult,
 	IWsPkgTestFileDetectPkgResult,
 	IWsPkgTestFileDetectResult,
@@ -127,7 +135,55 @@ async function detectSingleDirAt(root: string,
 		manifestLocation,
 		test: await detectTestFileAt(root, options),
 		source: await detectSourceFileAt(root, options),
+		languages: await detectLangFileAt(root, options),
 	};
+}
+
+/**
+ * 於指定套件根目錄 (Package Root) 取樣一般語言／腳本檔案，
+ * 依 EnumLangFileExt 宣告序分組回傳各語言取樣到的檔案；無則回傳空陣列。
+ */
+export async function detectLangFileAt(root: string,
+	options: IFileSamplingOptions,
+): Promise<ILangFileDetectResult[]>
+{
+	const { limit, deep } = options;
+
+	const samples = await collectFileSamplesByPattern({
+		root,
+		pattern: buildLangFileGlobPattern(),
+		ignore: [...WS_PKG_FILE_IGNORE_NODE_MODULES, ...WS_PKG_SOURCE_FILE_IGNORE],
+		limit,
+		parse: parseSourceFileName,
+		deep,
+	});
+
+	const byExt = new Map<string, string[]>();
+
+	for (const { entry, value } of samples)
+	{
+		const files = byExt.get(value.ext) ?? [];
+
+		files.push(entry.path);
+		byExt.set(value.ext, files);
+	}
+
+	/**
+	 * 依 EnumLangFileExt 宣告序輸出；取樣到但不屬該集合的副檔名略過
+	 */
+	const results: ILangFileDetectResult[] = [];
+
+	for (const ext of Object.values(EnumLangFileExt))
+	{
+		const files = byExt.get(ext);
+
+		if (files)
+		{
+			results.push({ ext, files });
+		}
+	}
+
+	return results;
 }
 
 /**
@@ -230,6 +286,7 @@ export async function detectWsPkgTestFile(cwd: string,
 				manifestLocation: row.manifestLocation,
 				test: await detectTestFileAt(row.location, sampleOptions),
 				source: await detectSourceFileAt(row.location, sampleOptions),
+				languages: await detectLangFileAt(row.location, sampleOptions),
 			});
 		}
 	}

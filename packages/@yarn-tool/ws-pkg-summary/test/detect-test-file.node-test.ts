@@ -150,7 +150,7 @@ test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: T
 	t.assert.ok(result.rootData?.root);
 
 	/**
-	 * 每筆結果皆具備套件 manifest 路徑與分組後的 test / source 欄位、原始檔清單
+	 * 每筆結果皆具備套件 manifest 路徑、分組後的 test / source / languages 欄位與原始檔清單
 	 */
 	for (const row of results)
 	{
@@ -160,6 +160,7 @@ test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: T
 		t.assert.ok(Array.isArray(row.test.patterns));
 		t.assert.ok(Array.isArray(row.test.files));
 		t.assert.ok(Array.isArray(row.source.files));
+		t.assert.ok(Array.isArray(row.languages));
 	}
 
 	const pkg = results.find(({ name }) => name === '@yarn-tool/ws-pkg-summary');

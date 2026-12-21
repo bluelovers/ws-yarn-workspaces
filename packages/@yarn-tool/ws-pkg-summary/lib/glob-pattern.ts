@@ -1,5 +1,6 @@
 import {
 	EnumFileExt,
+	EnumLangFileExt,
 	EnumTestFilePattern,
 	WS_PKG_FILE_EXT_OTHER,
 	WS_PKG_FILE_EXT_PRIORITY,
@@ -59,4 +60,13 @@ export function buildSourceFileGlobPatterns(): IFileGlobPatterns
 		ts: `**/*${EnumFileExt.ts}`,
 		other: [buildBraceGlobPattern(WS_PKG_FILE_EXT_OTHER.map(ext => ext.slice(1)), '')],
 	};
+}
+
+/**
+ * 組出涵蓋所有一般語言副檔名的單一 glob 式，
+ * 候選集合取自 EnumLangFileExt（單一來源）。
+ */
+export function buildLangFileGlobPattern(): string
+{
+	return buildBraceGlobPattern(Object.values(EnumLangFileExt).map(ext => ext.slice(1)), '');
 }

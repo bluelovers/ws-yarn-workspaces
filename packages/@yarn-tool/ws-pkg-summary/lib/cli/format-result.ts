@@ -4,6 +4,7 @@ import {
 	IWsPkgSourceFileDetectResult,
 	IWsPkgTestFileDetectPkgResult,
 	IWsPkgSummaryDetectResult,
+	ILangFileDetectResult,
 } from '../types';
 import { readPkgCliEntry } from './read-pkg-entry';
 
@@ -63,7 +64,7 @@ function formatFiles(files: readonly string[]): string[]
 }
 
 /**
- * 將 scripts 與 bin 排為鍵值清單；無可用項目時只回傳 none 行。
+ * 將 scripts、bin 與 languages 排為鍵值清單；無可用項目時只回傳 none 行。
  */
 function formatPairs(key: string, pairs: readonly (readonly [string, string])[]): string[]
 {
@@ -79,13 +80,63 @@ function formatPairs(key: string, pairs: readonly (readonly [string, string])[])
 }
 
 /**
+ * 將各語言檔案輪流攤平為「副檔名: 檔案」對：
+ * 不依語言成段排序，避免單一語言的檔案佔滿顯示上限而遮蔽其他語言。
+ */
+function interleaveLangFiles(languages: readonly ILangFileDetectResult[]): [string, string][]
+{
+	const queues = languages.map(({ ext, files }) =>
+		files.map((file): [string, string] => [ext, file]),
+	);
+
+	const pairs: [string, string][] = [];
+
+	while (queues.some(queue => queue.length > 0))
+	{
+		for (const queue of queues)
+		{
+			const pair = queue.shift();
+
+			if (pair)
+			{
+				pairs.push(pair);
+			}
+		}
+	}
+
+	return pairs;
+}
+
+/**
+ * 將語言檔案排為鍵值清單：全段共用檔案顯示上限（不按語言各自截斷），
+ * 被隱藏者以摘要行收尾並附上其副檔名清單；無語言時回傳 none 行。
+ */
+function formatLangFiles(languages: readonly ILangFileDetectResult[]): string[]
+{
+	const pairs = interleaveLangFiles(languages);
+
+	const lines = formatPairs('languages', pairs.slice(0, WS_PKG_CLI_FILE_DISPLAY_LIMIT));
+
+	const hidden = pairs.slice(WS_PKG_CLI_FILE_DISPLAY_LIMIT);
+
+	if (hidden.length)
+	{
+		const exts = [...new Set(hidden.map(([ext]) => ext))].join(', ');
+
+		lines.push(`    ... and ${hidden.length} more (${exts})`);
+	}
+
+	return lines;
+}
+
+/**
  * 將單一 pkg 的偵測結果與 entry 欄位排為 CLI 報告的一節；
  * 標題取 package name，無 name（單一目錄取樣）時改用取樣根目錄，
  * 故該情況不再重複列出 root 行。
  */
 function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 {
-	const { root, name, manifestLocation, test, source } = result;
+	const { root, name, manifestLocation, test, source, languages } = result;
 
 	const entry = readPkgCliEntry(manifestLocation);
 
@@ -103,6 +154,7 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 		...formatFiles(test.files),
 		`  source: ${formatSection(source)}`,
 		...formatFiles(source.files),
+		...formatLangFiles(languages),
 	);
 
 	return lines.join('\n');
