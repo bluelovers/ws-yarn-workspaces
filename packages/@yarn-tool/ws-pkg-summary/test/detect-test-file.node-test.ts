@@ -16,6 +16,8 @@ import {
 import { buildSourceFileGlobPattern, buildTestFileGlobPattern } from '../lib/glob-pattern';
 import { parseTestFileName, splitFileName } from '../lib/parse-file-name';
 import { isCompiledArtifact, resolveFileExt, resolveTestFilePatterns } from '../lib/resolve-file';
+import path from 'upath2';
+import { __TEST_FIXTURES } from './__root';
 
 /**
  * 快照直接取原始結果，環境差異（絕對路徑）交由 serializer 的逐節點 hook
@@ -40,7 +42,7 @@ const filesPlaceholder = '<files>';
 const placeholderVolatileFilesHook: ISerializeHookFn = (value, key) =>
 	key === 'files'
 		? { newValue: filesPlaceholder }
-		: normalizePathHook(value);
+		: normalizePathHook(value, key);
 
 const snapshotOptions = createSnapshotStringify({
 	hooks: normalizePathHook,
@@ -53,7 +55,7 @@ const workspaceSnapshotOptions = createSnapshotStringify({
 /**
  * 測試用固定結構 (Fixture) 根目錄：涵蓋原始檔、編譯產物、宣告檔與應被排除的目錄
  */
-const fixtureRoot = `${__ROOT_WS}/packages/@yarn-tool/ws-pkg-summary/test/fixtures/detect-test-file`;
+const fixtureRoot = path.join(__TEST_FIXTURES, 'detect-test-file');
 
 test('detectTestFileAt 取樣測試檔並排除編譯產物', async (t: TestContext) =>
 {

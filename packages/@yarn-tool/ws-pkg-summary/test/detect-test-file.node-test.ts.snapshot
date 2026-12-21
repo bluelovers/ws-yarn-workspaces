@@ -35,10 +35,7 @@ exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
   "test": {
     "exists": true,
     "patterns": [
-      "test",
-      "spec",
-      "node-test",
-      "test-d"
+      "node-test"
     ],
     "ext": ".ts",
     "files": "<files>"
