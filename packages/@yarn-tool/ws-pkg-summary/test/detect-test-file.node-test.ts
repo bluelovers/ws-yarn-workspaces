@@ -5,6 +5,7 @@ import { __ROOT_WS } from '../../../../__root_ws';
 import { _normalizePathForSnapshot } from '../../../../test/lib/normalizePathForSnapshot';
 import {
 	EnumFileExt,
+	EnumTestFileConfig,
 	EnumTestFilePattern,
 	WS_PKG_FILE_SEARCH_LIMIT,
 } from '../lib/const';
@@ -13,7 +14,11 @@ import {
 	detectTestFileAt,
 	detectWsPkgTestFile,
 } from '../lib/detect-test-file';
-import { buildSourceFileGlobPattern, buildTestFileGlobPattern } from '../lib/glob-pattern';
+import {
+	buildSourceFileGlobPattern,
+	buildTestConfigFileGlobPatterns,
+	buildTestFileGlobPattern,
+} from '../lib/glob-pattern';
 import { parseTestFileName, splitFileName } from '../lib/parse-file-name';
 import { isCompiledArtifact, resolveFileExt, resolveTestFilePatterns } from '../lib/resolve-file';
 import path from 'upath2';
@@ -62,7 +67,7 @@ test('detectTestFileAt 取樣測試檔並排除編譯產物', async (t: TestCont
 	const result = await detectTestFileAt(fixtureRoot, { limit: WS_PKG_FILE_SEARCH_LIMIT });
 
 	/**
-	 * 三種命名慣例皆判定為存在，取樣到的副檔名為 .ts
+	 * 三種命名慣例與測試設定檔 (Test Config) 皆判定為存在，取樣到的副檔名為 .ts
 	 */
 	t.assert.equal(result.exists, true);
 	t.assert.equal(result.ext, EnumFileExt.ts);
@@ -70,12 +75,13 @@ test('detectTestFileAt 取樣測試檔並排除編譯產物', async (t: TestCont
 		EnumTestFilePattern.test,
 		EnumTestFilePattern.spec,
 		EnumTestFilePattern.testD,
+		EnumTestFileConfig.playwrightConfig,
 	]);
 
 	/**
-	 * 三份 .ts 測試檔必須在取樣結果中
+	 * 三份 .ts 測試檔與測試設定檔必須在取樣結果中
 	 */
-	for (const file of ['test/bar.test.ts', 'test/foo.spec.ts', 'test/types.test-d.ts'])
+	for (const file of ['test/bar.test.ts', 'test/foo.spec.ts', 'test/types.test-d.ts', 'playwright.config.ts'])
 	{
 		t.assert.ok(result.files.includes(file), `取樣結果應包含 ${file}`);
 	}
@@ -102,6 +108,11 @@ test('detectSourceFileAt 取樣原始碼並排除編譯產物與宣告檔', asyn
 	{
 		t.assert.ok(result.files.includes(file), `取樣結果應包含 ${file}`);
 	}
+
+	/**
+	 * 測試設定檔 (Test Config) 屬測試段，不列入原始碼取樣
+	 */
+	t.assert.ok(!result.files.includes('playwright.config.ts'), '取樣結果應排除 playwright.config.ts');
 
 	/**
 	 * index.d.ts 與 index.js 因同目錄存在 index.ts 而排除；
@@ -198,28 +209,44 @@ test('splitFileName 拆解副檔名，宣告檔合併為單一副檔名', (t: Te
 	t.assert.equal(splitFileName('README').ext, null);
 });
 
-test('parseTestFileName 判定檔名中綴是否屬已知 pattern 慣例', (t: TestContext) =>
+test('parseTestFileName 判定中綴 pattern 慣例與測試設定檔 basename', (t: TestContext) =>
 {
 	const parse = (name: string) => parseTestFileName({ name } as unknown as Entry);
 
 	t.assert.deepEqual(parse('a.test.ts'), { pattern: EnumTestFilePattern.test, ext: '.ts' });
 	t.assert.deepEqual(parse('a.node-spec.ts'), { pattern: EnumTestFilePattern.nodeSpec, ext: '.ts' });
 	t.assert.deepEqual(parse('a.test-d.ts'), { pattern: EnumTestFilePattern.testD, ext: '.ts' });
+
+	/**
+	 * 測試設定檔 (Test Config) 無中綴 pattern，改以完整 basename 判定
+	 */
+	t.assert.deepEqual(parse('playwright.config.ts'), {
+		pattern: EnumTestFileConfig.playwrightConfig,
+		ext: '.ts',
+	});
+
 	t.assert.equal(parse('a.unknown.ts'), null);
 	t.assert.equal(parse('a.ts'), null);
+
+	/**
+	 * 設定檔 basename 不符者不因含 config 字樣而誤判
+	 */
+	t.assert.equal(parse('vite.config.ts'), null);
 });
 
-test('resolveTestFilePatterns 去重後依 EnumTestFilePattern 宣告序回傳', (t: TestContext) =>
+test('resolveTestFilePatterns 去重後依各 Enum 宣告序分段回傳', (t: TestContext) =>
 {
 	const resolved = resolveTestFilePatterns([
 		{ pattern: EnumTestFilePattern.spec, ext: '.ts' },
 		{ pattern: EnumTestFilePattern.test, ext: '.js' },
+		{ pattern: EnumTestFileConfig.playwrightConfig, ext: '.ts' },
 		{ pattern: EnumTestFilePattern.spec, ext: '.ts' },
 	]);
 
 	t.assert.deepEqual(resolved, [
 		EnumTestFilePattern.test,
 		EnumTestFilePattern.spec,
+		EnumTestFileConfig.playwrightConfig,
 	]);
 });
 
@@ -265,4 +292,9 @@ test('glob 比對式由單一來源展開', (t: TestContext) =>
 {
 	t.assert.equal(buildTestFileGlobPattern(), '**/*.{test,spec,node-test,node-spec,test-d}.*');
 	t.assert.equal(buildSourceFileGlobPattern(), '**/*.{ts,mts,cts,tsx,js,mjs,cjs}');
+
+	/**
+	 * 測試設定檔 (Test Config) 以完整 basename 比對，不併入中綴 pattern 的大括號式
+	 */
+	t.assert.deepEqual(buildTestConfigFileGlobPatterns(), ['**/playwright.config.*']);
 });

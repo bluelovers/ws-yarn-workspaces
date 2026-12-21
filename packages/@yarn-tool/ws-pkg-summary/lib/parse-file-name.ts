@@ -1,5 +1,5 @@
 import { Entry } from 'fast-glob';
-import { EnumFileExt, EnumTestFilePattern } from './const';
+import { EnumFileExt, EnumTestFileConfig, EnumTestFilePattern } from './const';
 import { IFileExt, IFileNameParts, ITestFileNaming } from './types';
 
 /**
@@ -25,8 +25,10 @@ export function splitFileName(name: string): { segments: string[]; ext: IFileExt
 }
 
 /**
- * 以檔名拆解測試檔為 pattern 慣例與副檔名；
- * 檔名須具備 名稱.中綴.副檔名 三段且中綴屬已知慣例，否則回傳 null。
+ * 以檔名拆解測試檔為命名慣例與副檔名：
+ * 先以 名稱.中綴.副檔名 三段的中綴比對已知 pattern 慣例；
+ * 中綴不符者改以完整 basename 比對測試設定檔 (Test Config)
+ * （如 playwright.config.ts → playwright.config），皆不符時回傳 null。
  */
 export function parseTestFileNameByName(name: string): ITestFileNaming | null
 {
@@ -39,15 +41,19 @@ export function parseTestFileNameByName(name: string): ITestFileNaming | null
 
 	const pattern = segments[segments.length - 2] as EnumTestFilePattern;
 
-	if (!Object.values(EnumTestFilePattern).includes(pattern))
+	if (Object.values(EnumTestFilePattern).includes(pattern))
 	{
-		return null;
+		return {
+			pattern,
+			ext,
+		};
 	}
 
-	return {
-		pattern,
-		ext,
-	};
+	const base = segments.slice(0, -1).join('.');
+
+	const config = Object.values(EnumTestFileConfig).find(value => value === base);
+
+	return config ? { pattern: config, ext } : null;
 }
 
 /**

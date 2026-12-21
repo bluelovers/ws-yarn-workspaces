@@ -1,12 +1,12 @@
 import { pathIsSame } from 'path-is-same';
 import path from 'upath2';
-import { EnumTestFilePattern } from '../const';
 import { parseTestFileNameByName, splitFileName } from '../parse-file-name';
 import {
 	IWsPkgSourceFileDetectResult,
 	IWsPkgTestFileDetectPkgResult,
 	IWsPkgSummaryDetectResult,
 	ILangFileDetectResult,
+	ITestFileNaming,
 } from '../types';
 import { readPkgCliEntry } from './read-pkg-entry';
 
@@ -23,10 +23,10 @@ const WS_PKG_CLI_SAMPLE_NOTE = 'Note: files are a quick detection sample, not th
 
 /**
  * 排出任一偵測段落的摘要：不存在時回傳 none found，
- * 存在時列出檔案數與副檔名，test 段再附加 pattern 慣例。
+ * 存在時列出檔案數與副檔名，test 段再附加命名慣例。
  */
 function formatSection(section: IWsPkgSourceFileDetectResult,
-	patterns?: readonly EnumTestFilePattern[],
+	patterns?: readonly ITestFileNaming['pattern'][],
 ): string
 {
 	if (!section.exists)
@@ -148,7 +148,7 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 
 	/**
 	 * 隱藏檔案的分類標籤由檔名拆解得出，與取樣時的解析同一實作：
-	 * test 標註所屬 pattern 慣例，source 標註副檔名
+	 * test 標註所屬命名慣例（中綴 pattern 或測試設定檔 basename），source 標註副檔名
 	 */
 	const testHiddenLabel = (file: string) =>
 		parseTestFileNameByName(path.basename(file))?.pattern ?? 'unknown';

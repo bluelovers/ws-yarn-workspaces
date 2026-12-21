@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { Entry } from 'fast-glob';
-import { EnumFileExt, EnumTestFilePattern, WS_PKG_FILE_EXT_PRIORITY } from './const';
+import { EnumFileExt, EnumTestFileConfig, EnumTestFilePattern, WS_PKG_FILE_EXT_PRIORITY } from './const';
 import { IFileExt, ITestFileNaming } from './types';
 
 /**
@@ -35,14 +35,18 @@ export function isCompiledArtifact(root: string, entry: Entry, ext: IFileExt): b
 }
 
 /**
- * 收集取樣中出現過的 pattern 慣例並依 EnumTestFilePattern 宣告序去重排列；
+ * 收集取樣中出現過的命名慣例並去重：中綴 pattern 慣例依 EnumTestFilePattern 宣告序、
+ * 測試設定檔 (Test Config) 依 EnumTestFileConfig 宣告序，兩類前後分段排列；
  * 多種慣例並存時全部回傳，交由呼叫端自行裁決。
  */
-export function resolveTestFilePatterns(parsed: readonly ITestFileNaming[]): EnumTestFilePattern[]
+export function resolveTestFilePatterns(parsed: readonly ITestFileNaming[]): ITestFileNaming['pattern'][]
 {
 	const detected = new Set(parsed.map(({ pattern }) => pattern));
 
-	return Object.values(EnumTestFilePattern).filter(pattern => detected.has(pattern));
+	return [
+		...Object.values(EnumTestFilePattern).filter(pattern => detected.has(pattern)),
+		...Object.values(EnumTestFileConfig).filter(pattern => detected.has(pattern)),
+	];
 }
 
 /**

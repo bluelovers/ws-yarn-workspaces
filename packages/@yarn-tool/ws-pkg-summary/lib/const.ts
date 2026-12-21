@@ -16,6 +16,17 @@ export enum EnumTestFilePattern
 }
 
 /**
+ * 測試設定檔 (Test Config) 的完整 basename 集合 (Enum)：
+ * 此類檔案不以中綴 (Infix) 命名，卻屬測試相關檔案而納入測試檔偵測；
+ * 宣告序即為偵測結果的排列序，同時是 glob 比對式與分類判定的單一來源 (SSoT)。
+ */
+export enum EnumTestFileConfig
+{
+	/** playwright.config.ts */
+	playwrightConfig = 'playwright.config',
+}
+
+/**
  * 單一 pkg 單次取樣的檔案數量上限（測試檔與原始碼共用）；
  * 樣本過大只會增加 I/O 與雜訊，20 筆已足夠判定命名慣例。
  */

@@ -96,7 +96,7 @@ results: showing ( 0 to 10 ) of 108 ( start-from 0, display 10 )
 hint: use --workspaces to scan all packages of this workspace
 ```
 
-- `test` — detected test file naming conventions (`test`, `spec`, `node-test`, `node-spec`, `test-d`) and the sampled test files.
+- `test` — detected test file naming conventions (`test`, `spec`, `node-test`, `node-spec`, `test-d`) and test framework configs (`playwright.config`), plus the sampled test files.
 - `source` — sampled source files and the resolved extension.
 - `languages` — common non-JS/TS script files (`.py`, `.rs`, `.ps1`, `.bat`, `.php`, …).
 - `scripts` / `bin` — read from the package manifest, omitted when empty.
