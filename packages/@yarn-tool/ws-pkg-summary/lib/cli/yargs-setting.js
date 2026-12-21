@@ -7,6 +7,11 @@ function setupToYargs(yargs) {
         type: 'string',
         default: process.cwd(),
         describe: 'directory of the package to detect test files',
+    })
+        .option('json', {
+        type: 'boolean',
+        default: false,
+        describe: 'print results as JSON instead of a human-readable report',
     });
     return _return;
 }

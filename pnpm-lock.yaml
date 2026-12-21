@@ -1698,12 +1698,18 @@ importers:
 
   packages/@yarn-tool/ws-pkg-summary:
     dependencies:
+      '@bluelovers/fs-json':
+        specifier: ^1.0.22
+        version: 1.0.22
       '@clack/prompts':
         specifier: ^1.9.0
         version: 1.9.0
       '@yarn-tool/find-root':
         specifier: ^2.0.39
         version: link:../find-root
+      '@yarn-tool/pkg-entry-util':
+        specifier: ^3.0.45
+        version: link:../pkg-entry-util
       '@yarn-tool/table':
         specifier: ^2.0.32
         version: link:../table

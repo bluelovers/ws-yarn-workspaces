@@ -5,4 +5,6 @@ export type IWsPkgSummaryArgv = ITSOmitIndexSignatures<IUnpackYargsSync<ReturnTy
 export type IWsPkgSummaryArgvPartial = Partial<IWsPkgSummaryArgv>;
 export declare function setupToYargs<T>(yargs: Argv<T>): IYargsSync<Argv<T & {
     cwd: string;
+} & {
+    json: boolean;
 }>>;
