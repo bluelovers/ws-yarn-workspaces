@@ -66,6 +66,7 @@ export declare const sortOrder: readonly [
 	"nodemonConfig",
 	"browserify",
 	"babel",
+	"typescript",
 	"browserslist",
 	"xo",
 	"prettier",
