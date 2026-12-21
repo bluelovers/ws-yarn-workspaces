@@ -83,9 +83,9 @@ function formatPairs(key: string, pairs: readonly (readonly [string, string])[])
  */
 function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 {
-	const { pkgRoot, name, test, source } = result;
+	const { pkgRoot, name, manifestLocation, test, source } = result;
 
-	const entry = readPkgCliEntry(pkgRoot);
+	const entry = readPkgCliEntry(manifestLocation);
 
 	const lines = [name ?? pkgRoot];
 

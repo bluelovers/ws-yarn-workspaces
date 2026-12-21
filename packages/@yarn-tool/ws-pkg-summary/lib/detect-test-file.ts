@@ -198,6 +198,11 @@ export interface IWsPkgTestFileDetectPkgResult
 	 */
 	name: string | null;
 	/**
+	 * 該 pkg 的 package.json 路徑 (Manifest Location)，由套件清單 (Package List) 提供；
+	 * 未判定到子套件而走單一目錄取樣時為 null
+	 */
+	manifestLocation: string | null;
+	/**
 	 * 測試檔偵測結果
 	 */
 	test: IWsPkgTestFileDetectResult;
@@ -745,6 +750,7 @@ export async function detectWsPkgTestFile(cwd: string,
 		return [{
 			pkgRoot: root,
 			name: null,
+			manifestLocation: null,
 			test: await detectTestFileAt(root, limit),
 			source: await detectSourceFileAt(root, limit),
 		}];
@@ -760,6 +766,7 @@ export async function detectWsPkgTestFile(cwd: string,
 		results.push({
 			pkgRoot: row.location,
 			name: row.name,
+			manifestLocation: row.manifestLocation,
 			test: await detectTestFileAt(row.location, limit),
 			source: await detectSourceFileAt(row.location, limit),
 		});

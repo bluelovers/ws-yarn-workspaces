@@ -117,10 +117,11 @@ test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: T
 	t.assert.ok(results.length > 0);
 
 	/**
-	 * 每筆結果皆具備分組後的 test / source 欄位與原始檔清單
+	 * 每筆結果皆具備套件 manifest 路徑與分組後的 test / source 欄位、原始檔清單
 	 */
 	for (const row of results)
 	{
+		t.assert.equal(typeof row.manifestLocation, 'string');
 		t.assert.equal(typeof row.test.exists, 'boolean');
 		t.assert.equal(typeof row.source.exists, 'boolean');
 		t.assert.ok(Array.isArray(row.test.patterns));

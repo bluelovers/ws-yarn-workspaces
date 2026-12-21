@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import { readJSONSync } from '@bluelovers/fs-json';
 import { isDummyEchoMaybeOrEmpty } from '@yarn-tool/pkg-entry-util/lib/util/scripts/dummy';
 
@@ -37,12 +36,17 @@ export interface IPkgCliEntry
 }
 
 /**
- * 讀取指定套件根目錄 (Package Root) 的 package.json，取出 CLI 報告要用的 scripts 與 bin；
- * 檔案不存在或內容非法時視為沒有該等欄位。
+ * 讀取指定套件的 package.json（路徑取自 manifestLocation），取出 CLI 報告要用的 scripts 與 bin；
+ * 未取得 manifest 路徑或檔案無法讀取時視為沒有該等欄位。
  */
-export function readPkgCliEntry(pkgRoot: string): IPkgCliEntry
+export function readPkgCliEntry(manifestLocation: string | null): IPkgCliEntry
 {
-	const pkg = readPackageJson(pkgRoot);
+	if (!manifestLocation)
+	{
+		return { scripts: [], bin: [] };
+	}
+
+	const pkg = readPackageJson(manifestLocation);
 
 	return {
 		scripts: pickScripts(pkg['scripts']),
@@ -51,13 +55,13 @@ export function readPkgCliEntry(pkgRoot: string): IPkgCliEntry
 }
 
 /**
- * 讀取 package.json 物件；檔案不存在、解析失敗或非物件內容時回傳空物件。
+ * 讀取 package.json 物件；路徑為空、檔案不存在、解析失敗或非物件內容時回傳空物件。
  */
-function readPackageJson(pkgRoot: string): Record<string, unknown>
+function readPackageJson(manifestLocation: string): Record<string, unknown>
 {
 	try
 	{
-		const parsed: unknown = readJSONSync(join(pkgRoot, 'package.json'));
+		const parsed: unknown = readJSONSync(manifestLocation);
 
 		return parsed && typeof parsed === 'object' ? parsed as Record<string, unknown> : {};
 	}
