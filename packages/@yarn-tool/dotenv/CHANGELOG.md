@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.28](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/dotenv@3.0.27...@yarn-tool/dotenv@3.0.28) (2026-12-21)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([2a7a25f](https://github.com/bluelovers/ws-yarn-workspaces/commit/2a7a25fdc8c73e77c7a26a4f397955a27050d4b2))
+
+
 ## [3.0.27](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/dotenv@3.0.26...@yarn-tool/dotenv@3.0.27) (2026-12-20)
 
 

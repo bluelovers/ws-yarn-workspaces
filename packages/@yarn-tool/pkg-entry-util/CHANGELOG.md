@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.46](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.45...@yarn-tool/pkg-entry-util@3.0.46) (2026-12-21)
+
+
+
+### 🛠　Build System
+
+* update build ([65c943b](https://github.com/bluelovers/ws-yarn-workspaces/commit/65c943b340e0f6bdf33ac9c81a1391e1fb711cf2))
+
+
+### 🔖　Miscellaneous
+
+* . ([2a7a25f](https://github.com/bluelovers/ws-yarn-workspaces/commit/2a7a25fdc8c73e77c7a26a4f397955a27050d4b2))
+
+
 ## [3.0.45](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-entry-util@3.0.44...@yarn-tool/pkg-entry-util@3.0.45) (2026-12-20)
 
 

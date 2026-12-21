@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.44](https://github.com/bluelovers/ws-yarn-workspaces/compare/env-run-path@2.0.43...env-run-path@2.0.44) (2026-12-21)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([2a7a25f](https://github.com/bluelovers/ws-yarn-workspaces/commit/2a7a25fdc8c73e77c7a26a4f397955a27050d4b2))
+
+
 ## [2.0.43](https://github.com/bluelovers/ws-yarn-workspaces/compare/env-run-path@2.0.42...env-run-path@2.0.43) (2026-12-20)
 
 

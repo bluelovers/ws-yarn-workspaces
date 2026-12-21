@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.25](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-deps-add@3.0.24...@yarn-tool/pkg-deps-add@3.0.25) (2026-12-21)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([2a7a25f](https://github.com/bluelovers/ws-yarn-workspaces/commit/2a7a25fdc8c73e77c7a26a4f397955a27050d4b2))
+
+
 ## [3.0.24](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-deps-add@3.0.23...@yarn-tool/pkg-deps-add@3.0.24) (2026-12-20)
 
 

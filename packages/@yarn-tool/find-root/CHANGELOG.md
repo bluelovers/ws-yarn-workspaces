@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.40](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/find-root@2.0.39...@yarn-tool/find-root@2.0.40) (2026-12-21)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([2a7a25f](https://github.com/bluelovers/ws-yarn-workspaces/commit/2a7a25fdc8c73e77c7a26a4f397955a27050d4b2))
+
+
 ## [2.0.39](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/find-root@2.0.38...@yarn-tool/find-root@2.0.39) (2026-12-20)
 
 **Note:** Version bump only for package @yarn-tool/find-root

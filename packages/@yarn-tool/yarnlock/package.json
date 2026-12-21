@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/yarnlock",
-  "version": "3.0.28",
+  "version": "3.0.29",
   "description": "util for yarn.lock",
   "keywords": [
     "data deduplication",
@@ -59,7 +59,7 @@
   "dependencies": {
     "@ts-type/package-dts": "^3.0.25",
     "@yarn-tool/detect-yarnlock-version": "^2.0.21",
-    "@yarn-tool/find-root": "^2.0.39",
+    "@yarn-tool/find-root": "^2.0.40",
     "@yarn-tool/table": "^2.0.32",
     "@yarn-tool/yarnlock-dedupe": "^2.0.22",
     "@yarn-tool/yarnlock-diff": "^3.0.23",

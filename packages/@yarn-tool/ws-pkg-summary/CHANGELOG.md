@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.4](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.3...@yarn-tool/ws-pkg-summary@1.0.4) (2026-12-21)
+
+
+
+### 🛠　Build System
+
+* update build ([65c943b](https://github.com/bluelovers/ws-yarn-workspaces/commit/65c943b340e0f6bdf33ac9c81a1391e1fb711cf2))
+
+
 ## [1.0.3](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.2...@yarn-tool/ws-pkg-summary@1.0.3) (2026-12-21)
 
 

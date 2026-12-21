@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.56](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.55...@yarn-tool/static-file@3.0.56) (2026-12-21)
+
+
+
+### 🚨　Tests
+
+* **static-file:** 新增效能測試模板與相關測試目錄結構 ([1b9fdef](https://github.com/bluelovers/ws-yarn-workspaces/commit/1b9fdefec82ae3660d22bb7f3e04ce9c6d33d220))
+
+
+### 🛠　Build System
+
+* update build ([65c943b](https://github.com/bluelovers/ws-yarn-workspaces/commit/65c943b340e0f6bdf33ac9c81a1391e1fb711cf2))
+
+
+### ♻️　Chores
+
+* update ignore files ([ce66571](https://github.com/bluelovers/ws-yarn-workspaces/commit/ce66571b115a3e4d08581c2800acf055251e2d55))
+
+
+### 🔖　Miscellaneous
+
+* . ([2a7a25f](https://github.com/bluelovers/ws-yarn-workspaces/commit/2a7a25fdc8c73e77c7a26a4f397955a27050d4b2))
+
+
 ## [3.0.55](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.54...@yarn-tool/static-file@3.0.55) (2026-12-20)
 
 **Note:** Version bump only for package @yarn-tool/static-file

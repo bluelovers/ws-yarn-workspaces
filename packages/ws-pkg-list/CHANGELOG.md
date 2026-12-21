@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.29](https://github.com/bluelovers/ws-yarn-workspaces/compare/ws-pkg-list@3.0.28...ws-pkg-list@3.0.29) (2026-12-21)
+
+**Note:** Version bump only for package ws-pkg-list
+
+
+
+
+
 ## [3.0.28](https://github.com/bluelovers/ws-yarn-workspaces/compare/ws-pkg-list@3.0.27...ws-pkg-list@3.0.28) (2026-12-21)
 
 **Note:** Version bump only for package ws-pkg-list
