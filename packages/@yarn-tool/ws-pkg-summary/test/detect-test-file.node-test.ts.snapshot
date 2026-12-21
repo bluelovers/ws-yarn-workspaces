@@ -31,6 +31,7 @@ exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
 {
   "pkgRoot": "<ws-yarn-workspaces>/packages/@yarn-tool/ws-pkg-summary",
   "name": "@yarn-tool/ws-pkg-summary",
+  "manifestLocation": "<ws-yarn-workspaces>/packages/@yarn-tool/ws-pkg-summary/package.json",
   "test": {
     "exists": true,
     "patterns": [
@@ -40,23 +41,12 @@ exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
       "test-d"
     ],
     "ext": ".ts",
-    "files": [
-      "test/detect-test-file.node-test.ts",
-      "test/fixtures/detect-test-file/test/bar.test.ts",
-      "test/fixtures/detect-test-file/test/foo.spec.ts",
-      "test/fixtures/detect-test-file/test/types.test-d.ts"
-    ]
+    "files": "<files>"
   },
   "source": {
     "exists": true,
     "ext": ".ts",
-    "files": [
-      "bin/index.ts",
-      "index.ts",
-      "lib/cli/format-result.ts",
-      "lib/cli/yargs-setting.ts",
-      "lib/detect-test-file.ts"
-    ]
+    "files": "<files>"
   }
 }
 `;

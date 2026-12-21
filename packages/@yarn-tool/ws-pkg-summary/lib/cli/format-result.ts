@@ -1,8 +1,5 @@
-import {
-	EnumTestFilePattern,
-	IWsPkgSourceFileDetectResult,
-	IWsPkgTestFileDetectPkgResult,
-} from '../detect-test-file';
+import { EnumTestFilePattern } from '../const';
+import { IWsPkgSourceFileDetectResult, IWsPkgTestFileDetectPkgResult } from '../types';
 import { readPkgCliEntry } from './read-pkg-entry';
 
 /**

@@ -1,0 +1,274 @@
+import { globStream, Entry } from 'fast-glob';
+import { WS_PKG_FILE_TS_FIRST_LIMIT } from './const';
+import { isDeclarationEntry } from './parse-file-name';
+import { isCompiledArtifact } from './resolve-file';
+import { IFileGlobPatterns, IFileNameParts, IFileSample, IPullSampleResult } from './types';
+
+/**
+ * 以 objectMode 串流取得 glob 命中 (Entry) 的迭代器 (Iterator)，
+ * 呼叫端可以 next() 逐筆推進並在達取樣上限時中止迭代。
+ */
+function globAsyncIterator(...argv: Parameters<typeof globStream>): AsyncIterator<Entry>
+{
+	const stream = globStream(argv[0], {
+		...argv[1],
+		objectMode: true,
+		unique: true,
+	}) as any;
+
+	return stream[Symbol.asyncIterator]();
+}
+
+export async function arrayfromAsync<T>(asyncIterable: AsyncIterable<T>): Promise<T[]>
+{
+	const result: T[] = [];
+	for await (const element of asyncIterable) {
+		result.push(element);
+	}
+	return result;
+}
+
+/**
+ * 串流取樣：依純 .ts 段與其餘段的式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
+ *
+ * 取樣依序推進三個階段：genTs 先取 WS_PKG_FILE_TS_FIRST_LIMIT 筆 .ts 樣本；
+ * genOther 與 genTs 輪流各取一筆直到 stop()；最後由 genTs 接力至延伸上限。
+ */
+export async function* collectFileSamplesGenerator<T extends IFileNameParts>(root: string,
+	patterns: IFileGlobPatterns,
+	ignore: readonly string[],
+	limit: number,
+	parse: (entry: Entry) => T | null,
+)
+{
+	/**
+	 * 取樣的兩道預算：samples 以有效樣本數計，取滿 limit 即停；
+	 * processed 以已推進的命中數計（含解析失敗），樣本稀少時仍能收尾
+	 */
+	const samples: IFileSample<T>[] = [];
+	let processed = 0;
+
+	/**
+	 * processed 的延伸上限；第三階段放寬至此，使 .ts 樣本不足時仍有掃描餘裕
+	 */
+	const maxProcessed = limit + 20;
+	/**
+	 * 同一路徑僅處理一次：patterns 由呼叫端給定，兩段式若有重疊命中，
+	 * 不重複計入預算也不重複回傳樣本
+	 */
+	const seen = new Set<string>();
+
+	/**
+	 * 處理單筆命中：解析成功即收進 samples 並回傳樣本供 yield；
+	 * 解析失敗仍計入 processed，作為預算消耗但不產生樣本
+	 */
+	const fn = (entry: Entry) => {
+		if (seen.has(entry.path))
+		{
+			return;
+		}
+
+		seen.add(entry.path);
+
+		const value = parse(entry);
+		processed++;
+
+		if (value)
+		{
+			const sample: IFileSample<T> = { entry, value };
+			samples.push(sample);
+			return sample
+		}
+	};
+
+	/**
+	 * 中止判定：樣本達 limit 即滿額；尚未滿額時改以 processed 達上限收尾；
+	 * extend 只放寬 processed 的上限，樣本滿額條件不受影響
+	 */
+	const stop = (extend?: boolean) => {
+		return samples.length >= limit || processed >= (extend ? maxProcessed : limit);
+	};
+
+	/**
+	 * 以手動 next() 推進串流並回傳下一筆有效樣本；
+	 * 不以 for-await 迭代是因為 break 會關閉串流，使 genTs 無法於後續階段接力。
+	 *
+	 * 迴圈逐筆跳過解析失敗的命中，直到串流耗盡、取得樣本或 stop() 命中才回傳；
+	 * skip 判定為真的命中直接略過，不進入 fn 處理
+	 */
+	const pull = async (gen: AsyncIterator<Entry>,
+		skip?: (entry: Entry) => boolean,
+	): Promise<IPullSampleResult<T>> =>
+	{
+		for (;;)
+		{
+			const { value, done } = await gen.next();
+
+			if (done)
+			{
+				return { sample: null, done: true };
+			}
+
+			/**
+			 * 被略過的命中不入 seen、不計 processed，
+			 * 仍可由另一段串流取到
+			 */
+			if (skip?.(value))
+			{
+				continue;
+			}
+
+			const sample = fn(value);
+
+			if (sample)
+			{
+				return { sample, done: false };
+			}
+
+			if (stop())
+			{
+				return { sample: null, done: false };
+			}
+		}
+	};
+
+	/**
+	 * .ts 段串流的推進：宣告檔 (.d.ts) 交由其餘段取樣，
+	 * 於此略過且不入 seen、不計 processed
+	 */
+	const pullTs = (gen: AsyncIterator<Entry>) => pull(gen, isDeclarationEntry);
+
+	/**
+	 * .ts 段迭代器：三個階段共用同一實例與掃描進度，
+	 * 第一、二階段中斷後才能於第三階段原地接力；
+	 * 推進時略過宣告檔 (.d.ts)，交由 genOther 取樣
+	 */
+	const genTs = globAsyncIterator(patterns.ts, {
+		cwd: root,
+		ignore: ignore as string[],
+	});
+
+	let tsDone = false;
+
+	/**
+	 * 第一階段：genTs 優先取滿 WS_PKG_FILE_TS_FIRST_LIMIT 筆 .ts 樣本；
+	 * 宣告檔 (.d.ts) 與解析失敗的命中皆不計入 taken，
+	 * 串流提前耗盡則以 tsDone 收束
+	 */
+	for (let taken = 0; taken < WS_PKG_FILE_TS_FIRST_LIMIT && !tsDone;)
+	{
+		const { sample, done } = await pullTs(genTs);
+
+		tsDone = done;
+
+		if (sample)
+		{
+			yield sample;
+			taken++;
+		}
+
+		if (stop())
+		{
+			break;
+		}
+	}
+
+	/**
+	 * 其餘段迭代器：於第二階段才建立，第一階段不啟動其餘段的掃描；
+	 * 宣告檔 (.d.ts) 與其餘副檔名皆由此段取樣
+	 */
+	const genOther = globAsyncIterator(patterns.other, {
+		cwd: root,
+		ignore: ignore as string[],
+	});
+
+	let otherDone = false;
+
+	/**
+	 * 第二階段：每輪固定先取 genOther、再取 genTs，直到 stop()；
+	 * 迴圈條件與各側守衛只在自身未耗盡時推進，
+	 * 使單側先耗盡時由另一側承接，交替不因此中斷
+	 */
+	while (!otherDone || !tsDone)
+	{
+		if (!otherDone)
+		{
+			const { sample, done } = await pull(genOther);
+
+			otherDone = done;
+
+			if (sample)
+			{
+				yield sample;
+			}
+
+			if (stop())
+			{
+				break;
+			}
+		}
+
+		if (!tsDone)
+		{
+			const { sample, done } = await pullTs(genTs);
+
+			tsDone = done;
+
+			if (sample)
+			{
+				yield sample;
+			}
+
+			if (stop())
+			{
+				break;
+			}
+		}
+	}
+
+	/**
+	 * 第三階段：由 genTs 接力掃描至延伸上限 (Extended Limit)，補足 .ts 樣本；
+	 * genTs 已於前兩階段耗盡時以 tsDone 直接跳過，
+	 * stop(true) 放寬的預算只會推進 .ts 段的命中
+	 */
+	while (!tsDone)
+	{
+		const { sample, done } = await pullTs(genTs);
+
+		tsDone = done;
+
+		if (sample)
+		{
+			yield sample;
+		}
+
+		if (stop(true))
+		{
+			break;
+		}
+	}
+}
+
+/**
+ * 串流取樣：依純 .ts 段與其餘段的式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
+ */
+export async function collectFileSamples<T extends IFileNameParts>(root: string,
+	patterns: IFileGlobPatterns,
+	ignore: readonly string[],
+	limit: number,
+	parse: (entry: Entry) => T | null,
+)
+{
+	const gen = collectFileSamplesGenerator(root, patterns, ignore, limit, parse);
+	return [...await arrayfromAsync(gen)].sort((a, b) => a.entry.path.localeCompare(b.entry.path));
+}
+
+/**
+ * 取樣完成後過濾編譯產物，使次數與清單只反映原始檔。
+ */
+export function pickOriginalSamples<T extends IFileNameParts>(root: string,
+	samples: readonly IFileSample<T>[],
+): IFileSample<T>[]
+{
+	return samples.filter(({ entry, value }) => !isCompiledArtifact(root, entry, value.ext));
+}

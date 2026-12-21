@@ -4,20 +4,18 @@ import { createSnapshotStringify, type ISerializeHookFn } from '@lazy-assert/nod
 import { __ROOT_WS } from '../../../../__root_ws';
 import { _normalizePathForSnapshot } from '../../../../test/lib/normalizePathForSnapshot';
 import {
-	buildSourceFileGlobPattern,
-	buildTestFileGlobPattern,
+	EnumFileExt,
+	EnumTestFilePattern,
+	WS_PKG_FILE_SEARCH_LIMIT,
+} from '../lib/const';
+import {
 	detectSourceFileAt,
 	detectTestFileAt,
 	detectWsPkgTestFile,
-	EnumFileExt,
-	EnumTestFilePattern,
-	isCompiledArtifact,
-	parseTestFileName,
-	resolveFileExt,
-	resolveTestFilePatterns,
-	splitFileName,
-	WS_PKG_FILE_SEARCH_LIMIT,
 } from '../lib/detect-test-file';
+import { buildSourceFileGlobPattern, buildTestFileGlobPattern } from '../lib/glob-pattern';
+import { parseTestFileName, splitFileName } from '../lib/parse-file-name';
+import { isCompiledArtifact, resolveFileExt, resolveTestFilePatterns } from '../lib/resolve-file';
 
 /**
  * 快照直接取原始結果，環境差異（絕對路徑）交由 serializer 的逐節點 hook
@@ -28,8 +26,28 @@ const normalizePathHook: ISerializeHookFn = (value) =>
 		? { newValue: _normalizePathForSnapshot(value) }
 		: undefined;
 
+/**
+ * files 欄位的佔位字串：欄位本身保留在快照中以呈現結構，
+ * 內容屬開發中套件的即時清單，不入快照
+ */
+const filesPlaceholder = '<files>';
+
+/**
+ * 開發中套件的取樣結果用 hook：files 會隨新增／改名檔案變動，
+ * 於序列化時替換為佔位字串，其餘節點仍交由 normalizePathHook 處理。
+ * 取樣結果為靜態 fixture 的測試不得套用，該處 files 須如實顯示。
+ */
+const placeholderVolatileFilesHook: ISerializeHookFn = (value, key) =>
+	key === 'files'
+		? { newValue: filesPlaceholder }
+		: normalizePathHook(value);
+
 const snapshotOptions = createSnapshotStringify({
 	hooks: normalizePathHook,
+});
+
+const workspaceSnapshotOptions = createSnapshotStringify({
+	hooks: placeholderVolatileFilesHook,
 });
 
 /**
@@ -150,7 +168,7 @@ test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: T
 	t.assert.ok(pkg.test.patterns.includes(EnumTestFilePattern.nodeTest), '測試檔慣例應包含 nodeTest');
 	t.assert.equal(pkg.source.ext, EnumFileExt.ts);
 
-	t.assert.snapshot(pkg, snapshotOptions);
+	t.assert.snapshot(pkg, workspaceSnapshotOptions);
 });
 
 test('splitFileName 拆解副檔名，宣告檔合併為單一副檔名', (t: TestContext) =>
