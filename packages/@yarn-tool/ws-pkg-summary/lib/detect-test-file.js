@@ -186,6 +186,7 @@ async function detectWsPkgTestFile(cwd, options, limit = const_1.WS_PKG_FILE_SEA
         cwd: normalizedCwd,
         root,
         rootData,
+        workspaces: !!(options === null || options === void 0 ? void 0 : options.workspaces),
         startFrom,
         total,
         count: results.length,
