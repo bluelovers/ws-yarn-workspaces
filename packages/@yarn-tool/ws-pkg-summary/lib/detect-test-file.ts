@@ -736,9 +736,14 @@ export async function detectWsPkgTestFile(cwd: string,
 ): Promise<IWsPkgTestFileDetectPkgResult[]>
 {
 	/**
-	 * 解析套件根目徑與 workspace 狀態，使輸入為子目錄時仍在正確邊界取樣。
+	 * 解析套件根目徑與 workspace 狀態，使輸入為子目錄時仍在正確邊界取樣；
+	 * 向上找不到可辨識的 package root 時，退回以 cwd 本身作為取樣邊界，
+	 * 與未判定到子套件的單一目錄分支同義（name 為 null）。
 	 */
-	const { root, ws } = findRootLazy({ cwd });
+	const found = findRootLazy({ cwd });
+
+	const root = found?.root ?? cwd;
+	const ws = found?.ws;
 
 	/**
 	 * 僅 workspace 才列出子套件；非 workspace 視為無子套件，走單一路徑取樣。
