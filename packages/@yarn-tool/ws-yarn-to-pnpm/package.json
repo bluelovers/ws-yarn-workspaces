@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/ws-yarn-to-pnpm",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "convert yarn workspace settings to pnpm, applying the safe rewrites and reporting what needs manual review",
   "keywords": [
     "migration",
@@ -86,11 +86,11 @@
     "fast-glob": "^3.3.3",
     "fs-extra": "^11.4.1",
     "jsonc-handler": "^1.0.4",
-    "npm-package-json-loader": "^3.0.47",
+    "npm-package-json-loader": "^3.0.48",
     "ts-type": "^3.0.29",
     "tslib": ">=2.8.1",
     "upath2": "^3.1.29",
-    "ws-pkg-list": "^3.0.29",
+    "ws-pkg-list": "^3.0.30",
     "yargs": "<18 >=17.7.2"
   },
   "publishConfig": {

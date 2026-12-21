@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/ws-pkg-summary",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Detect test file naming conventions, source extensions and common script languages for a package or a whole workspace, with a human-readable CLI report or JSON output.",
   "keywords": [
     "detect",
@@ -98,7 +98,7 @@
     "ts-type": "^3.0.29",
     "tslib": ">=2.8.1",
     "upath2": "^3.1.29",
-    "ws-pkg-list": "^3.0.29",
+    "ws-pkg-list": "^3.0.30",
     "yargs": "<18 >=17.7.2"
   },
   "publishConfig": {
