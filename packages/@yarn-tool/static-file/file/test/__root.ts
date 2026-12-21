@@ -54,3 +54,5 @@ export const __TEST_FIXTURES = path.join(__TEST_ROOT, 'fixtures');
 export const __TEST_TEMP = path.join(__TEST_ROOT, 'temp');
 
 export const __TEST_CACHE = path.join(__TEST_ROOT, 'cache');
+
+export const __TEST_BENCHMARK = path.join(__TEST_ROOT, 'benchmark');

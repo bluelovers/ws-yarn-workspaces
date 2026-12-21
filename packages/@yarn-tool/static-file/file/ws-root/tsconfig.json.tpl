@@ -11,7 +11,7 @@
     "noPropertyAccessFromIndexSignature": false,
     "ignoreDeprecations": "6.0",
     "types": [
-      "jest",
+      // "jest",
       "node"
     ]
   },

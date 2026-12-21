@@ -166,6 +166,10 @@ function main(): void
 		'file/test/temp.js',
 		'file/test/temp.js.map',
 
+		'file/test/benchmark/benchmark-mitata.d.ts',
+		'file/test/benchmark/benchmark-mitata.js',
+		'file/test/benchmark/benchmark-mitata.js.map',
+
 	].forEach(entry => {
 		entries.push(entry);
 	});
