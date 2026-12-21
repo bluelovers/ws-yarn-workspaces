@@ -130,7 +130,7 @@ test('取樣上限以 limit 筆原始命中為準', async (t: TestContext) =>
 
 test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: TestContext) =>
 {
-	const results = await detectWsPkgTestFile(__ROOT_WS);
+	const results = await detectWsPkgTestFile(__ROOT_WS, { workspaces: true });
 
 	t.assert.ok(results.length > 0);
 

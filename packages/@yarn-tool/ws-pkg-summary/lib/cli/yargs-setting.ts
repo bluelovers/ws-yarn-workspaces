@@ -18,6 +18,12 @@ export function setupToYargs<T>(yargs: Argv<T>)
 			default: false,
 			describe: 'print results as JSON instead of a human-readable report',
 		})
+		.option('workspaces', {
+			alias: ['workspace', 'w', 'W'],
+			type: 'boolean',
+			default: false,
+			describe: 'scan every package of the workspace instead of the nearest package',
+		})
 	;
 
 	return _return as any as IYargsSync<typeof _return>

@@ -13,7 +13,7 @@ const argv = setupToYargs(yargs(hideBin(process.argv))).argv;
  * 偵測失敗（如路徑不存在）時印出帶前綴的錯誤訊息，
  * 避免未處理的 Promise 拒絕與裸 Error 堆疊。
  */
-detectWsPkgTestFile(argv.cwd)
+detectWsPkgTestFile(argv.cwd, argv)
 	.then(results =>
 	{
 		console.log(argv.json

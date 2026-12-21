@@ -1,6 +1,7 @@
 import { findRootLazy } from '@yarn-tool/find-root';
 import { wsPkgListable } from 'ws-pkg-list/lib/listable';
 import { IListableRow } from 'ws-pkg-list/lib/types';
+import type { IWsPkgSummaryArgvPartial } from './cli/yargs-setting';
 import {
 	WS_PKG_FILE_IGNORE_NODE_MODULES,
 	WS_PKG_FILE_SEARCH_LIMIT,
@@ -71,10 +72,11 @@ export async function detectSourceFileAt(root: string, limit: number): Promise<I
  * 偵測指定路徑所屬套件群組的測試檔（pattern 慣例、是否存在、檔案清單）
  * 與原始碼（副檔名、是否存在、檔案清單）。
  *
- * findRootLazy 與 wsPkgListable 判定出子套件時逐 pkg 獨立取樣並各回傳一筆結果；
- * 未判定到子套件時退回單一目錄取樣，不區分 pkg（回傳單一元素陣列）。
+ * --workspaces 啟動且處於 workspace 時，由套件清單列出子套件並逐 pkg 獨立取樣；
+ * 未啟動時只以最近的 package root 為邊界做單一目錄取樣，回傳單一元素陣列。
  */
 export async function detectWsPkgTestFile(cwd: string,
+	options?: IWsPkgSummaryArgvPartial,
 	limit: number = WS_PKG_FILE_SEARCH_LIMIT,
 ): Promise<IWsPkgTestFileDetectPkgResult[]>
 {
@@ -83,15 +85,23 @@ export async function detectWsPkgTestFile(cwd: string,
 	 * 向上找不到可辨識的 package root 時，退回以 cwd 本身作為取樣邊界，
 	 * 與未判定到子套件的單一目錄分支同義（name 為 null）。
 	 */
-	const found = findRootLazy({ cwd });
-
-	const root = found?.root ?? cwd;
-	const ws = found?.ws;
+	const rootData = findRootLazy({ cwd });
 
 	/**
-	 * 僅 workspace 才列出子套件；非 workspace 視為無子套件，走單一路徑取樣。
+	 * 取樣邊界依 --workspaces 分流：未啟動時以最近的 package root 只回報該 pkg，
+	 * 啟用時以 workspace 根目錄為邊界，交由套件清單列出所有子套件
 	 */
-	const rows: IListableRow[] = ws ? wsPkgListable(root) : [];
+	const root = options?.workspaces
+		? rootData?.root ?? cwd
+		: rootData?.pkg ?? cwd;
+
+	const ws = rootData?.ws;
+
+	/**
+	 * 僅 --workspaces 啟動且處於 workspace 時才列出子套件；
+	 * 否則視為無子套件，走 root 的單一路徑取樣
+	 */
+	const rows: IListableRow[] = options?.workspaces && ws ? wsPkgListable(root) : [];
 
 	if (!rows.length)
 	{
