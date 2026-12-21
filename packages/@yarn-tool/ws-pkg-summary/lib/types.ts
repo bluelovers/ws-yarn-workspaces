@@ -113,6 +113,10 @@ export interface IWsPkgSummaryDetectResult
 	 */
 	rootData: IFindRootReturnType | null;
 	/**
+	 * 是否以 --workspaces 展開套件清單取樣
+	 */
+	workspaces: boolean;
+	/**
 	 * 套件清單視窗的起始序號 (Start From)，取自 --start-from
 	 */
 	startFrom: number;
