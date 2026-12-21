@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
-import { setupToYargs } from '../lib/cli/yargs-setting';
+import { setupToYargs, setupWsPkgSummaryUsage } from '../lib/cli/yargs-setting';
 import { formatWsPkgTestFileResult } from '../lib/cli/format-result';
 import { detectWsPkgTestFile } from '../lib/detect-test-file';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
-const argv = setupToYargs(yargs(hideBin(process.argv))).argv;
+const argv = setupToYargs(setupWsPkgSummaryUsage(yargs(hideBin(process.argv)))).argv;
 
 /**
  * 輸出格式依 --json 分流：機器可讀的 JSON 或人可讀的報告；

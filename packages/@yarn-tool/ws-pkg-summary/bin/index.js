@@ -7,7 +7,7 @@ const format_result_1 = require("../lib/cli/format-result");
 const detect_test_file_1 = require("../lib/detect-test-file");
 const yargs_1 = tslib_1.__importDefault(require("yargs"));
 const helpers_1 = require("yargs/helpers");
-const argv = (0, yargs_setting_1.setupToYargs)((0, yargs_1.default)((0, helpers_1.hideBin)(process.argv))).argv;
+const argv = (0, yargs_setting_1.setupToYargs)((0, yargs_setting_1.setupWsPkgSummaryUsage)((0, yargs_1.default)((0, helpers_1.hideBin)(process.argv)))).argv;
 /**
  * 輸出格式依 --json 分流：機器可讀的 JSON 或人可讀的報告；
  * 偵測失敗（如路徑不存在）時印出帶前綴的錯誤訊息，
