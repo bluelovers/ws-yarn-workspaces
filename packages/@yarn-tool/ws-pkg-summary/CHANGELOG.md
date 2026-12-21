@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.5](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.4...@yarn-tool/ws-pkg-summary@1.0.5) (2026-12-21)
+
+
+
+### ✨　Features
+
+* **ws-pkg-summary:** 新增一般語言檔案偵測與 CLI 輸出功能 ([1be4252](https://github.com/bluelovers/ws-yarn-workspaces/commit/1be4252accebcd6c3247bbe3ae00c3ccb0f2052c))
+* **ws-pkg-summary:** 優化 CLI 輸出並支援 workspace 展開狀態提示 ([f799909](https://github.com/bluelovers/ws-yarn-workspaces/commit/f799909a97c07a6d4e48b6deda0299d8da8a6d04))
+
+
+### 📦　Code Refactoring
+
+* **ui:** 優化 CLI 檔案摘要顯示邏輯與檔名解析工具 ([cc78af4](https://github.com/bluelovers/ws-yarn-workspaces/commit/cc78af4125855eb34a4671cfb53755d27d91a4a2))
+
+
+### 📚　Documentation
+
+* **docs:** 更新 README 文件並完善 package.json 資訊 ([60ce6c1](https://github.com/bluelovers/ws-yarn-workspaces/commit/60ce6c168261030dfc945ec93feb7b4a624099f5))
+
+
+### 🛠　Build System
+
+* update build ([15e1d3b](https://github.com/bluelovers/ws-yarn-workspaces/commit/15e1d3be0a11e58b0d472f176719f5168d48a9d2))
+
+
+### 🔖　Miscellaneous
+
+* . ([932e125](https://github.com/bluelovers/ws-yarn-workspaces/commit/932e125f59b4681f684cbd0e6cdd065ef9c95f35))
+
+
 ## [1.0.4](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.3...@yarn-tool/ws-pkg-summary@1.0.4) (2026-12-21)
 
 
