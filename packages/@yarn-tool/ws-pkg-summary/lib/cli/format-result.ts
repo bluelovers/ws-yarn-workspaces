@@ -1,5 +1,7 @@
 import { pathIsSame } from 'path-is-same';
+import path from 'upath2';
 import { EnumTestFilePattern } from '../const';
+import { parseTestFileNameByName, splitFileName } from '../parse-file-name';
 import {
 	IWsPkgSourceFileDetectResult,
 	IWsPkgTestFileDetectPkgResult,
@@ -46,31 +48,35 @@ function formatSection(section: IWsPkgSourceFileDetectResult,
 }
 
 /**
- * 將檔案清單排為縮排項目，超出顯示上限者以摘要行收尾；
+ * 將檔案清單排為縮排項目，超出顯示上限者以摘要行收尾並附上其分類標籤；
  * 段落不存在時清單本就為空，不輸出任何行。
  */
-function formatFiles(files: readonly string[]): string[]
+function formatFiles(files: readonly string[], describeHidden: (file: string) => string): string[]
 {
 	const shown = files.slice(0, WS_PKG_CLI_FILE_DISPLAY_LIMIT);
 
 	const lines = shown.map(file => `    - ${file}`);
 
-	if (files.length > shown.length)
+	const hidden = files.slice(WS_PKG_CLI_FILE_DISPLAY_LIMIT);
+
+	if (hidden.length)
 	{
-		lines.push(`    ... and ${files.length - shown.length} more`);
+		const labels = [...new Set(hidden.map(describeHidden))].join(', ');
+
+		lines.push(`    ... and ${hidden.length} more (${labels})`);
 	}
 
 	return lines;
 }
 
 /**
- * 將 scripts、bin 與 languages 排為鍵值清單；無可用項目時只回傳 none 行。
+ * 將 scripts、bin 與 languages 排為鍵值清單；無可用項目時不輸出任何行。
  */
 function formatPairs(key: string, pairs: readonly (readonly [string, string])[]): string[]
 {
 	if (!pairs.length)
 	{
-		return [`  ${key}: none`];
+		return [];
 	}
 
 	return [
@@ -140,6 +146,16 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 
 	const entry = readPkgCliEntry(manifestLocation);
 
+	/**
+	 * 隱藏檔案的分類標籤由檔名拆解得出，與取樣時的解析同一實作：
+	 * test 標註所屬 pattern 慣例，source 標註副檔名
+	 */
+	const testHiddenLabel = (file: string) =>
+		parseTestFileNameByName(path.basename(file))?.pattern ?? 'unknown';
+
+	const sourceHiddenLabel = (file: string) =>
+		splitFileName(path.basename(file)).ext ?? 'unknown';
+
 	const lines = [name ?? root];
 
 	if (name)
@@ -151,9 +167,9 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 		...formatPairs('bin', entry.bin),
 		...formatPairs('scripts', entry.scripts),
 		`  test:   ${formatSection(test, test.patterns)}`,
-		...formatFiles(test.files),
+		...formatFiles(test.files, testHiddenLabel),
 		`  source: ${formatSection(source)}`,
-		...formatFiles(source.files),
+		...formatFiles(source.files, sourceHiddenLabel),
 		...formatLangFiles(languages),
 	);
 

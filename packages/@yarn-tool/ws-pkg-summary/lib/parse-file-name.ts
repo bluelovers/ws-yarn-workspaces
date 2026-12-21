@@ -25,12 +25,12 @@ export function splitFileName(name: string): { segments: string[]; ext: IFileExt
 }
 
 /**
- * 拆解測試檔名為 pattern 慣例與副檔名；
+ * 以檔名拆解測試檔為 pattern 慣例與副檔名；
  * 檔名須具備 名稱.中綴.副檔名 三段且中綴屬已知慣例，否則回傳 null。
  */
-export function parseTestFileName(entry: Entry): ITestFileNaming | null
+export function parseTestFileNameByName(name: string): ITestFileNaming | null
 {
-	const { segments, ext } = splitFileName(entry.name);
+	const { segments, ext } = splitFileName(name);
 
 	if (segments.length < 3 || !ext)
 	{
@@ -48,6 +48,14 @@ export function parseTestFileName(entry: Entry): ITestFileNaming | null
 		pattern,
 		ext,
 	};
+}
+
+/**
+ * 拆解 glob 命中的檔名 (Entry) 為 pattern 慣例與副檔名。
+ */
+export function parseTestFileName(entry: Entry): ITestFileNaming | null
+{
+	return parseTestFileNameByName(entry.name);
 }
 
 /**
