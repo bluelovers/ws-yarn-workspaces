@@ -30,6 +30,10 @@ export function setupToYargs<T>(yargs: Argv<T>)
 			default: false,
 			describe: 'use cwd directly as the sampling root',
 		})
+		.option('deep', {
+			type: 'number',
+			describe: 'limit the directory depth of glob sampling',
+		})
 	;
 
 	return _return as any as IYargsSync<typeof _return>

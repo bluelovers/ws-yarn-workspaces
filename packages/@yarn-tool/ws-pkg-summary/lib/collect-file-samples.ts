@@ -41,6 +41,7 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	ignore: readonly string[],
 	limit: number,
 	parse: (entry: Entry) => T | null,
+	deep?: number,
 )
 {
 	/**
@@ -141,14 +142,21 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	const pullTs = (gen: AsyncIterator<Entry>) => pull(gen, isDeclarationEntry);
 
 	/**
+	 * 兩段共用的 glob 選項；deep 未設定時不寫入該鍵，
+	 * 交由 glob 採用其預設的目錄深度
+	 */
+	const globOptions = {
+		cwd: root,
+		ignore: ignore as string[],
+		...(deep == null ? {} : { deep }),
+	};
+
+	/**
 	 * .ts 段迭代器：三個階段共用同一實例與掃描進度，
 	 * 第一、二階段中斷後才能於第三階段原地接力；
 	 * 推進時略過宣告檔 (.d.ts)，交由 genOther 取樣
 	 */
-	const genTs = globAsyncIterator(patterns.ts, {
-		cwd: root,
-		ignore: ignore as string[],
-	});
+	const genTs = globAsyncIterator(patterns.ts, globOptions);
 
 	let tsDone = false;
 
@@ -179,10 +187,7 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 	 * 其餘段迭代器：於第二階段才建立，第一階段不啟動其餘段的掃描；
 	 * 宣告檔 (.d.ts) 與其餘副檔名皆由此段取樣
 	 */
-	const genOther = globAsyncIterator(patterns.other, {
-		cwd: root,
-		ignore: ignore as string[],
-	});
+	const genOther = globAsyncIterator(patterns.other, globOptions);
 
 	let otherDone = false;
 
@@ -259,9 +264,10 @@ export async function collectFileSamples<T extends IFileNameParts>(root: string,
 	ignore: readonly string[],
 	limit: number,
 	parse: (entry: Entry) => T | null,
+	deep?: number,
 )
 {
-	const gen = collectFileSamplesGenerator(root, patterns, ignore, limit, parse);
+	const gen = collectFileSamplesGenerator(root, patterns, ignore, limit, parse, deep);
 	return [...await arrayfromAsync(gen)].sort((a, b) => a.entry.path.localeCompare(b.entry.path));
 }
 

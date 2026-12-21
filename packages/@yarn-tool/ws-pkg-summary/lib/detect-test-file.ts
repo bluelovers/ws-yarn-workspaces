@@ -30,7 +30,10 @@ import {
 /**
  * 於指定套件根目錄 (Package Root) 取樣並判定測試檔命名慣例與是否存在。
  */
-export async function detectTestFileAt(root: string, limit: number): Promise<IWsPkgTestFileDetectResult>
+export async function detectTestFileAt(root: string,
+	limit: number,
+	deep?: number,
+): Promise<IWsPkgTestFileDetectResult>
 {
 	const samples = await collectFileSamples(
 		root,
@@ -38,6 +41,7 @@ export async function detectTestFileAt(root: string, limit: number): Promise<IWs
 		WS_PKG_FILE_IGNORE_NODE_MODULES,
 		limit,
 		parseTestFileName,
+		deep,
 	);
 
 	const originals = pickOriginalSamples(root, samples);
@@ -53,7 +57,10 @@ export async function detectTestFileAt(root: string, limit: number): Promise<IWs
 /**
  * 於指定套件根目錄 (Package Root) 取樣原始碼副檔名與檔案清單，判定邏輯與測試檔相同。
  */
-export async function detectSourceFileAt(root: string, limit: number): Promise<IWsPkgSourceFileDetectResult>
+export async function detectSourceFileAt(root: string,
+	limit: number,
+	deep?: number,
+): Promise<IWsPkgSourceFileDetectResult>
 {
 	const samples = await collectFileSamples(
 		root,
@@ -61,6 +68,7 @@ export async function detectSourceFileAt(root: string, limit: number): Promise<I
 		[...WS_PKG_FILE_IGNORE_NODE_MODULES, ...WS_PKG_SOURCE_FILE_IGNORE],
 		limit,
 		parseSourceFileName,
+		deep,
 	);
 
 	const originals = pickOriginalSamples(root, samples);
@@ -105,6 +113,7 @@ function resolveManifestLocation(root: string, rootData: IFindRootReturnType | n
 async function detectSingleDirAt(root: string,
 	rootData: IFindRootReturnType | null,
 	limit: number,
+	deep?: number,
 ): Promise<IWsPkgTestFileDetectPkgResult>
 {
 	const manifestLocation = resolveManifestLocation(root, rootData);
@@ -113,8 +122,8 @@ async function detectSingleDirAt(root: string,
 		pkgRoot: root,
 		name: readManifestName(manifestLocation),
 		manifestLocation,
-		test: await detectTestFileAt(root, limit),
-		source: await detectSourceFileAt(root, limit),
+		test: await detectTestFileAt(root, limit, deep),
+		source: await detectSourceFileAt(root, limit, deep),
 	};
 }
 
@@ -164,7 +173,7 @@ export async function detectWsPkgTestFile(cwd: string,
 		return {
 			cwd,
 			rootData,
-			results: [await detectSingleDirAt(root, rootData, limit)],
+			results: [await detectSingleDirAt(root, rootData, limit, options?.deep)],
 		};
 	}
 
@@ -179,8 +188,8 @@ export async function detectWsPkgTestFile(cwd: string,
 			pkgRoot: row.location,
 			name: row.name,
 			manifestLocation: row.manifestLocation,
-			test: await detectTestFileAt(row.location, limit),
-			source: await detectSourceFileAt(row.location, limit),
+			test: await detectTestFileAt(row.location, limit, options?.deep),
+			source: await detectSourceFileAt(row.location, limit, options?.deep),
 		});
 	}
 
