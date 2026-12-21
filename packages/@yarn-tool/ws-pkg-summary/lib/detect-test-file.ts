@@ -3,6 +3,7 @@ import { findRootLazy } from '@yarn-tool/find-root';
 import { globStream, Entry } from 'fast-glob';
 import { wsPkgListable } from 'ws-pkg-list/lib/listable';
 import { ITSRecordWithNullFrom } from 'ts-type';
+import { IListableRow } from 'ws-pkg-list/lib/types';
 
 /**
  * 以 objectMode 串流取得 glob 命中 (Entry) 的迭代器 (Iterator)，
@@ -737,7 +738,7 @@ export async function detectWsPkgTestFile(cwd: string,
 	/**
 	 * 僅 workspace 才列出子套件；非 workspace 視為無子套件，走單一路徑取樣。
 	 */
-	const rows = ws ? wsPkgListable(root) : [];
+	const rows: IListableRow[] = ws ? wsPkgListable(root) : [];
 
 	if (!rows.length)
 	{

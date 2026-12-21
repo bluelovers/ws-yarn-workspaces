@@ -3,6 +3,7 @@ import {
 	IWsPkgSourceFileDetectResult,
 	IWsPkgTestFileDetectPkgResult,
 } from '../detect-test-file';
+import { readPkgCliEntry } from './read-pkg-entry';
 
 /**
  * CLI 報告每段最多列出的檔案數；超出部分以摘要行帶過，
@@ -60,13 +61,31 @@ function formatFiles(files: readonly string[]): string[]
 }
 
 /**
- * 將單一 pkg 的偵測結果排為 CLI 報告的一節；
+ * 將 scripts 與 bin 排為鍵值清單；無可用項目時只回傳 none 行。
+ */
+function formatPairs(key: string, pairs: readonly (readonly [string, string])[]): string[]
+{
+	if (!pairs.length)
+	{
+		return [`  ${key}: none`];
+	}
+
+	return [
+		`  ${key}:`,
+		...pairs.map(([name, value]) => `    - ${name}: ${value}`),
+	];
+}
+
+/**
+ * 將單一 pkg 的偵測結果與 entry 欄位排為 CLI 報告的一節；
  * 標題取 package name，無 name（單一目錄取樣）時改用套件根目錄，
  * 故該情況不再重複列出 root 行。
  */
 function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 {
 	const { pkgRoot, name, test, source } = result;
+
+	const entry = readPkgCliEntry(pkgRoot);
 
 	const lines = [name ?? pkgRoot];
 
@@ -76,6 +95,8 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 	}
 
 	lines.push(
+		...formatPairs('bin', entry.bin),
+		...formatPairs('scripts', entry.scripts),
 		`  test:   ${formatSection(test, test.patterns)}`,
 		...formatFiles(test.files),
 		`  source: ${formatSection(source)}`,
