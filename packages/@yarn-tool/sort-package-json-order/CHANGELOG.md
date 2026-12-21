@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.15](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/sort-package-json-order@2.0.14...@yarn-tool/sort-package-json-order@2.0.15) (2026-12-21)
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/sort-package-json-order:** 將 typescript 加入排序清單 ([974e5a0](https://github.com/bluelovers/ws-yarn-workspaces/commit/974e5a0d016216fe1c97bc206f4c8a13edd06a7f))
+
+
+### ♻️　Chores
+
+* update dist ([8076e84](https://github.com/bluelovers/ws-yarn-workspaces/commit/8076e849fe4d8df2a1c3b09b27cec0c67ee2d0fe))
+
+
+### 🔖　Miscellaneous
+
+* . ([e20c8d9](https://github.com/bluelovers/ws-yarn-workspaces/commit/e20c8d92150acecf47b9db1ba7495453f6ca59af))
+
+
 ## [2.0.14](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/sort-package-json-order@2.0.13...@yarn-tool/sort-package-json-order@2.0.14) (2026-12-20)
 
 

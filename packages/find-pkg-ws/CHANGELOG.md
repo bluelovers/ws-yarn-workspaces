@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.62](https://github.com/bluelovers/ws-yarn-workspaces/compare/find-pkg-ws@1.0.61...find-pkg-ws@1.0.62) (2026-12-21)
+
+
+
+### 📦　Code Refactoring
+
+* **types, find-pkg-ws:** 調整型別匯出方式與移除未使用的 Omit 引用 ([9a6d684](https://github.com/bluelovers/ws-yarn-workspaces/commit/9a6d6849fa4d397e75bd9296214f6a154c694f06))
+
+
 ## [1.0.61](https://github.com/bluelovers/ws-yarn-workspaces/compare/find-pkg-ws@1.0.60...find-pkg-ws@1.0.61) (2026-12-20)
 
 

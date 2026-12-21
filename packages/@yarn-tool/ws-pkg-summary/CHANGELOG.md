@@ -3,6 +3,49 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.3](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.2...@yarn-tool/ws-pkg-summary@1.0.3) (2026-12-21)
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/ws-pkg-summary:** 為 maxResults 設定預設值 ([f3e0486](https://github.com/bluelovers/ws-yarn-workspaces/commit/f3e0486549e8512b04a13b0440a4b9e02dc7b663))
+* **@yarn-tool/ws-pkg-summary:** 優化找不到 package root 時的邊界處理邏輯 ([835c2f7](https://github.com/bluelovers/ws-yarn-workspaces/commit/835c2f71c4012dd15a25ac03a8234344c7e72796))
+
+
+### ✨　Features
+
+* **@yarn-tool/ws-pkg-summary:** 新增套件清單視窗功能以支援分頁取樣 ([4a59802](https://github.com/bluelovers/ws-yarn-workspaces/commit/4a5980247357f566f01cf9a966ead6407ce9af7f))
+* **@yarn-tool/ws-pkg-summary:** 新增 --deep 選項以控制檔案掃描深度 ([f232b91](https://github.com/bluelovers/ws-yarn-workspaces/commit/f232b91fb98a118fd6a6f43c0cc2a5527f15dce5))
+* **@yarn-tool/ws-pkg-summary:** 優化偵測邏輯並新增 &#x60;--cwd-first&#x60; 選項 ([d10b2bc](https://github.com/bluelovers/ws-yarn-workspaces/commit/d10b2bc14d5112e5a2c077bc4437c3b9387e68f8))
+* **@yarn-tool/ws-pkg-summary:** 新增 --workspaces 選項以支援掃描整個工作區 ([d01c4f2](https://github.com/bluelovers/ws-yarn-workspaces/commit/d01c4f265b4c716d5030aab2c52844c8212d9e10))
+* **@yarn-tool/ws-pkg-summary:** 在 CLI 報告中新增 scripts 與 bin 摘要 ([c07511c](https://github.com/bluelovers/ws-yarn-workspaces/commit/c07511cc228b88628d0de8fb91a2b586bf2888ad))
+* **@yarn-tool/ws-pkg-summary:** 支援 JSON 輸出與人可讀的 CLI 報告格式 ([6cc2f22](https://github.com/bluelovers/ws-yarn-workspaces/commit/6cc2f228748e0787d828651b8b1c262ecff06a8c))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/ws-pkg-summary:** 優化結果格式化與簡化視窗判斷邏輯 ([7c28239](https://github.com/bluelovers/ws-yarn-workspaces/commit/7c2823905e71a32719f93eb81502d9331efdc210))
+* **@yarn-tool/ws-pkg-summary:** 統一路徑處理格式以確保跨平台一致性 ([c33a554](https://github.com/bluelovers/ws-yarn-workspaces/commit/c33a5548f1b56bff54770efcee703fccb7c71528))
+* **@yarn-tool/ws-pkg-summary:** 優化型別定義與整合外部介面 ([df88cd2](https://github.com/bluelovers/ws-yarn-workspaces/commit/df88cd2118ad15b3c4578a58cde5597b9de41649))
+* **@yarn-tool/ws-pkg-summary:** 將取樣參數重構為物件傳遞模式 ([8068466](https://github.com/bluelovers/ws-yarn-workspaces/commit/8068466a046b6327d0c3561714e365583990d3b3))
+* **@yarn-tool/ws-pkg-summary:** 重構檔案取樣與偵測邏輯以提升效能與模組化 ([2c1062f](https://github.com/bluelovers/ws-yarn-workspaces/commit/2c1062fbc688497ea1b279cdf54929c60fcfc5e3))
+* **@yarn-tool/ws-pkg-summary:** 改用 manifestLocation 取代 pkgRoot 解析 package.json ([b71547d](https://github.com/bluelovers/ws-yarn-workspaces/commit/b71547db7cd9add36ebea7929b2a68687c205ded))
+* **types, find-pkg-ws:** 調整型別匯出方式與移除未使用的 Omit 引用 ([9a6d684](https://github.com/bluelovers/ws-yarn-workspaces/commit/9a6d6849fa4d397e75bd9296214f6a154c694f06))
+* **ui:** 優化 CLI 報告資訊呈現與檔案掃描深度控制 ([ac83177](https://github.com/bluelovers/ws-yarn-workspaces/commit/ac83177ad17fd26efbc1eab1521bd9a2a4a4e577))
+
+
+### 🚨　Tests
+
+* **@yarn-tool/ws-pkg-summary:** 更新測試檔案路徑處理與快照 ([8fba256](https://github.com/bluelovers/ws-yarn-workspaces/commit/8fba256811a19fa221344ed363185dab97700008))
+* **@yarn-tool/ws-pkg-summary:** 更新 placeholderVolatileFilesHook 參數傳遞方式 ([4188b74](https://github.com/bluelovers/ws-yarn-workspaces/commit/4188b74d1deb81fb86e75b3716f0424405373c4f))
+
+
+### 🛠　Build System
+
+* update build ([0d2894d](https://github.com/bluelovers/ws-yarn-workspaces/commit/0d2894d9d312a631df208ab4ecaf9410c30902ba))
+
+
 ## [1.0.2](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.1...@yarn-tool/ws-pkg-summary@1.0.2) (2026-12-20)
 
 
