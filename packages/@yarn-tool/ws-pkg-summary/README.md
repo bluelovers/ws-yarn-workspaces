@@ -27,6 +27,9 @@ npm install @yarn-tool/ws-pkg-summary
 The binary is `ws-pkg-summary`.
 
 ```bash
+# list options, examples and defaults
+ws-pkg-summary --help
+
 # scan the nearest package of the current directory
 ws-pkg-summary
 
@@ -54,6 +57,7 @@ npx @yarn-tool/ws-pkg-summary --cwd-first
 
 | Option | Alias | Default | Description |
 | --- | --- | --- | --- |
+| `--help` | | | show the list of options and examples |
 | `--cwd` | | `process.cwd()` | directory of the package to detect test files |
 | `--json` | | `false` | print results as JSON instead of a human-readable report |
 | `--workspaces` | `--workspace` `-w` `-W` | `false` | scan every package of the workspace instead of the nearest package |

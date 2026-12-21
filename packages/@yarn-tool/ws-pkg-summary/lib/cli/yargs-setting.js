@@ -3,6 +3,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.setupToYargs = setupToYargs;
 function setupToYargs(yargs) {
     const _return = yargs
+        .scriptName('ws-pkg-summary')
+        .usage('$0 [options]')
+        .example([
+        ['$0', 'scan the nearest package of the current directory'],
+        ['$0 --workspaces', 'scan every package of the workspace'],
+        ['$0 --json', 'print results as JSON instead of a human-readable report'],
+        ['$0 --cwd path/to/pkg --max-results 5', 'scan a specific directory and report at most 5 packages'],
+    ])
+        .epilogue('detects test file naming conventions, source extensions and common script languages')
         .option('cwd', {
         type: 'string',
         default: process.cwd(),
