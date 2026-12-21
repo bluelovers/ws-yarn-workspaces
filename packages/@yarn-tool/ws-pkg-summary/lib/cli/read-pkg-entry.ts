@@ -1,5 +1,5 @@
-import { readJSONSync } from '@bluelovers/fs-json';
 import { isDummyEchoMaybeOrEmpty } from '@yarn-tool/pkg-entry-util/lib/util/scripts/dummy';
+import { readManifest } from '../read-manifest';
 
 /**
  * CLI 報告列出的 script 名稱白名單；其餘 script 不列入報告。
@@ -41,34 +41,12 @@ export interface IPkgCliEntry
  */
 export function readPkgCliEntry(manifestLocation: string | null): IPkgCliEntry
 {
-	if (!manifestLocation)
-	{
-		return { scripts: [], bin: [] };
-	}
-
-	const pkg = readPackageJson(manifestLocation);
+	const pkg = readManifest(manifestLocation) ?? {};
 
 	return {
 		scripts: pickScripts(pkg['scripts']),
 		bin: pickBin(pkg['bin'], pkg['name']),
 	};
-}
-
-/**
- * 讀取 package.json 物件；路徑為空、檔案不存在、解析失敗或非物件內容時回傳空物件。
- */
-function readPackageJson(manifestLocation: string): Record<string, unknown>
-{
-	try
-	{
-		const parsed: unknown = readJSONSync(manifestLocation);
-
-		return parsed && typeof parsed === 'object' ? parsed as Record<string, unknown> : {};
-	}
-	catch
-	{
-		return {};
-	}
 }
 
 /**

@@ -24,6 +24,12 @@ export function setupToYargs<T>(yargs: Argv<T>)
 			default: false,
 			describe: 'scan every package of the workspace instead of the nearest package',
 		})
+		.option('cwdFirst', {
+			alias: 'cwd-first',
+			type: 'boolean',
+			default: false,
+			describe: 'use cwd directly as the sampling root',
+		})
 	;
 
 	return _return as any as IYargsSync<typeof _return>

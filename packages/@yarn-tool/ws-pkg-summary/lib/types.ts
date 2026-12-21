@@ -1,3 +1,4 @@
+import type { IFindRootReturnType } from '@yarn-tool/find-root';
 import { Entry } from 'fast-glob';
 import { ITSRecordWithNullFrom } from 'ts-type';
 import { EnumFileExt, EnumTestFilePattern } from './const';
@@ -98,6 +99,25 @@ export interface IWsPkgTestFileDetectPkgResult
 	 * 原始碼偵測結果
 	 */
 	source: IWsPkgSourceFileDetectResult;
+}
+
+/**
+ * 偵測回傳：輸入路徑、根目錄解析結果與逐 pkg 偵測結果。
+ */
+export interface IWsPkgSummaryDetectResult
+{
+	/**
+	 * 本次取樣的輸入路徑 (Cwd)
+	 */
+	cwd: string;
+	/**
+	 * findRootLazy 解析出的根目錄資料；向上找不到可辨識的根目錄時為 null
+	 */
+	rootData: IFindRootReturnType | null;
+	/**
+	 * 逐 pkg 的偵測結果
+	 */
+	results: IWsPkgTestFileDetectPkgResult[];
 }
 
 /**

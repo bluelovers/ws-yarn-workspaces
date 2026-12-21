@@ -1,5 +1,10 @@
+import { pathIsSame } from 'path-is-same';
 import { EnumTestFilePattern } from '../const';
-import { IWsPkgSourceFileDetectResult, IWsPkgTestFileDetectPkgResult } from '../types';
+import {
+	IWsPkgSourceFileDetectResult,
+	IWsPkgTestFileDetectPkgResult,
+	IWsPkgSummaryDetectResult,
+} from '../types';
 import { readPkgCliEntry } from './read-pkg-entry';
 
 /**
@@ -104,12 +109,23 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 }
 
 /**
- * 將逐 pkg 偵測結果排為人可讀的 CLI 報告：
- * 頂部標註取樣聲明，各節之間以空行分隔。
+ * 將偵測回傳排為人可讀的 CLI 報告：
+ * 頂部標註取樣聲明，輸入路徑與根目錄不同時加註 cwd，
+ * 各節之間以空行分隔。
  */
-export function formatWsPkgTestFileResult(results: readonly IWsPkgTestFileDetectPkgResult[]): string
+export function formatWsPkgTestFileResult(result: IWsPkgSummaryDetectResult): string
 {
-	const sections = results.map(formatPkgResult).join('\n\n');
+	const header = [WS_PKG_CLI_SAMPLE_NOTE];
 
-	return `${WS_PKG_CLI_SAMPLE_NOTE}\n\n${sections}`;
+	/**
+	 * 輸入路徑與根目錄不同時加註 cwd，避免把結果誤讀為 cwd 的直接內容
+	 */
+	if (!pathIsSame(result.cwd, result.rootData?.root ?? result.cwd))
+	{
+		header.push(`cwd: ${result.cwd}`);
+	}
+
+	const sections = result.results.map(formatPkgResult).join('\n\n');
+
+	return `${header.join('\n\n')}\n\n${sections}`;
 }

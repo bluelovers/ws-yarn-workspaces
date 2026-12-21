@@ -130,9 +130,16 @@ test('取樣上限以 limit 筆原始命中為準', async (t: TestContext) =>
 
 test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: TestContext) =>
 {
-	const results = await detectWsPkgTestFile(__ROOT_WS, { workspaces: true });
+	const result = await detectWsPkgTestFile(__ROOT_WS, { workspaces: true });
+	const { results } = result;
 
 	t.assert.ok(results.length > 0);
+
+	/**
+	 * 回傳須含輸入路徑與根目錄解析結果，供 CLI 註 cwd 與推導 manifest 所屬
+	 */
+	t.assert.equal(result.cwd, __ROOT_WS);
+	t.assert.ok(result.rootData?.root);
 
 	/**
 	 * 每筆結果皆具備套件 manifest 路徑與分組後的 test / source 欄位、原始檔清單

@@ -1,4 +1,6 @@
-import { findRootLazy } from '@yarn-tool/find-root';
+import { findRootLazy, type IFindRootReturnType } from '@yarn-tool/find-root';
+import { pathInsideDirectory } from 'path-in-dir';
+import { pathIsSame } from 'path-is-same';
 import { wsPkgListable } from 'ws-pkg-list/lib/listable';
 import { IListableRow } from 'ws-pkg-list/lib/types';
 import type { IWsPkgSummaryArgvPartial } from './cli/yargs-setting';
@@ -10,11 +12,13 @@ import {
 import { collectFileSamples, pickOriginalSamples } from './collect-file-samples';
 import { buildSourceFileGlobPatterns, buildTestFileGlobPatterns } from './glob-pattern';
 import { parseSourceFileName, parseTestFileName } from './parse-file-name';
+import { readManifestName } from './read-manifest';
 import { resolveFileExt, resolveTestFilePatterns } from './resolve-file';
 import {
 	IWsPkgSourceFileDetectResult,
 	IWsPkgTestFileDetectPkgResult,
 	IWsPkgTestFileDetectResult,
+	IWsPkgSummaryDetectResult,
 } from './types';
 
 /**
@@ -69,49 +73,99 @@ export async function detectSourceFileAt(root: string, limit: number): Promise<I
 }
 
 /**
+ * 判斷 target 與 dir 相同或位於其內；
+ * pathInsideDirectory 只認嚴格位於內部（不含相同目錄），
+ * 故需以 pathIsSame 補上兩者相同的情況（如未啟動選項時 root 即為 rootData.pkg）。
+ */
+function isLocatedIn(target: string, dir?: string): boolean
+{
+	return !!dir && (pathIsSame(target, dir) || pathInsideDirectory(target, dir));
+}
+
+/**
+ * 推導 root 所屬的 manifest 路徑：root 與最近的套件目錄相同或位於其內時取自該套件，
+ * 否則與專案根目錄相同或位於其內時取自專案根目錄；
+ * 兩者皆不符合、或向上找不到根目錄資料時回傳 null。
+ */
+function resolveManifestLocation(root: string, rootData: IFindRootReturnType | null): string | null
+{
+	const base = isLocatedIn(root, rootData?.pkg)
+		? rootData?.pkg
+		: isLocatedIn(root, rootData?.root)
+			? rootData?.root
+			: null;
+
+	return base ? `${base}/package.json` : null;
+}
+
+/**
+ * 於 root 做單一目錄取樣，並依 root 的所屬位置補上 name 與 manifestLocation；
+ * 兩者皆無法判定時維持 null，與未判定到子套件的語意一致。
+ */
+async function detectSingleDirAt(root: string,
+	rootData: IFindRootReturnType | null,
+	limit: number,
+): Promise<IWsPkgTestFileDetectPkgResult>
+{
+	const manifestLocation = resolveManifestLocation(root, rootData);
+
+	return {
+		pkgRoot: root,
+		name: readManifestName(manifestLocation),
+		manifestLocation,
+		test: await detectTestFileAt(root, limit),
+		source: await detectSourceFileAt(root, limit),
+	};
+}
+
+/**
  * 偵測指定路徑所屬套件群組的測試檔（pattern 慣例、是否存在、檔案清單）
- * 與原始碼（副檔名、是否存在、檔案清單）。
+ * 與原始碼（副檔名、是否存在、檔案清單），連同輸入路徑與根目錄解析結果一併回傳。
  *
+ * --cwd-first 直接以 cwd 為取樣邊界；
  * --workspaces 啟動且處於 workspace 時，由套件清單列出子套件並逐 pkg 獨立取樣；
- * 未啟動時只以最近的 package root 為邊界做單一目錄取樣，回傳單一元素陣列。
+ * 未啟動時只以最近的 package root 為邊界做單一目錄取樣。
  */
 export async function detectWsPkgTestFile(cwd: string,
 	options?: IWsPkgSummaryArgvPartial,
 	limit: number = WS_PKG_FILE_SEARCH_LIMIT,
-): Promise<IWsPkgTestFileDetectPkgResult[]>
+): Promise<IWsPkgSummaryDetectResult>
 {
 	/**
 	 * 解析套件根目徑與 workspace 狀態，使輸入為子目錄時仍在正確邊界取樣；
-	 * 向上找不到可辨識的 package root 時，退回以 cwd 本身作為取樣邊界，
-	 * 與未判定到子套件的單一目錄分支同義（name 為 null）。
+	 * 向上找不到可辨識的 package root 時 rootData 為 null，各分支退回 cwd 本身。
 	 */
 	const rootData = findRootLazy({ cwd });
 
 	/**
-	 * 取樣邊界依 --workspaces 分流：未啟動時以最近的 package root 只回報該 pkg，
-	 * 啟用時以 workspace 根目錄為邊界，交由套件清單列出所有子套件
+	 * 取樣邊界依選項分流：--cwd-first 直接以 cwd 為邊界；
+	 * 否則 --workspaces 以 workspace 根目錄為邊界交由套件清單展開，
+	 * 未啟動時以最近的 package root 只回報該 pkg
 	 */
-	const root = options?.workspaces
-		? rootData?.root ?? cwd
-		: rootData?.pkg ?? cwd;
+	const root = options?.cwdFirst
+		? cwd
+		: options?.workspaces
+			? rootData?.root ?? cwd
+			: rootData?.pkg ?? cwd;
 
 	const ws = rootData?.ws;
 
 	/**
 	 * 僅 --workspaces 啟動且處於 workspace 時才列出子套件；
-	 * 否則視為無子套件，走 root 的單一路徑取樣
+	 * --cwd-first 要求直接取樣 cwd，不向套件清單展開，
+	 * 其餘情形視為無子套件，走 root 的單一路徑取樣
 	 */
-	const rows: IListableRow[] = options?.workspaces && ws ? wsPkgListable(root) : [];
+	const rows: IListableRow[] = options?.workspaces && !options?.cwdFirst && ws
+		? wsPkgListable(root)
+		: [];
 
 	if (!rows.length)
 	{
-		return [{
-			pkgRoot: root,
-			name: null,
-			manifestLocation: null,
-			test: await detectTestFileAt(root, limit),
-			source: await detectSourceFileAt(root, limit),
-		}];
+		return {
+			cwd,
+			rootData,
+			results: [await detectSingleDirAt(root, rootData, limit)],
+		};
 	}
 
 	const results: IWsPkgTestFileDetectPkgResult[] = [];
@@ -130,5 +184,5 @@ export async function detectWsPkgTestFile(cwd: string,
 		});
 	}
 
-	return results;
+	return { cwd, rootData, results };
 }
