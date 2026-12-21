@@ -112,7 +112,7 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
  * 將偵測回傳排為人可讀的 CLI 報告：
  * 頂部標註取樣聲明，輸入路徑與根目錄不同時加註 cwd，
  * 並列出已解析出的 workspace 根目錄與套件根目錄（不存在者略過），
- * 各節之間以空行分隔。
+ * 結尾標註回傳範圍；各節之間以空行分隔。
  */
 export function formatWsPkgTestFileResult(result: IWsPkgSummaryDetectResult): string
 {
@@ -139,14 +139,27 @@ export function formatWsPkgTestFileResult(result: IWsPkgSummaryDetectResult): st
 		context.push(`pkg: ${rootData.pkg}`);
 	}
 
-	const header = [WS_PKG_CLI_SAMPLE_NOTE];
+	const parts = [WS_PKG_CLI_SAMPLE_NOTE];
 
 	if (context.length)
 	{
-		header.push(context.join('\n'));
+		parts.push(context.join('\n'));
 	}
 
 	const sections = result.results.map(formatPkgResult).join('\n\n');
 
-	return [...header, sections].join('\n\n');
+	if (sections)
+	{
+		parts.push(sections);
+	}
+
+	/**
+	 * 回傳範圍置於報告結尾，全量與部分回傳皆標註，避免把部分清單誤讀為全量；
+	 * start-from 為 0 時該片段無資訊量，略去
+	 */
+	const range = result.startFrom > 0 ? ` (start-from ${result.startFrom})` : '';
+
+	parts.push(`results: showing ${result.count} of ${result.total}${range}`);
+
+	return parts.join('\n\n');
 }

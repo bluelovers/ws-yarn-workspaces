@@ -113,6 +113,22 @@ export interface IWsPkgSummaryDetectResult
 	 */
 	rootData: IFindRootReturnType | null;
 	/**
+	 * 套件清單視窗的起始序號 (Start From)，取自 --start-from
+	 */
+	startFrom: number;
+	/**
+	 * 視窗展開前的清單總筆數：workspace 分組為套件清單筆數，單一目錄取樣為 1 筆
+	 */
+	total: number;
+	/**
+	 * 本次實際回傳的筆數，即 results 的長度
+	 */
+	count: number;
+	/**
+	 * 是否有結果因視窗而未被回傳
+	 */
+	truncated: boolean;
+	/**
 	 * 逐 pkg 的偵測結果
 	 */
 	results: IWsPkgTestFileDetectPkgResult[];

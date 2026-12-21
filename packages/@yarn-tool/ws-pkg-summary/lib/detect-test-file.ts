@@ -162,6 +162,19 @@ export async function detectWsPkgTestFile(cwd: string,
 	const ws = rootData?.ws;
 
 	/**
+	 * 套件清單視窗：--start-from 跳過前幾筆、--max-results 限制筆數，
+	 * 使大量 pkg 不必一次取樣與顯示
+	 */
+	const startFrom = options?.startFrom ?? 0;
+	const maxResults = options?.maxResults;
+
+	/**
+	 * 判斷清單序號是否落在視窗內；未設定 maxResults 時不設上限
+	 */
+	const inWindow = (index: number) =>
+		index >= startFrom && (maxResults == null || index - startFrom < maxResults);
+
+	/**
 	 * 僅 --workspaces 啟動且處於 workspace 時才列出子套件；
 	 * --cwd-first 要求直接取樣 cwd，不向套件清單展開，
 	 * 其餘情形視為無子套件，走 root 的單一路徑取樣
@@ -169,6 +182,12 @@ export async function detectWsPkgTestFile(cwd: string,
 	const rows: IListableRow[] = options?.workspaces && !options?.cwdFirst && ws
 		? wsPkgListable(root)
 		: [];
+
+	/**
+	 * 視窗展開前的清單總筆數：workspace 分組為套件清單筆數，
+	 * 單一目錄取樣（rows 為空）時該分支恆產生 1 筆
+	 */
+	const total = rows.length || 1;
 
 	/**
 	 * 取樣旋鈕：樣本上限與 glob 深度，供各段取樣共用
@@ -182,14 +201,22 @@ export async function detectWsPkgTestFile(cwd: string,
 
 	if (!rows.length)
 	{
-		results = [await detectSingleDirAt(root, rootData, sampleOptions)];
+		/**
+		 * 單一目錄取樣視為清單的第 0 筆，視窗同樣適用
+		 */
+		if (inWindow(0))
+		{
+			results = [await detectSingleDirAt(root, rootData, sampleOptions)];
+		}
 	}
 	else
 	{
 		/**
-		 * 各子套件獨立取樣，避免跨 pkg 的測試檔混合判定；路徑與 name 一律取自套件清單欄位。
+		 * 只取落在視窗內的列再取樣，區間外的 pkg 不耗費取樣成本；
+		 * 各子套件獨立取樣，避免跨 pkg 的測試檔混合判定，
+		 * 路徑與 name 一律取自套件清單欄位。
 		 */
-		for (const row of rows)
+		for (const row of rows.filter((_, index) => inWindow(index)))
 		{
 			results.push({
 				root: row.location,
@@ -205,6 +232,10 @@ export async function detectWsPkgTestFile(cwd: string,
 		cwd,
 		root,
 		rootData,
+		startFrom,
+		total,
+		count: results.length,
+		truncated: results.length < total,
 		results,
 	};
 }

@@ -34,6 +34,16 @@ export function setupToYargs<T>(yargs: Argv<T>)
 			type: 'number',
 			describe: 'limit the directory depth of glob sampling',
 		})
+		.option('maxResults', {
+			alias: 'max-results',
+			type: 'number',
+			describe: 'limit the number of packages to report',
+		})
+		.option('startFrom', {
+			alias: 'start-from',
+			type: 'number',
+			describe: 'skip the first N packages before reporting',
+		})
 	;
 
 	return _return as any as IYargsSync<typeof _return>
