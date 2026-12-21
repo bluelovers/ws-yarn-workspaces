@@ -4,13 +4,19 @@ import { IFileGlobPatterns } from './types';
  */
 export declare function buildTestFileGlobPattern(): string;
 /**
+ * 組出涵蓋所有測試設定檔 (Test Config) 的 glob 式清單：此類檔案以完整 basename 命中
+ * （如 playwright.config.ts），不具中綴 pattern，故不併入 buildTestFileGlobPattern 的大括號式；
+ * 逐一以任意目錄前綴搭配 basename 展開，不依賴單元素大括號的展開行為。
+ */
+export declare function buildTestConfigFileGlobPatterns(): string[];
+/**
  * 組出涵蓋所有候選副檔名的原始碼 glob 式，候選集合取自 WS_PKG_FILE_EXT_PRIORITY（單一來源）。
  */
 export declare function buildSourceFileGlobPattern(): string;
 /**
  * 組出測試檔的取樣式組：純 .ts 段以 pattern 慣例搭配 .ts 後綴，
- * 其餘段沿用完整式並負向排除純 .ts；宣告檔 (.d.ts) 不匹配該負向式，
- * 因此保留於其餘段。
+ * 其餘段沿用完整式、加上測試設定檔 (Test Config) 式並負向排除純 .ts；
+ * 宣告檔 (.d.ts) 不匹配該負向式，因此保留於其餘段。
  */
 export declare function buildTestFileGlobPatterns(): IFileGlobPatterns;
 /**

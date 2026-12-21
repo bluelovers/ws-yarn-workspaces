@@ -17,7 +17,7 @@ const WS_PKG_CLI_FILE_DISPLAY_LIMIT = 5;
 const WS_PKG_CLI_SAMPLE_NOTE = 'Note: files are a quick detection sample, not the complete contents.';
 /**
  * 排出任一偵測段落的摘要：不存在時回傳 none found，
- * 存在時列出檔案數與副檔名，test 段再附加 pattern 慣例。
+ * 存在時列出檔案數與副檔名，test 段再附加命名慣例。
  */
 function formatSection(section, patterns) {
     var _a;
@@ -100,7 +100,7 @@ function formatPkgResult(result) {
     const entry = (0, read_pkg_entry_1.readPkgCliEntry)(manifestLocation);
     /**
      * 隱藏檔案的分類標籤由檔名拆解得出，與取樣時的解析同一實作：
-     * test 標註所屬 pattern 慣例，source 標註副檔名
+     * test 標註所屬命名慣例（中綴 pattern 或測試設定檔 basename），source 標註副檔名
      */
     const testHiddenLabel = (file) => { var _a, _b; return (_b = (_a = (0, parse_file_name_1.parseTestFileNameByName)(upath2_1.default.basename(file))) === null || _a === void 0 ? void 0 : _a.pattern) !== null && _b !== void 0 ? _b : 'unknown'; };
     const sourceHiddenLabel = (file) => { var _a; return (_a = (0, parse_file_name_1.splitFileName)(upath2_1.default.basename(file)).ext) !== null && _a !== void 0 ? _a : 'unknown'; };

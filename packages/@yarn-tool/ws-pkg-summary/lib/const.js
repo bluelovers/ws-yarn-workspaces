@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.WS_PKG_SOURCE_FILE_IGNORE = exports.WS_PKG_FILE_IGNORE_NODE_MODULES = exports.EnumLangFileExt = exports.WS_PKG_FILE_TS_FIRST_LIMIT = exports.WS_PKG_FILE_EXT_OTHER = exports.WS_PKG_FILE_EXT_PRIORITY = exports.EnumFileExt = exports.WS_PKG_FILE_SEARCH_LIMIT = exports.EnumTestFilePattern = void 0;
+exports.WS_PKG_SOURCE_FILE_IGNORE = exports.WS_PKG_FILE_IGNORE_NODE_MODULES = exports.EnumLangFileExt = exports.WS_PKG_FILE_TS_FIRST_LIMIT = exports.WS_PKG_FILE_EXT_OTHER = exports.WS_PKG_FILE_EXT_PRIORITY = exports.EnumFileExt = exports.WS_PKG_FILE_SEARCH_LIMIT = exports.EnumTestFileConfig = exports.EnumTestFilePattern = void 0;
 /**
  * 測試檔名 pattern 慣例的有限集合 (Enum)，同時是 glob 比對式與分類判定的單一來源 (SSoT)；宣告順序即為結果陣列的排列序。
  */
@@ -17,6 +17,16 @@ var EnumTestFilePattern;
     /** a.test-d.ts */
     EnumTestFilePattern["testD"] = "test-d";
 })(EnumTestFilePattern || (exports.EnumTestFilePattern = EnumTestFilePattern = {}));
+/**
+ * 測試設定檔 (Test Config) 的完整 basename 集合 (Enum)：
+ * 此類檔案不以中綴 (Infix) 命名，卻屬測試相關檔案而納入測試檔偵測；
+ * 宣告序即為偵測結果的排列序，同時是 glob 比對式與分類判定的單一來源 (SSoT)。
+ */
+var EnumTestFileConfig;
+(function (EnumTestFileConfig) {
+    /** playwright.config.ts */
+    EnumTestFileConfig["playwrightConfig"] = "playwright.config";
+})(EnumTestFileConfig || (exports.EnumTestFileConfig = EnumTestFileConfig = {}));
 /**
  * 單一 pkg 單次取樣的檔案數量上限（測試檔與原始碼共用）；
  * 樣本過大只會增加 I/O 與雜訊，20 筆已足夠判定命名慣例。

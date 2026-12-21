@@ -9,8 +9,10 @@ export declare function splitFileName(name: string): {
     ext: IFileExt | null;
 };
 /**
- * 以檔名拆解測試檔為 pattern 慣例與副檔名；
- * 檔名須具備 名稱.中綴.副檔名 三段且中綴屬已知慣例，否則回傳 null。
+ * 以檔名拆解測試檔為命名慣例與副檔名：
+ * 先以 名稱.中綴.副檔名 三段的中綴比對已知 pattern 慣例；
+ * 中綴不符者改以完整 basename 比對測試設定檔 (Test Config)
+ * （如 playwright.config.ts → playwright.config），皆不符時回傳 null。
  */
 export declare function parseTestFileNameByName(name: string): ITestFileNaming | null;
 /**

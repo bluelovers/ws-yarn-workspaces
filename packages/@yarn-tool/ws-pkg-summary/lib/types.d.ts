@@ -1,7 +1,7 @@
 import type { IFindRootReturnType } from '@yarn-tool/find-root';
 import { Entry, type Options as IFastGlobOptions } from 'fast-glob';
 import { ITSRecordWithNullFrom } from 'ts-type';
-import { EnumFileExt, EnumLangFileExt, EnumTestFilePattern } from './const';
+import { EnumFileExt, EnumLangFileExt, EnumTestFileConfig, EnumTestFilePattern } from './const';
 import { IListableRow } from 'ws-pkg-list/lib/types';
 /**
  * 副檔名 (Extension)：搜尋條件預期者收斂為 EnumFileExt 以保留自動完成提示，
@@ -42,9 +42,9 @@ export interface IPullSampleResult<T> {
  */
 export interface ITestFileNaming extends IFileNameParts {
     /**
-     * 檔名中綴 (Infix) 對應的 pattern 慣例
+     * 命名慣例：中綴 (Infix) pattern 慣例，或測試設定檔 (Test Config) 的完整 basename
      */
-    pattern: EnumTestFilePattern;
+    pattern: EnumTestFilePattern | EnumTestFileConfig;
 }
 export interface IWsPkgSourceFileDetectResult extends ITSRecordWithNullFrom<IFileNameParts> {
     /**
@@ -58,9 +58,10 @@ export interface IWsPkgSourceFileDetectResult extends ITSRecordWithNullFrom<IFil
 }
 export interface IWsPkgTestFileDetectResult extends IWsPkgSourceFileDetectResult {
     /**
-     * 取樣中偵測到的檔名 pattern 慣例（依 EnumTestFilePattern 宣告序去重排列），無測試檔時為空陣列
+     * 取樣中偵測到的命名慣例（中綴 pattern 慣例依 EnumTestFilePattern 宣告序、
+     * 測試設定檔依 EnumTestFileConfig 宣告序去重排列），無測試檔時為空陣列
      */
-    patterns: EnumTestFilePattern[];
+    patterns: ITestFileNaming['pattern'][];
 }
 /**
  * 單一語言的偵測結果：副檔名與取樣到的該語言檔案。

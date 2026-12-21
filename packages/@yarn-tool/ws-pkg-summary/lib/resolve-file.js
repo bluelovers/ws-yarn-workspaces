@@ -27,12 +27,16 @@ function isCompiledArtifact(root, entry, ext) {
     return const_1.WS_PKG_FILE_EXT_PRIORITY.slice(0, rank).some(candidate => (0, node_fs_1.existsSync)(`${root}/${base}${candidate}`));
 }
 /**
- * 收集取樣中出現過的 pattern 慣例並依 EnumTestFilePattern 宣告序去重排列；
+ * 收集取樣中出現過的命名慣例並去重：中綴 pattern 慣例依 EnumTestFilePattern 宣告序、
+ * 測試設定檔 (Test Config) 依 EnumTestFileConfig 宣告序，兩類前後分段排列；
  * 多種慣例並存時全部回傳，交由呼叫端自行裁決。
  */
 function resolveTestFilePatterns(parsed) {
     const detected = new Set(parsed.map(({ pattern }) => pattern));
-    return Object.values(const_1.EnumTestFilePattern).filter(pattern => detected.has(pattern));
+    return [
+        ...Object.values(const_1.EnumTestFilePattern).filter(pattern => detected.has(pattern)),
+        ...Object.values(const_1.EnumTestFileConfig).filter(pattern => detected.has(pattern)),
+    ];
 }
 /**
  * 取樣中若存在 .ts 一律優先採用；其餘候選依出現次數最多者判定，
