@@ -166,7 +166,7 @@ test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: T
 	/**
 	 * 分組結果須指向該套件的根目錄，且其測試檔與原始碼皆判定為存在
 	 */
-	t.assert.ok(pkg.pkgRoot.endsWith('ws-pkg-summary'), `pkgRoot 應指向 ws-pkg-summary，實際為 ${pkg.pkgRoot}`);
+	t.assert.ok(pkg.root.endsWith('ws-pkg-summary'), `root 應指向 ws-pkg-summary，實際為 ${pkg.root}`);
 	t.assert.equal(pkg.test.exists, true);
 	t.assert.equal(pkg.source.exists, true);
 

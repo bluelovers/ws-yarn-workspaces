@@ -121,7 +121,7 @@ async function detectSingleDirAt(root: string,
 	const manifestLocation = resolveManifestLocation(root, rootData);
 
 	return {
-		pkgRoot: root,
+		root,
 		name: readManifestName(manifestLocation),
 		manifestLocation,
 		test: await detectTestFileAt(root, options),
@@ -178,30 +178,33 @@ export async function detectWsPkgTestFile(cwd: string,
 		deep: options?.deep,
 	};
 
+	let results: IWsPkgTestFileDetectPkgResult[] = [];
+
 	if (!rows.length)
 	{
-		return {
-			cwd,
-			rootData,
-			results: [await detectSingleDirAt(root, rootData, sampleOptions)],
-		};
+		results = [await detectSingleDirAt(root, rootData, sampleOptions)];
 	}
-
-	const results: IWsPkgTestFileDetectPkgResult[] = [];
-
-	/**
-	 * 各子套件獨立取樣，避免跨 pkg 的測試檔混合判定；路徑與 name 一律取自套件清單欄位。
-	 */
-	for (const row of rows)
+	else
 	{
-		results.push({
-			pkgRoot: row.location,
-			name: row.name,
-			manifestLocation: row.manifestLocation,
-			test: await detectTestFileAt(row.location, sampleOptions),
-			source: await detectSourceFileAt(row.location, sampleOptions),
-		});
+		/**
+		 * 各子套件獨立取樣，避免跨 pkg 的測試檔混合判定；路徑與 name 一律取自套件清單欄位。
+		 */
+		for (const row of rows)
+		{
+			results.push({
+				root: row.location,
+				name: row.name,
+				manifestLocation: row.manifestLocation,
+				test: await detectTestFileAt(row.location, sampleOptions),
+				source: await detectSourceFileAt(row.location, sampleOptions),
+			});
+		}
 	}
 
-	return { cwd, rootData, results };
+	return {
+		cwd,
+		root,
+		rootData,
+		results,
+	};
 }

@@ -29,7 +29,7 @@ exports[`detectTestFileAt 取樣測試檔並排除編譯產物 1`] = `
 
 exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
 {
-  "pkgRoot": "<ws-yarn-workspaces>/packages/@yarn-tool/ws-pkg-summary",
+  "root": "<ws-yarn-workspaces>/packages/@yarn-tool/ws-pkg-summary",
   "name": "@yarn-tool/ws-pkg-summary",
   "manifestLocation": "<ws-yarn-workspaces>/packages/@yarn-tool/ws-pkg-summary/package.json",
   "test": {

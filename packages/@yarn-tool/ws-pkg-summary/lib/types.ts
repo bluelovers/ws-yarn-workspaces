@@ -79,9 +79,11 @@ export interface IWsPkgTestFileDetectResult extends IWsPkgSourceFileDetectResult
 export interface IWsPkgTestFileDetectPkgResult extends ITSRecordWithNullFrom<Pick<IListableRow, 'name' | 'manifestLocation'>>
 {
 	/**
-	 * 該次取樣所屬的套件根目錄 (Package Root)
+	 * 該結果的取樣根目錄：workspace 分組時為該 pkg 目錄，
+	 * 單一路徑取樣時為實際取樣邊界（--cwd-first 為 cwd、否則為最近套件或專案根目錄），
+	 * 故不保證為 pkg root；套件與專案根目錄見回傳頂層的 rootData
 	 */
-	pkgRoot: string;
+	root: string;
 	/**
 	 * 測試檔偵測結果
 	 */
@@ -101,6 +103,11 @@ export interface IWsPkgSummaryDetectResult
 	 * 本次取樣的輸入路徑 (Cwd)
 	 */
 	cwd: string;
+	/**
+	 * 取樣邊界：workspace 分組時為 workspace 根目錄，
+	 * 單一路徑取樣時為實際取樣邊界（--cwd-first 為 cwd、否則為最近套件或專案根目錄）
+	 */
+	root: string;
 	/**
 	 * findRootLazy 解析出的根目錄資料；向上找不到可辨識的根目錄時為 null
 	 */

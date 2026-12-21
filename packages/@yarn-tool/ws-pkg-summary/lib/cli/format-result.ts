@@ -80,20 +80,20 @@ function formatPairs(key: string, pairs: readonly (readonly [string, string])[])
 
 /**
  * 將單一 pkg 的偵測結果與 entry 欄位排為 CLI 報告的一節；
- * 標題取 package name，無 name（單一目錄取樣）時改用套件根目錄，
+ * 標題取 package name，無 name（單一目錄取樣）時改用取樣根目錄，
  * 故該情況不再重複列出 root 行。
  */
 function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 {
-	const { pkgRoot, name, manifestLocation, test, source } = result;
+	const { root, name, manifestLocation, test, source } = result;
 
 	const entry = readPkgCliEntry(manifestLocation);
 
-	const lines = [name ?? pkgRoot];
+	const lines = [name ?? root];
 
 	if (name)
 	{
-		lines.push(`  root:   ${pkgRoot}`);
+		lines.push(`  root:   ${root}`);
 	}
 
 	lines.push(
