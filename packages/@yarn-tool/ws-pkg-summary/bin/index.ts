@@ -14,11 +14,11 @@ const argv = setupToYargs(yargs(hideBin(process.argv))).argv;
  * 避免未處理的 Promise 拒絕與裸 Error 堆疊。
  */
 detectWsPkgTestFile(argv.cwd, argv)
-	.then(results =>
+	.then(result =>
 	{
 		console.log(argv.json
-			? JSON.stringify(results, null, 2)
-			: formatWsPkgTestFileResult(results));
+			? JSON.stringify(result, null, 2)
+			: formatWsPkgTestFileResult(result));
 	})
 	.catch((error: Error) => console.error(`ws-pkg-summary: ${error.message}`));
 

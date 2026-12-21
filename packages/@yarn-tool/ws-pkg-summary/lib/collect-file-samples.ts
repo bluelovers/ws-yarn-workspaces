@@ -1,4 +1,4 @@
-import { globStream, Entry } from 'fast-glob';
+import { globStream, Entry, Options } from 'fast-glob';
 import { WS_PKG_FILE_TS_FIRST_LIMIT } from './const';
 import { isDeclarationEntry } from './parse-file-name';
 import { isCompiledArtifact } from './resolve-file';
@@ -10,10 +10,12 @@ import { IFileGlobPatterns, IFileNameParts, IFileSample, IPullSampleResult } fro
  */
 function globAsyncIterator(...argv: Parameters<typeof globStream>): AsyncIterator<Entry>
 {
+	const opts: Options = argv[1];
 	const stream = globStream(argv[0], {
-		...argv[1],
+		...opts,
 		objectMode: true,
 		unique: true,
+		deep: Math.min((opts?.deep ?? 0) > 0 ? opts?.deep : 4, 6),
 	}) as any;
 
 	return stream[Symbol.asyncIterator]();

@@ -111,21 +111,42 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 /**
  * 將偵測回傳排為人可讀的 CLI 報告：
  * 頂部標註取樣聲明，輸入路徑與根目錄不同時加註 cwd，
+ * 並列出已解析出的 workspace 根目錄與套件根目錄（不存在者略過），
  * 各節之間以空行分隔。
  */
 export function formatWsPkgTestFileResult(result: IWsPkgSummaryDetectResult): string
 {
-	const header = [WS_PKG_CLI_SAMPLE_NOTE];
-
 	/**
-	 * 輸入路徑與根目錄不同時加註 cwd，避免把結果誤讀為 cwd 的直接內容
+	 * 輸入路徑與根目錄不同時加註 cwd，避免把結果誤讀為 cwd 的直接內容；
+	 * 根目錄解析結果列於其下，未解析出 workspace 根目錄或套件根目錄時該行略過
 	 */
+	const context: string[] = [];
+
 	if (!pathIsSame(result.cwd, result.rootData?.root ?? result.cwd))
 	{
-		header.push(`cwd: ${result.cwd}`);
+		context.push(`cwd: ${result.cwd}`);
+	}
+
+	const rootData = result.rootData;
+
+	if (rootData?.ws)
+	{
+		context.push(`ws:  ${rootData.ws}`);
+	}
+
+	if (rootData?.pkg)
+	{
+		context.push(`pkg: ${rootData.pkg}`);
+	}
+
+	const header = [WS_PKG_CLI_SAMPLE_NOTE];
+
+	if (context.length)
+	{
+		header.push(context.join('\n'));
 	}
 
 	const sections = result.results.map(formatPkgResult).join('\n\n');
 
-	return `${header.join('\n\n')}\n\n${sections}`;
+	return [...header, sections].join('\n\n');
 }
