@@ -173,7 +173,7 @@ export async function detectWsPkgTestFile(cwd: string,
 	 * 使大量 pkg 不必一次取樣與顯示
 	 */
 	const startFrom = options?.startFrom ?? 0;
-	const maxResults = options?.maxResults;
+	const maxResults = options?.maxResults ?? 10;
 
 	/**
 	 * 判斷清單序號是否落在視窗內；未設定 maxResults 時不設上限
