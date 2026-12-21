@@ -1,8 +1,17 @@
 {
   "name": "@yarn-tool/ws-pkg-summary",
   "version": "1.0.4",
-  "description": "",
+  "description": "Detect test file naming conventions, source extensions and common script languages for a package or a whole workspace, with a human-readable CLI report or JSON output.",
   "keywords": [
+    "detect",
+    "test-file",
+    "naming-convention",
+    "source-files",
+    "script-languages",
+    "glob",
+    "cli",
+    "typescript",
+    "javascript",
     "monorepo",
     "workspaces",
     "packages",
@@ -15,9 +24,6 @@
     "npm",
     "lerna",
     "pkg",
-    "dependencies",
-    "yarnlock",
-    "node-modules",
     "create-by-yarn-tool"
   ],
   "homepage": "https://github.com/bluelovers/ws-yarn-workspaces/tree/master/packages/@yarn-tool/ws-pkg-summary#readme",
