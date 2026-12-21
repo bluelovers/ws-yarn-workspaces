@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.7](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.6...@yarn-tool/ws-pkg-summary@1.0.7) (2026-12-21)
+
+
+
+### 📦　Code Refactoring
+
+* **ws-pkg-summary:** 重構 yargs 配置邏輯以分離外觀與選項定義 ([5556f39](https://github.com/bluelovers/ws-yarn-workspaces/commit/5556f3967da6ed1884168cc8d22cca9b02c606c0))
+
+
+### 📚　Documentation
+
+* **cli:** 優化 CLI 說明文件與 yargs 配置 ([3b04b23](https://github.com/bluelovers/ws-yarn-workspaces/commit/3b04b231c70d6950645029e6411cd8503f0966b1))
+
+
 ## [1.0.6](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.5...@yarn-tool/ws-pkg-summary@1.0.6) (2026-12-21)
 
 **Note:** Version bump only for package @yarn-tool/ws-pkg-summary
