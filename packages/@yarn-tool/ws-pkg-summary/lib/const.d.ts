@@ -50,6 +50,37 @@ export declare const WS_PKG_FILE_EXT_OTHER: readonly string[];
  */
 export declare const WS_PKG_FILE_TS_FIRST_LIMIT = 5;
 /**
+ * 一般常見的語言／腳本副檔名 (Enum)：用於偵測非 JS/TS 的其他語言；
+ * 宣告序即為偵測結果的排列序，同時是 glob 比對式的單一來源 (SSoT)。
+ */
+export declare enum EnumLangFileExt {
+    py = ".py",
+    rs = ".rs",
+    ps1 = ".ps1",
+    bat = ".bat",
+    cmd = ".cmd",
+    php = ".php",
+    rb = ".rb",
+    sh = ".sh",
+    pl = ".pl",
+    lua = ".lua",
+    go = ".go",
+    java = ".java",
+    c = ".c",
+    h = ".h",
+    cpp = ".cpp",
+    cs = ".cs",
+    swift = ".swift",
+    kt = ".kt",
+    scala = ".scala",
+    dart = ".dart",
+    hs = ".hs",
+    ex = ".ex",
+    sql = ".sql",
+    r = ".r",
+    m = ".m"
+}
+/**
  * 兩類取樣皆排除 node_modules，避免相依套件的檔案污染該 pkg 的判定。
  */
 export declare const WS_PKG_FILE_IGNORE_NODE_MODULES: string[];

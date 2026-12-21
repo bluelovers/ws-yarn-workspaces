@@ -1,7 +1,7 @@
 import type { IFindRootReturnType } from '@yarn-tool/find-root';
 import { Entry, type Options as IFastGlobOptions } from 'fast-glob';
 import { ITSRecordWithNullFrom } from 'ts-type';
-import { EnumFileExt, EnumTestFilePattern } from './const';
+import { EnumFileExt, EnumLangFileExt, EnumTestFilePattern } from './const';
 import { IListableRow } from 'ws-pkg-list/lib/types';
 /**
  * 副檔名 (Extension)：搜尋條件預期者收斂為 EnumFileExt 以保留自動完成提示，
@@ -62,6 +62,19 @@ export interface IWsPkgTestFileDetectResult extends IWsPkgSourceFileDetectResult
      */
     patterns: EnumTestFilePattern[];
 }
+/**
+ * 單一語言的偵測結果：副檔名與取樣到的該語言檔案。
+ */
+export interface ILangFileDetectResult {
+    /**
+     * 語言副檔名
+     */
+    ext: EnumLangFileExt;
+    /**
+     * 該語言在取樣內的檔案路徑
+     */
+    files: string[];
+}
 export interface IWsPkgTestFileDetectPkgResult extends ITSRecordWithNullFrom<Pick<IListableRow, 'name' | 'manifestLocation'>> {
     /**
      * 該結果的取樣根目錄：workspace 分組時為該 pkg 目錄，
@@ -77,6 +90,10 @@ export interface IWsPkgTestFileDetectPkgResult extends ITSRecordWithNullFrom<Pic
      * 原始碼偵測結果
      */
     source: IWsPkgSourceFileDetectResult;
+    /**
+     * 取樣中偵測到的一般語言檔案，依 EnumLangFileExt 宣告序分組，無則為空陣列
+     */
+    languages: ILangFileDetectResult[];
 }
 /**
  * 偵測回傳：輸入路徑、根目錄解析結果與逐 pkg 偵測結果。
@@ -167,3 +184,10 @@ export interface ICollectFileSamplesOptions<T extends IFileNameParts> extends IF
      */
     parse: (entry: Entry) => T | null;
 }
+/**
+ * 單一式取樣的參數：與分段取樣共用旋鈕與解析策略，
+ * 差別在只需單一 glob 式，無分段優先序。
+ */
+export type ISinglePatternSampleOptions<T extends IFileNameParts> = Omit<ICollectFileSamplesOptions<T>, 'patterns'> & {
+    pattern: string;
+};

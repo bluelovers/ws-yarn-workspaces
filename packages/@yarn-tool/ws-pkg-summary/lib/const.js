@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.WS_PKG_SOURCE_FILE_IGNORE = exports.WS_PKG_FILE_IGNORE_NODE_MODULES = exports.WS_PKG_FILE_TS_FIRST_LIMIT = exports.WS_PKG_FILE_EXT_OTHER = exports.WS_PKG_FILE_EXT_PRIORITY = exports.EnumFileExt = exports.WS_PKG_FILE_SEARCH_LIMIT = exports.EnumTestFilePattern = void 0;
+exports.WS_PKG_SOURCE_FILE_IGNORE = exports.WS_PKG_FILE_IGNORE_NODE_MODULES = exports.EnumLangFileExt = exports.WS_PKG_FILE_TS_FIRST_LIMIT = exports.WS_PKG_FILE_EXT_OTHER = exports.WS_PKG_FILE_EXT_PRIORITY = exports.EnumFileExt = exports.WS_PKG_FILE_SEARCH_LIMIT = exports.EnumTestFilePattern = void 0;
 /**
  * 測試檔名 pattern 慣例的有限集合 (Enum)，同時是 glob 比對式與分類判定的單一來源 (SSoT)；宣告順序即為結果陣列的排列序。
  */
@@ -56,6 +56,38 @@ exports.WS_PKG_FILE_EXT_OTHER = Object.values(EnumFileExt)
  * 第一階段 .ts 優先取樣的筆數上限；先取得足夠的 .ts 樣本再交棒其餘段。
  */
 exports.WS_PKG_FILE_TS_FIRST_LIMIT = 5;
+/**
+ * 一般常見的語言／腳本副檔名 (Enum)：用於偵測非 JS/TS 的其他語言；
+ * 宣告序即為偵測結果的排列序，同時是 glob 比對式的單一來源 (SSoT)。
+ */
+var EnumLangFileExt;
+(function (EnumLangFileExt) {
+    EnumLangFileExt["py"] = ".py";
+    EnumLangFileExt["rs"] = ".rs";
+    EnumLangFileExt["ps1"] = ".ps1";
+    EnumLangFileExt["bat"] = ".bat";
+    EnumLangFileExt["cmd"] = ".cmd";
+    EnumLangFileExt["php"] = ".php";
+    EnumLangFileExt["rb"] = ".rb";
+    EnumLangFileExt["sh"] = ".sh";
+    EnumLangFileExt["pl"] = ".pl";
+    EnumLangFileExt["lua"] = ".lua";
+    EnumLangFileExt["go"] = ".go";
+    EnumLangFileExt["java"] = ".java";
+    EnumLangFileExt["c"] = ".c";
+    EnumLangFileExt["h"] = ".h";
+    EnumLangFileExt["cpp"] = ".cpp";
+    EnumLangFileExt["cs"] = ".cs";
+    EnumLangFileExt["swift"] = ".swift";
+    EnumLangFileExt["kt"] = ".kt";
+    EnumLangFileExt["scala"] = ".scala";
+    EnumLangFileExt["dart"] = ".dart";
+    EnumLangFileExt["hs"] = ".hs";
+    EnumLangFileExt["ex"] = ".ex";
+    EnumLangFileExt["sql"] = ".sql";
+    EnumLangFileExt["r"] = ".r";
+    EnumLangFileExt["m"] = ".m";
+})(EnumLangFileExt || (exports.EnumLangFileExt = EnumLangFileExt = {}));
 /**
  * 兩類取樣皆排除 node_modules，避免相依套件的檔案污染該 pkg 的判定。
  */

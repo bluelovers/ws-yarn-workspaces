@@ -4,6 +4,7 @@ exports.buildTestFileGlobPattern = buildTestFileGlobPattern;
 exports.buildSourceFileGlobPattern = buildSourceFileGlobPattern;
 exports.buildTestFileGlobPatterns = buildTestFileGlobPatterns;
 exports.buildSourceFileGlobPatterns = buildSourceFileGlobPatterns;
+exports.buildLangFileGlobPattern = buildLangFileGlobPattern;
 const const_1 = require("./const");
 /**
  * 組出以大括號展開副檔名的 glob 式（如 `{ts,js}` 展開），比對值與後綴由呼叫端給定。
@@ -45,5 +46,12 @@ function buildSourceFileGlobPatterns() {
         ts: `**/*${const_1.EnumFileExt.ts}`,
         other: [buildBraceGlobPattern(const_1.WS_PKG_FILE_EXT_OTHER.map(ext => ext.slice(1)), '')],
     };
+}
+/**
+ * 組出涵蓋所有一般語言副檔名的單一 glob 式，
+ * 候選集合取自 EnumLangFileExt（單一來源）。
+ */
+function buildLangFileGlobPattern() {
+    return buildBraceGlobPattern(Object.values(const_1.EnumLangFileExt).map(ext => ext.slice(1)), '');
 }
 //# sourceMappingURL=glob-pattern.js.map

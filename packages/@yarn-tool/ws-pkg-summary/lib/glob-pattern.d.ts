@@ -19,3 +19,8 @@ export declare function buildTestFileGlobPatterns(): IFileGlobPatterns;
  * 負向排除會把宣告檔一併推出其餘段。
  */
 export declare function buildSourceFileGlobPatterns(): IFileGlobPatterns;
+/**
+ * 組出涵蓋所有一般語言副檔名的單一 glob 式，
+ * 候選集合取自 EnumLangFileExt（單一來源）。
+ */
+export declare function buildLangFileGlobPattern(): string;

@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.arrayfromAsync = arrayfromAsync;
 exports.collectFileSamplesGenerator = collectFileSamplesGenerator;
 exports.collectFileSamples = collectFileSamples;
+exports.collectFileSamplesByPattern = collectFileSamplesByPattern;
 exports.pickOriginalSamples = pickOriginalSamples;
 const fast_glob_1 = require("fast-glob");
 const const_1 = require("./const");
@@ -198,6 +199,33 @@ async function* collectFileSamplesGenerator(options) {
 async function collectFileSamples(options) {
     const gen = collectFileSamplesGenerator(options);
     return [...await arrayfromAsync(gen)].sort((a, b) => a.entry.path.localeCompare(b.entry.path));
+}
+/**
+ * 以單一 glob 式取樣：用於不需分段優先序的場景（如一般語言偵測），
+ * 逐筆收集前 limit 筆有效命中即止，同樣以 deep 限制目錄深度。
+ */
+async function collectFileSamplesByPattern(options) {
+    const { root, pattern, ignore, limit, parse, deep } = options;
+    const samples = [];
+    const gen = globAsyncIterator(pattern, {
+        cwd: root,
+        ignore: ignore,
+        ...(deep == null ? {} : { deep }),
+    });
+    for (;;) {
+        const { value: entry, done } = await gen.next();
+        if (done) {
+            break;
+        }
+        const parsed = parse(entry);
+        if (parsed) {
+            samples.push({ entry, value: parsed });
+        }
+        if (samples.length >= limit) {
+            break;
+        }
+    }
+    return samples.sort((a, b) => a.entry.path.localeCompare(b.entry.path));
 }
 /**
  * 取樣完成後過濾編譯產物，使次數與清單只反映原始檔。

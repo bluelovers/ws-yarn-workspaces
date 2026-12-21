@@ -1,7 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.formatWsPkgTestFileResult = formatWsPkgTestFileResult;
+const tslib_1 = require("tslib");
 const path_is_same_1 = require("path-is-same");
+const upath2_1 = tslib_1.__importDefault(require("upath2"));
+const parse_file_name_1 = require("../parse-file-name");
 const read_pkg_entry_1 = require("./read-pkg-entry");
 /**
  * CLI 報告每段最多列出的檔案數；超出部分以摘要行帶過，
@@ -31,23 +34,25 @@ function formatSection(section, patterns) {
     return summary.join(', ');
 }
 /**
- * 將檔案清單排為縮排項目，超出顯示上限者以摘要行收尾；
+ * 將檔案清單排為縮排項目，超出顯示上限者以摘要行收尾並附上其分類標籤；
  * 段落不存在時清單本就為空，不輸出任何行。
  */
-function formatFiles(files) {
+function formatFiles(files, describeHidden) {
     const shown = files.slice(0, WS_PKG_CLI_FILE_DISPLAY_LIMIT);
     const lines = shown.map(file => `    - ${file}`);
-    if (files.length > shown.length) {
-        lines.push(`    ... and ${files.length - shown.length} more`);
+    const hidden = files.slice(WS_PKG_CLI_FILE_DISPLAY_LIMIT);
+    if (hidden.length) {
+        const labels = [...new Set(hidden.map(describeHidden))].join(', ');
+        lines.push(`    ... and ${hidden.length} more (${labels})`);
     }
     return lines;
 }
 /**
- * 將 scripts 與 bin 排為鍵值清單；無可用項目時只回傳 none 行。
+ * 將 scripts、bin 與 languages 排為鍵值清單；無可用項目時不輸出任何行。
  */
 function formatPairs(key, pairs) {
     if (!pairs.length) {
-        return [`  ${key}: none`];
+        return [];
     }
     return [
         `  ${key}:`,
@@ -55,18 +60,55 @@ function formatPairs(key, pairs) {
     ];
 }
 /**
+ * 將各語言檔案輪流攤平為「副檔名: 檔案」對：
+ * 不依語言成段排序，避免單一語言的檔案佔滿顯示上限而遮蔽其他語言。
+ */
+function interleaveLangFiles(languages) {
+    const queues = languages.map(({ ext, files }) => files.map((file) => [ext, file]));
+    const pairs = [];
+    while (queues.some(queue => queue.length > 0)) {
+        for (const queue of queues) {
+            const pair = queue.shift();
+            if (pair) {
+                pairs.push(pair);
+            }
+        }
+    }
+    return pairs;
+}
+/**
+ * 將語言檔案排為鍵值清單：全段共用檔案顯示上限（不按語言各自截斷），
+ * 被隱藏者以摘要行收尾並附上其副檔名清單；無語言時回傳 none 行。
+ */
+function formatLangFiles(languages) {
+    const pairs = interleaveLangFiles(languages);
+    const lines = formatPairs('languages', pairs.slice(0, WS_PKG_CLI_FILE_DISPLAY_LIMIT));
+    const hidden = pairs.slice(WS_PKG_CLI_FILE_DISPLAY_LIMIT);
+    if (hidden.length) {
+        const exts = [...new Set(hidden.map(([ext]) => ext))].join(', ');
+        lines.push(`    ... and ${hidden.length} more (${exts})`);
+    }
+    return lines;
+}
+/**
  * 將單一 pkg 的偵測結果與 entry 欄位排為 CLI 報告的一節；
  * 標題取 package name，無 name（單一目錄取樣）時改用取樣根目錄，
  * 故該情況不再重複列出 root 行。
  */
 function formatPkgResult(result) {
-    const { root, name, manifestLocation, test, source } = result;
+    const { root, name, manifestLocation, test, source, languages } = result;
     const entry = (0, read_pkg_entry_1.readPkgCliEntry)(manifestLocation);
+    /**
+     * 隱藏檔案的分類標籤由檔名拆解得出，與取樣時的解析同一實作：
+     * test 標註所屬 pattern 慣例，source 標註副檔名
+     */
+    const testHiddenLabel = (file) => { var _a, _b; return (_b = (_a = (0, parse_file_name_1.parseTestFileNameByName)(upath2_1.default.basename(file))) === null || _a === void 0 ? void 0 : _a.pattern) !== null && _b !== void 0 ? _b : 'unknown'; };
+    const sourceHiddenLabel = (file) => { var _a; return (_a = (0, parse_file_name_1.splitFileName)(upath2_1.default.basename(file)).ext) !== null && _a !== void 0 ? _a : 'unknown'; };
     const lines = [name !== null && name !== void 0 ? name : root];
     if (name) {
         lines.push(`  root:   ${root}`);
     }
-    lines.push(...formatPairs('bin', entry.bin), ...formatPairs('scripts', entry.scripts), `  test:   ${formatSection(test, test.patterns)}`, ...formatFiles(test.files), `  source: ${formatSection(source)}`, ...formatFiles(source.files));
+    lines.push(...formatPairs('bin', entry.bin), ...formatPairs('scripts', entry.scripts), `  test:   ${formatSection(test, test.patterns)}`, ...formatFiles(test.files, testHiddenLabel), `  source: ${formatSection(source)}`, ...formatFiles(source.files, sourceHiddenLabel), ...formatLangFiles(languages));
     return lines.join('\n');
 }
 /**

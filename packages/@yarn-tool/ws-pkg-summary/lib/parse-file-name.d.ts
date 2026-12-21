@@ -9,8 +9,12 @@ export declare function splitFileName(name: string): {
     ext: IFileExt | null;
 };
 /**
- * 拆解測試檔名為 pattern 慣例與副檔名；
+ * 以檔名拆解測試檔為 pattern 慣例與副檔名；
  * 檔名須具備 名稱.中綴.副檔名 三段且中綴屬已知慣例，否則回傳 null。
+ */
+export declare function parseTestFileNameByName(name: string): ITestFileNaming | null;
+/**
+ * 拆解 glob 命中的檔名 (Entry) 為 pattern 慣例與副檔名。
  */
 export declare function parseTestFileName(entry: Entry): ITestFileNaming | null;
 /**

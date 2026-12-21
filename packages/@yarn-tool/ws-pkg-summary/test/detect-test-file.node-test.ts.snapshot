@@ -44,7 +44,8 @@ exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
     "exists": true,
     "ext": ".ts",
     "files": "<files>"
-  }
+  },
+  "languages": []
 }
 `;
 

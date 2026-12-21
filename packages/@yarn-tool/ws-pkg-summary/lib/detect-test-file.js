@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.detectTestFileAt = detectTestFileAt;
 exports.detectSourceFileAt = detectSourceFileAt;
+exports.detectLangFileAt = detectLangFileAt;
 exports.detectWsPkgTestFile = detectWsPkgTestFile;
 const tslib_1 = require("tslib");
 const find_root_1 = require("@yarn-tool/find-root");
@@ -94,7 +95,41 @@ async function detectSingleDirAt(root, rootData, options) {
         manifestLocation,
         test: await detectTestFileAt(root, options),
         source: await detectSourceFileAt(root, options),
+        languages: await detectLangFileAt(root, options),
     };
+}
+/**
+ * 於指定套件根目錄 (Package Root) 取樣一般語言／腳本檔案，
+ * 依 EnumLangFileExt 宣告序分組回傳各語言取樣到的檔案；無則回傳空陣列。
+ */
+async function detectLangFileAt(root, options) {
+    var _a;
+    const { limit, deep } = options;
+    const samples = await (0, collect_file_samples_1.collectFileSamplesByPattern)({
+        root,
+        pattern: (0, glob_pattern_1.buildLangFileGlobPattern)(),
+        ignore: [...const_1.WS_PKG_FILE_IGNORE_NODE_MODULES, ...const_1.WS_PKG_SOURCE_FILE_IGNORE],
+        limit,
+        parse: parse_file_name_1.parseSourceFileName,
+        deep,
+    });
+    const byExt = new Map();
+    for (const { entry, value } of samples) {
+        const files = (_a = byExt.get(value.ext)) !== null && _a !== void 0 ? _a : [];
+        files.push(entry.path);
+        byExt.set(value.ext, files);
+    }
+    /**
+     * 依 EnumLangFileExt 宣告序輸出；取樣到但不屬該集合的副檔名略過
+     */
+    const results = [];
+    for (const ext of Object.values(const_1.EnumLangFileExt)) {
+        const files = byExt.get(ext);
+        if (files) {
+            results.push({ ext, files });
+        }
+    }
+    return results;
 }
 /**
  * 偵測指定路徑所屬套件群組的測試檔（pattern 慣例、是否存在、檔案清單）
@@ -179,6 +214,7 @@ async function detectWsPkgTestFile(cwd, options, limit = const_1.WS_PKG_FILE_SEA
                 manifestLocation: row.manifestLocation,
                 test: await detectTestFileAt(row.location, sampleOptions),
                 source: await detectSourceFileAt(row.location, sampleOptions),
+                languages: await detectLangFileAt(row.location, sampleOptions),
             });
         }
     }

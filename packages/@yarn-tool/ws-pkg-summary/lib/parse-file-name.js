@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.splitFileName = splitFileName;
+exports.parseTestFileNameByName = parseTestFileNameByName;
 exports.parseTestFileName = parseTestFileName;
 exports.parseSourceFileName = parseSourceFileName;
 exports.isDeclarationEntry = isDeclarationEntry;
@@ -23,11 +24,11 @@ function splitFileName(name) {
     };
 }
 /**
- * 拆解測試檔名為 pattern 慣例與副檔名；
+ * 以檔名拆解測試檔為 pattern 慣例與副檔名；
  * 檔名須具備 名稱.中綴.副檔名 三段且中綴屬已知慣例，否則回傳 null。
  */
-function parseTestFileName(entry) {
-    const { segments, ext } = splitFileName(entry.name);
+function parseTestFileNameByName(name) {
+    const { segments, ext } = splitFileName(name);
     if (segments.length < 3 || !ext) {
         return null;
     }
@@ -39,6 +40,12 @@ function parseTestFileName(entry) {
         pattern,
         ext,
     };
+}
+/**
+ * 拆解 glob 命中的檔名 (Entry) 為 pattern 慣例與副檔名。
+ */
+function parseTestFileName(entry) {
+    return parseTestFileNameByName(entry.name);
 }
 /**
  * 解析原始檔名為副檔名組成，無延伸段時回傳 null。
