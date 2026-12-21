@@ -22,9 +22,13 @@ exports[`getWsCopyStaticFiles() 1`] = `
     "file/tsconfig.json.tpl"
   ],
   [
-    "test/tsconfig.json.tpl",
+    "test/tsconfig.json",
     "file/test/tsconfig.json.tpl",
-    "test/tsconfig.json"
+    "test/tsconfig.json.tpl"
+  ],
+  [
+    "test/tsconfig.json.tpl",
+    "file/test/tsconfig.json.tpl"
   ],
   [
     "tsconfig.esm.json.tpl",
@@ -94,6 +98,18 @@ exports[`getWsCopyStaticFiles() 1`] = `
   [
     "test/fixtures/.gitkeep",
     "file/test/fixtures/.gitkeep"
+  ],
+  [
+    "test/benchmark/.gitkeep",
+    "file/test/benchmark/.gitkeep"
+  ],
+  [
+    "test/benchmark/benchmark-mitata.ts.tpl",
+    "file/test/benchmark/benchmark-mitata.ts.tpl"
+  ],
+  [
+    "test/test-helper/.gitkeep",
+    "file/test/test-helper/.gitkeep"
   ],
   [
     ".github/workflows/build-pnpm.yml",

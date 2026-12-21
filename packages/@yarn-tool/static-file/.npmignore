@@ -262,6 +262,9 @@ file/test/__root.js.map
 file/test/temp.d.ts
 file/test/temp.js
 file/test/temp.js.map
+file/test/benchmark/benchmark-mitata.d.ts
+file/test/benchmark/benchmark-mitata.js
+file/test/benchmark/benchmark-mitata.js.map
 !file/README.md
 !file/env
 !file/eslintignore
@@ -289,8 +292,11 @@ file/test/temp.js.map
 !file/test/__root-core.d.ts
 !file/test/__root-core.mjs
 !file/test/__root.ts
+!file/test/benchmark/.gitkeep
+!file/test/benchmark/benchmark-mitata.ts.tpl
 !file/test/fixtures/.gitkeep
 !file/test/temp.ts
+!file/test/test-helper/.gitkeep
 !file/test/tsconfig.json.tpl
 !file/tpl.editorconfig
 !file/tsconfig.esm.json.tpl

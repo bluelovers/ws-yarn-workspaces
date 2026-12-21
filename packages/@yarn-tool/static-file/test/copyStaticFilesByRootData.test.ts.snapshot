@@ -72,6 +72,20 @@ exports[`快照 > <ws-yarn-workspaces> > _copyStaticFilesCoreListGenerator 1`] =
   },
   {
     "entry": [
+      "test/tsconfig.json.tpl",
+      "file/test/tsconfig.json.tpl"
+    ],
+    "runtime": {
+      "targetFile": "test/tsconfig.json.tpl",
+      "staticFile": "file/test/tsconfig.json.tpl",
+      "targetFileFull": "<ws-yarn-workspaces>/test/tsconfig.json.tpl",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/tsconfig.json.tpl",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
       "tsconfig.esm.json.tpl",
       "file/tsconfig.esm.json.tpl",
       "tsconfig.esm.json"
@@ -297,6 +311,48 @@ exports[`快照 > <ws-yarn-workspaces> > _copyStaticFilesCoreListGenerator 1`] =
       "overwrite": false
     },
     "copy": "function"
+  },
+  {
+    "entry": [
+      "test/benchmark/.gitkeep",
+      "file/test/benchmark/.gitkeep"
+    ],
+    "runtime": {
+      "targetFile": "test/benchmark/.gitkeep",
+      "staticFile": "file/test/benchmark/.gitkeep",
+      "targetFileFull": "<ws-yarn-workspaces>/test/benchmark/.gitkeep",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/benchmark/.gitkeep",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
+      "test/benchmark/benchmark-mitata.ts.tpl",
+      "file/test/benchmark/benchmark-mitata.ts.tpl"
+    ],
+    "runtime": {
+      "targetFile": "test/benchmark/benchmark-mitata.ts.tpl",
+      "staticFile": "file/test/benchmark/benchmark-mitata.ts.tpl",
+      "targetFileFull": "<ws-yarn-workspaces>/test/benchmark/benchmark-mitata.ts.tpl",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/benchmark/benchmark-mitata.ts.tpl",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
+      "test/test-helper/.gitkeep",
+      "file/test/test-helper/.gitkeep"
+    ],
+    "runtime": {
+      "targetFile": "test/test-helper/.gitkeep",
+      "staticFile": "file/test/test-helper/.gitkeep",
+      "targetFileFull": "<ws-yarn-workspaces>/test/test-helper/.gitkeep",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/test-helper/.gitkeep",
+      "overwrite": false
+    },
+    "copy": "function"
   }
 ]
 `;
@@ -338,9 +394,13 @@ exports[`快照 > <ws-yarn-workspaces> > getCopyStaticFilesOptionsByRootData 1`]
         "file/tsconfig.json.tpl"
       ],
       [
-        "test/tsconfig.json.tpl",
+        "test/tsconfig.json",
         "file/test/tsconfig.json.tpl",
-        "test/tsconfig.json"
+        "test/tsconfig.json.tpl"
+      ],
+      [
+        "test/tsconfig.json.tpl",
+        "file/test/tsconfig.json.tpl"
       ],
       [
         "tsconfig.esm.json.tpl",
@@ -410,6 +470,18 @@ exports[`快照 > <ws-yarn-workspaces> > getCopyStaticFilesOptionsByRootData 1`]
       [
         "test/fixtures/.gitkeep",
         "file/test/fixtures/.gitkeep"
+      ],
+      [
+        "test/benchmark/.gitkeep",
+        "file/test/benchmark/.gitkeep"
+      ],
+      [
+        "test/benchmark/benchmark-mitata.ts.tpl",
+        "file/test/benchmark/benchmark-mitata.ts.tpl"
+      ],
+      [
+        "test/test-helper/.gitkeep",
+        "file/test/test-helper/.gitkeep"
       ],
       [
         ".github/workflows/build-pnpm.yml",
@@ -579,6 +651,20 @@ exports[`快照 > <ws-yarn-workspaces>/packages/@yarn-tool/static-file > _copySt
       "staticFile": "file/tsconfig.json.tpl",
       "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/tsconfig.json.tpl",
       "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/tsconfig.json.tpl",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
+      "test/tsconfig.json.tpl",
+      "file/test/tsconfig.json.tpl"
+    ],
+    "runtime": {
+      "targetFile": "test/tsconfig.json.tpl",
+      "staticFile": "file/test/tsconfig.json.tpl",
+      "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/tsconfig.json.tpl",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/tsconfig.json.tpl",
       "overwrite": false
     },
     "copy": "function"
@@ -825,6 +911,48 @@ exports[`快照 > <ws-yarn-workspaces>/packages/@yarn-tool/static-file > _copySt
       "overwrite": false
     },
     "copy": "function"
+  },
+  {
+    "entry": [
+      "test/benchmark/.gitkeep",
+      "file/test/benchmark/.gitkeep"
+    ],
+    "runtime": {
+      "targetFile": "test/benchmark/.gitkeep",
+      "staticFile": "file/test/benchmark/.gitkeep",
+      "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/benchmark/.gitkeep",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/benchmark/.gitkeep",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
+      "test/benchmark/benchmark-mitata.ts.tpl",
+      "file/test/benchmark/benchmark-mitata.ts.tpl"
+    ],
+    "runtime": {
+      "targetFile": "test/benchmark/benchmark-mitata.ts.tpl",
+      "staticFile": "file/test/benchmark/benchmark-mitata.ts.tpl",
+      "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/benchmark/benchmark-mitata.ts.tpl",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/benchmark/benchmark-mitata.ts.tpl",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
+      "test/test-helper/.gitkeep",
+      "file/test/test-helper/.gitkeep"
+    ],
+    "runtime": {
+      "targetFile": "test/test-helper/.gitkeep",
+      "staticFile": "file/test/test-helper/.gitkeep",
+      "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/test-helper/.gitkeep",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/test-helper/.gitkeep",
+      "overwrite": false
+    },
+    "copy": "function"
   }
 ]
 `;
@@ -865,9 +993,13 @@ exports[`快照 > <ws-yarn-workspaces>/packages/@yarn-tool/static-file > getCopy
         "file/tsconfig.json.tpl"
       ],
       [
-        "test/tsconfig.json.tpl",
+        "test/tsconfig.json",
         "file/test/tsconfig.json.tpl",
-        "test/tsconfig.json"
+        "test/tsconfig.json.tpl"
+      ],
+      [
+        "test/tsconfig.json.tpl",
+        "file/test/tsconfig.json.tpl"
       ],
       [
         "tsconfig.esm.json.tpl",
@@ -941,6 +1073,18 @@ exports[`快照 > <ws-yarn-workspaces>/packages/@yarn-tool/static-file > getCopy
       [
         "test/fixtures/.gitkeep",
         "file/test/fixtures/.gitkeep"
+      ],
+      [
+        "test/benchmark/.gitkeep",
+        "file/test/benchmark/.gitkeep"
+      ],
+      [
+        "test/benchmark/benchmark-mitata.ts.tpl",
+        "file/test/benchmark/benchmark-mitata.ts.tpl"
+      ],
+      [
+        "test/test-helper/.gitkeep",
+        "file/test/test-helper/.gitkeep"
       ],
       [
         "playwright.config.ts.tpl",
@@ -1026,9 +1170,23 @@ exports[`快照 > <ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/fixt
   },
   {
     "entry": [
-      "test/tsconfig.json.tpl",
+      "test/tsconfig.json",
       "file/test/tsconfig.json.tpl",
-      "test/tsconfig.json"
+      "test/tsconfig.json.tpl"
+    ],
+    "runtime": {
+      "targetFile": "test/tsconfig.json",
+      "staticFile": "file/test/tsconfig.json.tpl",
+      "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/fixtures/empty-pkg/test/tsconfig.json",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/tsconfig.json.tpl",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
+      "test/tsconfig.json.tpl",
+      "file/test/tsconfig.json.tpl"
     ],
     "runtime": {
       "targetFile": "test/tsconfig.json.tpl",
@@ -1281,6 +1439,48 @@ exports[`快照 > <ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/fixt
       "overwrite": false
     },
     "copy": "function"
+  },
+  {
+    "entry": [
+      "test/benchmark/.gitkeep",
+      "file/test/benchmark/.gitkeep"
+    ],
+    "runtime": {
+      "targetFile": "test/benchmark/.gitkeep",
+      "staticFile": "file/test/benchmark/.gitkeep",
+      "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/fixtures/empty-pkg/test/benchmark/.gitkeep",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/benchmark/.gitkeep",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
+      "test/benchmark/benchmark-mitata.ts.tpl",
+      "file/test/benchmark/benchmark-mitata.ts.tpl"
+    ],
+    "runtime": {
+      "targetFile": "test/benchmark/benchmark-mitata.ts.tpl",
+      "staticFile": "file/test/benchmark/benchmark-mitata.ts.tpl",
+      "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/fixtures/empty-pkg/test/benchmark/benchmark-mitata.ts.tpl",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/benchmark/benchmark-mitata.ts.tpl",
+      "overwrite": false
+    },
+    "copy": "function"
+  },
+  {
+    "entry": [
+      "test/test-helper/.gitkeep",
+      "file/test/test-helper/.gitkeep"
+    ],
+    "runtime": {
+      "targetFile": "test/test-helper/.gitkeep",
+      "staticFile": "file/test/test-helper/.gitkeep",
+      "targetFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/fixtures/empty-pkg/test/test-helper/.gitkeep",
+      "staticFileFull": "<ws-yarn-workspaces>/packages/@yarn-tool/static-file/file/test/test-helper/.gitkeep",
+      "overwrite": false
+    },
+    "copy": "function"
   }
 ]
 `;
@@ -1320,9 +1520,13 @@ exports[`快照 > <ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/fixt
         "file/tsconfig.json.tpl"
       ],
       [
-        "test/tsconfig.json.tpl",
+        "test/tsconfig.json",
         "file/test/tsconfig.json.tpl",
-        "test/tsconfig.json"
+        "test/tsconfig.json.tpl"
+      ],
+      [
+        "test/tsconfig.json.tpl",
+        "file/test/tsconfig.json.tpl"
       ],
       [
         "tsconfig.esm.json.tpl",
@@ -1396,6 +1600,18 @@ exports[`快照 > <ws-yarn-workspaces>/packages/@yarn-tool/static-file/test/fixt
       [
         "test/fixtures/.gitkeep",
         "file/test/fixtures/.gitkeep"
+      ],
+      [
+        "test/benchmark/.gitkeep",
+        "file/test/benchmark/.gitkeep"
+      ],
+      [
+        "test/benchmark/benchmark-mitata.ts.tpl",
+        "file/test/benchmark/benchmark-mitata.ts.tpl"
+      ],
+      [
+        "test/test-helper/.gitkeep",
+        "file/test/test-helper/.gitkeep"
       ],
       [
         "lerna.json.tpl",
