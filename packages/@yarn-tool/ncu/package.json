@@ -36,6 +36,7 @@
   "scripts": {
     "coverage": "npx nyc pnpm run test",
     "lint": "npx eslint **/*.ts",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "jest --coverage",
     "test:jest:coverage": "pnpm run test:jest -- --coverage",

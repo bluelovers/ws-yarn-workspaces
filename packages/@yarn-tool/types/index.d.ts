@@ -15,7 +15,7 @@
  * the existing import avoids subtle type-resolution differences between two
  * sources of `Omit`.
  */
-import { Arguments, Argv, Omit } from 'yargs';
+import { Arguments, Argv } from 'yargs';
 /**
  * 從 `Argv` 實例型別解包 (Unpack) 出其攜帶的選項型別 (Options Type)。
  *

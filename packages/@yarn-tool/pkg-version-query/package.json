@@ -35,6 +35,7 @@
   "scripts": {
     "coverage": "pnpm run test -- --coverage",
     "lint": "ynpx --quiet eslint -- **/*.ts",
+    "pretest": "node --run test:tsc:all --",
     "test": "node --run test:node",
     "test:jest": "ynpx --quiet jest -- --coverage",
     "test:jest:coverage": "pnpm run test:jest -- --coverage",
