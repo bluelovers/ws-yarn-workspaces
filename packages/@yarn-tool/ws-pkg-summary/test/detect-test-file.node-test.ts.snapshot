@@ -53,6 +53,7 @@ exports[`detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果 1`] = `
     "files": [
       "bin/index.ts",
       "index.ts",
+      "lib/cli/format-result.ts",
       "lib/cli/yargs-setting.ts",
       "lib/detect-test-file.ts"
     ]

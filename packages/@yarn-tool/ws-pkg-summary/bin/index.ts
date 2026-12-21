@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { setupToYargs } from '../lib/cli/yargs-setting';
+import { formatWsPkgTestFileResult } from '../lib/cli/format-result';
 import { detectWsPkgTestFile } from '../lib/detect-test-file';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
@@ -8,10 +9,17 @@ import { hideBin } from 'yargs/helpers';
 const argv = setupToYargs(yargs(hideBin(process.argv))).argv;
 
 /**
- * 偵測結果（逐 pkg）輸出至 stdout；glob 失敗（如路徑不存在）時印出錯誤，避免未處理的 Promise 拒絕。
+ * 輸出格式依 --json 分流：機器可讀的 JSON 或人可讀的報告；
+ * 偵測失敗（如路徑不存在）時印出帶前綴的錯誤訊息，
+ * 避免未處理的 Promise 拒絕與裸 Error 堆疊。
  */
 detectWsPkgTestFile(argv.cwd)
-	.then(results => console.dir(results, { depth: null }))
-	.catch(console.error);
+	.then(results =>
+	{
+		console.log(argv.json
+			? JSON.stringify(results, null, 2)
+			: formatWsPkgTestFileResult(results));
+	})
+	.catch((error: Error) => console.error(`ws-pkg-summary: ${error.message}`));
 
 
