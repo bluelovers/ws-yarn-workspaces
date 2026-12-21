@@ -76,7 +76,7 @@
     "build:tsdx": "ynpx @bluelovers/tsdx build --target node --name index",
     "ci:install": "echo ci:install",
     "ci:build": "echo ci:build",
-    "preversion": "echo preversion && pnpm run test",
+    "preversion": "echo preversion && pnpm run test && node --run postpublishOnly:commit",
     "version": "echo version",
     "postversion": "echo postversion",
     "prepublish": "echo prepublish",
@@ -87,6 +87,7 @@
     "publish": "echo publish",
     "postpublish": "echo postpublish",
     "postpublishOnly": "echo postpublishOnly",
+    "postpublishOnly:commit": "git commit ./dist -m \"chore: update dist\" & echo postpublishOnly:commit",
     "ncu": "yarn-tool ncu -u",
     "sort-package-json": "yarn-tool sort",
     "tsc:showConfig": "ynpx get-current-tsconfig -p"
