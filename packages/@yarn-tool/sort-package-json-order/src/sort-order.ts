@@ -67,6 +67,7 @@ export const sortOrder = [
 	'nodemonConfig',
 	'browserify',
 	'babel',
+	'typescript',
 	'browserslist',
 	'xo',
 	'prettier',
