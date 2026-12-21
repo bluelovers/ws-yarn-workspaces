@@ -136,3 +136,42 @@ export interface IFileGlobPatterns
 	 */
 	other: string[];
 }
+
+/**
+ * 取樣旋鈕：樣本上限與 glob 深度，沿偵測 → 取樣逐層傳遞；
+ * 新增旋鈕時擴充此型別即可，不再增加位置參數。
+ */
+export interface IFileSamplingOptions
+{
+	/**
+	 * 樣本數量上限
+	 */
+	limit: number;
+	/**
+	 * glob 目錄深度上限；未設定時由 glob 採用其預設值
+	 */
+	deep?: number;
+}
+
+/**
+ * 取樣呼叫的完整參數：取樣旋鈕加上取樣目標與解析策略。
+ */
+export interface ICollectFileSamplesOptions<T extends IFileNameParts> extends IFileSamplingOptions
+{
+	/**
+	 * 取樣根目錄
+	 */
+	root: string;
+	/**
+	 * 取樣用 glob 式組
+	 */
+	patterns: IFileGlobPatterns;
+	/**
+	 * 排除的路徑
+	 */
+	ignore: readonly string[];
+	/**
+	 * 命中解析器；回傳 null 表示該筆不採計
+	 */
+	parse: (entry: Entry) => T | null;
+}

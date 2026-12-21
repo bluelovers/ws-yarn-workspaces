@@ -15,6 +15,7 @@ import { parseSourceFileName, parseTestFileName } from './parse-file-name';
 import { readManifestName } from './read-manifest';
 import { resolveFileExt, resolveTestFilePatterns } from './resolve-file';
 import {
+	IFileSamplingOptions,
 	IWsPkgSourceFileDetectResult,
 	IWsPkgTestFileDetectPkgResult,
 	IWsPkgTestFileDetectResult,
@@ -31,18 +32,19 @@ import {
  * 於指定套件根目錄 (Package Root) 取樣並判定測試檔命名慣例與是否存在。
  */
 export async function detectTestFileAt(root: string,
-	limit: number,
-	deep?: number,
+	options: IFileSamplingOptions,
 ): Promise<IWsPkgTestFileDetectResult>
 {
-	const samples = await collectFileSamples(
+	const { limit, deep } = options;
+
+	const samples = await collectFileSamples({
 		root,
-		buildTestFileGlobPatterns(),
-		WS_PKG_FILE_IGNORE_NODE_MODULES,
+		patterns: buildTestFileGlobPatterns(),
+		ignore: WS_PKG_FILE_IGNORE_NODE_MODULES,
 		limit,
-		parseTestFileName,
+		parse: parseTestFileName,
 		deep,
-	);
+	});
 
 	const originals = pickOriginalSamples(root, samples);
 
@@ -58,18 +60,19 @@ export async function detectTestFileAt(root: string,
  * 於指定套件根目錄 (Package Root) 取樣原始碼副檔名與檔案清單，判定邏輯與測試檔相同。
  */
 export async function detectSourceFileAt(root: string,
-	limit: number,
-	deep?: number,
+	options: IFileSamplingOptions,
 ): Promise<IWsPkgSourceFileDetectResult>
 {
-	const samples = await collectFileSamples(
+	const { limit, deep } = options;
+
+	const samples = await collectFileSamples({
 		root,
-		buildSourceFileGlobPatterns(),
-		[...WS_PKG_FILE_IGNORE_NODE_MODULES, ...WS_PKG_SOURCE_FILE_IGNORE],
+		patterns: buildSourceFileGlobPatterns(),
+		ignore: [...WS_PKG_FILE_IGNORE_NODE_MODULES, ...WS_PKG_SOURCE_FILE_IGNORE],
 		limit,
-		parseSourceFileName,
+		parse: parseSourceFileName,
 		deep,
-	);
+	});
 
 	const originals = pickOriginalSamples(root, samples);
 
@@ -112,8 +115,7 @@ function resolveManifestLocation(root: string, rootData: IFindRootReturnType | n
  */
 async function detectSingleDirAt(root: string,
 	rootData: IFindRootReturnType | null,
-	limit: number,
-	deep?: number,
+	options: IFileSamplingOptions,
 ): Promise<IWsPkgTestFileDetectPkgResult>
 {
 	const manifestLocation = resolveManifestLocation(root, rootData);
@@ -122,8 +124,8 @@ async function detectSingleDirAt(root: string,
 		pkgRoot: root,
 		name: readManifestName(manifestLocation),
 		manifestLocation,
-		test: await detectTestFileAt(root, limit, deep),
-		source: await detectSourceFileAt(root, limit, deep),
+		test: await detectTestFileAt(root, options),
+		source: await detectSourceFileAt(root, options),
 	};
 }
 
@@ -168,12 +170,20 @@ export async function detectWsPkgTestFile(cwd: string,
 		? wsPkgListable(root)
 		: [];
 
+	/**
+	 * 取樣旋鈕：樣本上限與 glob 深度，供各段取樣共用
+	 */
+	const sampleOptions: IFileSamplingOptions = {
+		limit,
+		deep: options?.deep,
+	};
+
 	if (!rows.length)
 	{
 		return {
 			cwd,
 			rootData,
-			results: [await detectSingleDirAt(root, rootData, limit, options?.deep)],
+			results: [await detectSingleDirAt(root, rootData, sampleOptions)],
 		};
 	}
 
@@ -188,8 +198,8 @@ export async function detectWsPkgTestFile(cwd: string,
 			pkgRoot: row.location,
 			name: row.name,
 			manifestLocation: row.manifestLocation,
-			test: await detectTestFileAt(row.location, limit, options?.deep),
-			source: await detectSourceFileAt(row.location, limit, options?.deep),
+			test: await detectTestFileAt(row.location, sampleOptions),
+			source: await detectSourceFileAt(row.location, sampleOptions),
 		});
 	}
 

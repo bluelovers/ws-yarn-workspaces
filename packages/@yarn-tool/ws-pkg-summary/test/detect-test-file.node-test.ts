@@ -57,7 +57,7 @@ const fixtureRoot = `${__ROOT_WS}/packages/@yarn-tool/ws-pkg-summary/test/fixtur
 
 test('detectTestFileAt 取樣測試檔並排除編譯產物', async (t: TestContext) =>
 {
-	const result = await detectTestFileAt(fixtureRoot, WS_PKG_FILE_SEARCH_LIMIT);
+	const result = await detectTestFileAt(fixtureRoot, { limit: WS_PKG_FILE_SEARCH_LIMIT });
 
 	/**
 	 * 三種命名慣例皆判定為存在，取樣到的副檔名為 .ts
@@ -91,7 +91,7 @@ test('detectTestFileAt 取樣測試檔並排除編譯產物', async (t: TestCont
 
 test('detectSourceFileAt 取樣原始碼並排除編譯產物與宣告檔', async (t: TestContext) =>
 {
-	const result = await detectSourceFileAt(fixtureRoot, WS_PKG_FILE_SEARCH_LIMIT);
+	const result = await detectSourceFileAt(fixtureRoot, { limit: WS_PKG_FILE_SEARCH_LIMIT });
 
 	/**
 	 * 三個應保留的檔案必須確實出現在取樣結果
@@ -110,7 +110,7 @@ test('detectSourceFileAt 取樣原始碼並排除編譯產物與宣告檔', asyn
 
 test('取樣上限以 limit 筆原始命中為準', async (t: TestContext) =>
 {
-	const result = await detectTestFileAt(fixtureRoot, 5);
+	const result = await detectTestFileAt(fixtureRoot, { limit: 5 });
 
 	t.assert.ok(result.files.length > 0);
 	t.assert.ok(result.files.length <= 5);
@@ -118,7 +118,7 @@ test('取樣上限以 limit 筆原始命中為準', async (t: TestContext) =>
 	/**
 	 * 上限收緊取的是全量取樣的前綴，不應出現全量取樣以外的檔案
 	 */
-	const full = await detectTestFileAt(fixtureRoot, WS_PKG_FILE_SEARCH_LIMIT);
+	const full = await detectTestFileAt(fixtureRoot, { limit: WS_PKG_FILE_SEARCH_LIMIT });
 
 	for (const file of result.files)
 	{

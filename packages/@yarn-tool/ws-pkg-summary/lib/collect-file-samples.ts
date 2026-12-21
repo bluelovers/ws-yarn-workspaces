@@ -2,7 +2,7 @@ import { globStream, Entry, Options } from 'fast-glob';
 import { WS_PKG_FILE_TS_FIRST_LIMIT } from './const';
 import { isDeclarationEntry } from './parse-file-name';
 import { isCompiledArtifact } from './resolve-file';
-import { IFileGlobPatterns, IFileNameParts, IFileSample, IPullSampleResult } from './types';
+import { IFileSample, IFileNameParts, IPullSampleResult, ICollectFileSamplesOptions } from './types';
 
 /**
  * 以 objectMode 串流取得 glob 命中 (Entry) 的迭代器 (Iterator)，
@@ -36,14 +36,12 @@ export async function arrayfromAsync<T>(asyncIterable: AsyncIterable<T>): Promis
  * 取樣依序推進三個階段：genTs 先取 WS_PKG_FILE_TS_FIRST_LIMIT 筆 .ts 樣本；
  * genOther 與 genTs 輪流各取一筆直到 stop()；最後由 genTs 接力至延伸上限。
  */
-export async function* collectFileSamplesGenerator<T extends IFileNameParts>(root: string,
-	patterns: IFileGlobPatterns,
-	ignore: readonly string[],
-	limit: number,
-	parse: (entry: Entry) => T | null,
-	deep?: number,
+export async function* collectFileSamplesGenerator<T extends IFileNameParts>(
+	options: ICollectFileSamplesOptions<T>,
 )
 {
+	const { root, patterns, ignore, limit, parse, deep } = options;
+
 	/**
 	 * 取樣的兩道預算：samples 以有效樣本數計，取滿 limit 即停；
 	 * processed 以已推進的命中數計（含解析失敗），樣本稀少時仍能收尾
@@ -259,15 +257,11 @@ export async function* collectFileSamplesGenerator<T extends IFileNameParts>(roo
 /**
  * 串流取樣：依純 .ts 段與其餘段的式逐筆解析並收集前 limit 筆有效命中，取滿即中止串流，避免掃描整個目錄樹。
  */
-export async function collectFileSamples<T extends IFileNameParts>(root: string,
-	patterns: IFileGlobPatterns,
-	ignore: readonly string[],
-	limit: number,
-	parse: (entry: Entry) => T | null,
-	deep?: number,
+export async function collectFileSamples<T extends IFileNameParts>(
+	options: ICollectFileSamplesOptions<T>,
 )
 {
-	const gen = collectFileSamplesGenerator(root, patterns, ignore, limit, parse, deep);
+	const gen = collectFileSamplesGenerator(options);
 	return [...await arrayfromAsync(gen)].sort((a, b) => a.entry.path.localeCompare(b.entry.path));
 }
 
