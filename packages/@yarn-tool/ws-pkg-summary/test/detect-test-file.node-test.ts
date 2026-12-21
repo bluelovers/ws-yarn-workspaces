@@ -132,7 +132,13 @@ test('取樣上限以 limit 筆原始命中為準', async (t: TestContext) =>
 
 test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: TestContext) =>
 {
-	const result = await detectWsPkgTestFile(__ROOT_WS, { workspaces: true });
+	/**
+	 * 測試須涵蓋整個 workspace 才能取到本套件，故以 Infinity 關閉 maxResults 的預設 10 筆上限
+	 */
+	const result = await detectWsPkgTestFile(__ROOT_WS, {
+		workspaces: true,
+		maxResults: Number.POSITIVE_INFINITY,
+	});
 	const { results } = result;
 
 	t.assert.ok(results.length > 0);
@@ -160,7 +166,9 @@ test('detectWsPkgTestFile 回傳 workspace 各 pkg 的分組結果', async (t: T
 
 	if (!pkg)
 	{
-		return t.assert.fail('workspace 結果應包含 @yarn-tool/ws-pkg-summary');
+		return t.assert.fail(
+			`workspace 結果應包含 @yarn-tool/ws-pkg-summary，實際 results ${results.length} 筆 / total ${result.total} 筆`,
+		);
 	}
 
 	/**

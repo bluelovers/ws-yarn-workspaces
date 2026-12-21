@@ -169,17 +169,16 @@ export async function detectWsPkgTestFile(cwd: string,
 	const ws = rootData?.ws;
 
 	/**
-	 * 套件清單視窗：--start-from 跳過前幾筆、--max-results 限制筆數，
+	 * 套件清單視窗：--start-from 跳過前幾筆、--max-results 限制筆數（預設 10），
 	 * 使大量 pkg 不必一次取樣與顯示
 	 */
 	const startFrom = options?.startFrom ?? 0;
 	const maxResults = options?.maxResults ?? 10;
 
 	/**
-	 * 判斷清單序號是否落在視窗內；未設定 maxResults 時不設上限
+	 * 判斷清單序號是否落在視窗內
 	 */
-	const inWindow = (index: number) =>
-		index >= startFrom && (maxResults == null || index - startFrom < maxResults);
+	const inWindow = (index: number) => index >= startFrom && index - startFrom < maxResults;
 
 	/**
 	 * 僅 --workspaces 啟動且處於 workspace 時才列出子套件；

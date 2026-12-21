@@ -154,12 +154,15 @@ export function formatWsPkgTestFileResult(result: IWsPkgSummaryDetectResult): st
 	}
 
 	/**
-	 * 回傳範圍置於報告結尾，全量與部分回傳皆標註，避免把部分清單誤讀為全量；
-	 * start-from 為 0 時該片段無資訊量，略去
+	 * 回傳範圍置於報告結尾：區間、總數與視窗參數並列，
+	 * 部分回傳與全量回傳皆可一眼看出涵蓋範圍；
+	 * 區間起訖取 start-from 與 start-from + display
 	 */
-	const range = result.startFrom > 0 ? ` (start-from ${result.startFrom})` : '';
+	const { startFrom, count, total } = result;
+	const summary = `results: showing ( ${startFrom} to ${startFrom + count} ) of ${total}`
+		+ ` ( start-from ${startFrom}, display ${count} )`;
 
-	parts.push(`results: showing ${result.count} of ${result.total}${range}`);
+	parts.push(summary);
 
 	return parts.join('\n\n');
 }
