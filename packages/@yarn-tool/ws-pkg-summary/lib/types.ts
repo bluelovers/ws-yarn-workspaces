@@ -100,7 +100,7 @@ export interface IWsPkgTestFileDetectPkgResult extends ITSRecordWithNullFrom<Pic
 export interface IWsPkgSummaryDetectResult
 {
 	/**
-	 * 本次取樣的輸入路徑 (Cwd)
+	 * 本次取樣的輸入路徑 (Cwd)，以 upath2 正規化為正斜線風格
 	 */
 	cwd: string;
 	/**

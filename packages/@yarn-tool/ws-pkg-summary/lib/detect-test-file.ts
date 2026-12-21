@@ -1,6 +1,7 @@
 import { findRootLazy, type IFindRootReturnType } from '@yarn-tool/find-root';
 import { pathInsideDirectory } from 'path-in-dir';
 import { pathIsSame } from 'path-is-same';
+import path from 'upath2';
 import { wsPkgListable } from 'ws-pkg-list/lib/listable';
 import { IListableRow } from 'ws-pkg-list/lib/types';
 import type { IWsPkgSummaryArgvPartial } from './cli/yargs-setting';
@@ -143,10 +144,16 @@ export async function detectWsPkgTestFile(cwd: string,
 ): Promise<IWsPkgSummaryDetectResult>
 {
 	/**
+	 * 統一路徑風格：輸入可能為反斜線，先以 upath2 正規化再解析與回傳，
+	 * 使回傳的 cwd、root 與 rootData 的路徑格式一致
+	 */
+	const normalizedCwd = path.normalize(cwd);
+
+	/**
 	 * 解析套件根目徑與 workspace 狀態，使輸入為子目錄時仍在正確邊界取樣；
 	 * 向上找不到可辨識的 package root 時 rootData 為 null，各分支退回 cwd 本身。
 	 */
-	const rootData = findRootLazy({ cwd });
+	const rootData = findRootLazy({ cwd: normalizedCwd });
 
 	/**
 	 * 取樣邊界依選項分流：--cwd-first 直接以 cwd 為邊界；
@@ -154,10 +161,10 @@ export async function detectWsPkgTestFile(cwd: string,
 	 * 未啟動時以最近的 package root 只回報該 pkg
 	 */
 	const root = options?.cwdFirst
-		? cwd
+		? normalizedCwd
 		: options?.workspaces
-			? rootData?.root ?? cwd
-			: rootData?.pkg ?? cwd;
+			? rootData?.root ?? normalizedCwd
+			: rootData?.pkg ?? normalizedCwd;
 
 	const ws = rootData?.ws;
 
@@ -219,7 +226,7 @@ export async function detectWsPkgTestFile(cwd: string,
 		for (const row of rows.filter((_, index) => inWindow(index)))
 		{
 			results.push({
-				root: row.location,
+				root: path.normalize(row.location),
 				name: row.name,
 				manifestLocation: row.manifestLocation,
 				test: await detectTestFileAt(row.location, sampleOptions),
@@ -229,7 +236,7 @@ export async function detectWsPkgTestFile(cwd: string,
 	}
 
 	return {
-		cwd,
+		cwd: normalizedCwd,
 		root,
 		rootData,
 		startFrom,
