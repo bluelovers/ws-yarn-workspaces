@@ -1,7 +1,8 @@
 import type { IFindRootReturnType } from '@yarn-tool/find-root';
-import { Entry } from 'fast-glob';
+import { Entry, type Options as IFastGlobOptions } from 'fast-glob';
 import { ITSRecordWithNullFrom } from 'ts-type';
 import { EnumFileExt, EnumTestFilePattern } from './const';
+import { IListableRow } from 'ws-pkg-list/lib/types';
 
 /**
  * 副檔名 (Extension)：搜尋條件預期者收斂為 EnumFileExt 以保留自動完成提示，
@@ -75,22 +76,12 @@ export interface IWsPkgTestFileDetectResult extends IWsPkgSourceFileDetectResult
 	patterns: EnumTestFilePattern[];
 }
 
-export interface IWsPkgTestFileDetectPkgResult
+export interface IWsPkgTestFileDetectPkgResult extends ITSRecordWithNullFrom<Pick<IListableRow, 'name' | 'manifestLocation'>>
 {
 	/**
 	 * 該次取樣所屬的套件根目錄 (Package Root)
 	 */
 	pkgRoot: string;
-	/**
-	 * 該 pkg 的 package.json name，由套件清單 (Package List) 提供；
-	 * 未判定到子套件而走單一目錄取樣時為 null
-	 */
-	name: string | null;
-	/**
-	 * 該 pkg 的 package.json 路徑 (Manifest Location)，由套件清單 (Package List) 提供；
-	 * 未判定到子套件而走單一目錄取樣時為 null
-	 */
-	manifestLocation: string | null;
 	/**
 	 * 測試檔偵測結果
 	 */
@@ -138,19 +129,16 @@ export interface IFileGlobPatterns
 }
 
 /**
- * 取樣旋鈕：樣本上限與 glob 深度，沿偵測 → 取樣逐層傳遞；
+ * 取樣旋鈕：樣本上限，以及須賦予 fast-glob Options 的欄位；
+ * 後者以 Pick 自 fast-glob 的 Options 導出，使其語意與型別隨該套件同步；
  * 新增旋鈕時擴充此型別即可，不再增加位置參數。
  */
-export interface IFileSamplingOptions
+export interface IFileSamplingOptions extends Pick<IFastGlobOptions, 'deep'>
 {
 	/**
 	 * 樣本數量上限
 	 */
 	limit: number;
-	/**
-	 * glob 目錄深度上限；未設定時由 glob 採用其預設值
-	 */
-	deep?: number;
 }
 
 /**
