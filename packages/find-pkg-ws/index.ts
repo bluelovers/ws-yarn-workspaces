@@ -77,4 +77,6 @@ function findWorkspacePackageJson(cwd?: string)
 findWorkspacePackageJson.findPkg = findWorkspacePackageJson;
 findWorkspacePackageJson.default = findWorkspacePackageJson;
 
-export = findWorkspacePackageJson
+export { findWorkspacePackageJson, findWorkspacePackageJson as findPkg }
+
+export default findWorkspacePackageJson
