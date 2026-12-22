@@ -5,6 +5,7 @@ import {
 	EnumTestFilePattern,
 	WS_PKG_FILE_EXT_OTHER,
 	WS_PKG_FILE_EXT_PRIORITY,
+	WS_PKG_LANG_PROJECT_FILES,
 } from './const';
 import { IFileGlobPatterns } from './types';
 
@@ -80,4 +81,16 @@ export function buildSourceFileGlobPatterns(): IFileGlobPatterns
 export function buildLangFileGlobPattern(): string
 {
 	return buildBraceGlobPattern(Object.values(EnumLangFileExt).map(ext => ext.slice(1)), '');
+}
+
+/**
+ * 組出 languages 取樣的 glob 式清單：語言副檔名式，加上語言專案設定檔 (Project Config)
+ * 逐一展開的完整 basename 式（如 pyproject.toml），候選皆取自 WS_PKG_LANG_PROJECT_FILES。
+ */
+export function buildLangFileGlobPatterns(): string[]
+{
+	return [
+		buildLangFileGlobPattern(),
+		...Object.keys(WS_PKG_LANG_PROJECT_FILES).map(file => `**/${file}`),
+	];
 }

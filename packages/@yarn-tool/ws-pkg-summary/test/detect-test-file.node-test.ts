@@ -5,16 +5,20 @@ import { __ROOT_WS } from '../../../../__root_ws';
 import { _normalizePathForSnapshot } from '../../../../test/lib/normalizePathForSnapshot';
 import {
 	EnumFileExt,
+	EnumLangFileExt,
 	EnumTestFileConfig,
 	EnumTestFilePattern,
 	WS_PKG_FILE_SEARCH_LIMIT,
 } from '../lib/const';
 import {
+	detectLangFileAt,
 	detectSourceFileAt,
 	detectTestFileAt,
 	detectWsPkgTestFile,
 } from '../lib/detect-test-file';
 import {
+	buildLangFileGlobPattern,
+	buildLangFileGlobPatterns,
 	buildSourceFileGlobPattern,
 	buildTestConfigFileGlobPatterns,
 	buildTestFileGlobPattern,
@@ -119,6 +123,24 @@ test('detectSourceFileAt 取樣原始碼並排除編譯產物與宣告檔', asyn
 	 * 無對應原始檔的 standalone.d.ts 與 lib/util.js 保留
 	 */
 	t.assert.snapshot(result, snapshotOptions);
+});
+
+test('detectLangFileAt 取樣語言檔案與語言專案設定檔', async (t: TestContext) =>
+{
+	const result = await detectLangFileAt(fixtureRoot, { limit: WS_PKG_FILE_SEARCH_LIMIT });
+
+	/**
+	 * pyproject.toml 不以語言副檔名命名，仍須以其所屬語言 (.py) 分組回傳
+	 */
+	const py = result.find(({ ext }) => ext === EnumLangFileExt.py);
+
+	t.assert.ok(py, 'languages 應包含 .py 分組');
+	t.assert.ok(py?.files.includes('pyproject.toml'), 'pyproject.toml 應列入 .py 分組');
+
+	/**
+	 * 分組序取自 EnumLangFileExt 宣告序，.py 為其首個成員
+	 */
+	t.assert.equal(result[0]?.ext, EnumLangFileExt.py);
 });
 
 test('取樣上限以 limit 筆原始命中為準', async (t: TestContext) =>
@@ -297,4 +319,12 @@ test('glob 比對式由單一來源展開', (t: TestContext) =>
 	 * 測試設定檔 (Test Config) 以完整 basename 比對，不併入中綴 pattern 的大括號式
 	 */
 	t.assert.deepEqual(buildTestConfigFileGlobPatterns(), ['**/playwright.config.*']);
+
+	/**
+	 * 語言專案設定檔 (Project Config) 同樣以完整 basename 比對，與語言副檔名式並列
+	 */
+	t.assert.deepEqual(buildLangFileGlobPatterns(), [
+		buildLangFileGlobPattern(),
+		'**/pyproject.toml',
+	]);
 });

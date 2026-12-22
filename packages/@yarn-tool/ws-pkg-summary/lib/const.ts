@@ -104,6 +104,16 @@ export enum EnumLangFileExt
 }
 
 /**
+ * 語言專案設定檔 (Project Config) → 所屬語言副檔名 (EnumLangFileExt) 的對照：
+ * 此類檔案不以語言副檔名命名，卻是該語言專案的識別檔，納入 languages 偵測後
+ * 歸入所屬語言分組；鍵為完整 basename、值為所屬語言，
+ * 同時是 glob 比對式與分組歸屬的單一來源 (SSoT)。
+ */
+export const WS_PKG_LANG_PROJECT_FILES: Readonly<Record<string, EnumLangFileExt>> = {
+	'pyproject.toml': EnumLangFileExt.py,
+};
+
+/**
  * 兩類取樣皆排除 node_modules，避免相依套件的檔案污染該 pkg 的判定。
  */
 export const WS_PKG_FILE_IGNORE_NODE_MODULES = ['**/node_modules/**'];

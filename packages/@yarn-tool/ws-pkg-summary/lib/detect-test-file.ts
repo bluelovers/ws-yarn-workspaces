@@ -15,11 +15,11 @@ import {
 } from './const';
 import { collectFileSamples, collectFileSamplesByPattern, pickOriginalSamples } from './collect-file-samples';
 import {
-	buildLangFileGlobPattern,
+	buildLangFileGlobPatterns,
 	buildSourceFileGlobPatterns,
 	buildTestFileGlobPatterns,
 } from './glob-pattern';
-import { parseSourceFileName, parseTestFileName } from './parse-file-name';
+import { parseLangFileName, parseSourceFileName, parseTestFileName } from './parse-file-name';
 import { readManifestName } from './read-manifest';
 import { resolveFileExt, resolveTestFilePatterns } from './resolve-file';
 import {
@@ -140,7 +140,7 @@ async function detectSingleDirAt(root: string,
 }
 
 /**
- * 於指定套件根目錄 (Package Root) 取樣一般語言／腳本檔案，
+ * 於指定套件根目錄 (Package Root) 取樣一般語言／腳本檔案與語言專案設定檔 (Project Config)，
  * 依 EnumLangFileExt 宣告序分組回傳各語言取樣到的檔案；無則回傳空陣列。
  */
 export async function detectLangFileAt(root: string,
@@ -151,10 +151,10 @@ export async function detectLangFileAt(root: string,
 
 	const samples = await collectFileSamplesByPattern({
 		root,
-		pattern: buildLangFileGlobPattern(),
+		pattern: buildLangFileGlobPatterns(),
 		ignore: [...WS_PKG_FILE_IGNORE_NODE_MODULES, ...WS_PKG_SOURCE_FILE_IGNORE],
 		limit,
-		parse: parseSourceFileName,
+		parse: parseLangFileName,
 		deep,
 	});
 

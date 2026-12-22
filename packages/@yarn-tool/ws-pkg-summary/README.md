@@ -98,7 +98,7 @@ hint: use --workspaces to scan all packages of this workspace
 
 - `test` — detected test file naming conventions (`test`, `spec`, `node-test`, `node-spec`, `test-d`) and test framework configs (`playwright.config`), plus the sampled test files.
 - `source` — sampled source files and the resolved extension.
-- `languages` — common non-JS/TS script files (`.py`, `.rs`, `.ps1`, `.bat`, `.php`, …).
+- `languages` — common non-JS/TS script files (`.py`, `.rs`, `.ps1`, `.bat`, `.php`, …) plus language project configs such as `pyproject.toml` (grouped under its language).
 - `scripts` / `bin` — read from the package manifest, omitted when empty.
 - `results:` — how many packages of how many were returned; the `hint:` line appears when the cwd is inside a workspace but `--workspaces` was not used.
 

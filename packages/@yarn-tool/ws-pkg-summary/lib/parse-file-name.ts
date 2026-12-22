@@ -1,5 +1,10 @@
 import { Entry } from 'fast-glob';
-import { EnumFileExt, EnumTestFileConfig, EnumTestFilePattern } from './const';
+import {
+	EnumFileExt,
+	EnumTestFileConfig,
+	EnumTestFilePattern,
+	WS_PKG_LANG_PROJECT_FILES,
+} from './const';
 import { IFileExt, IFileNameParts, ITestFileNaming } from './types';
 
 /**
@@ -62,6 +67,18 @@ export function parseTestFileNameByName(name: string): ITestFileNaming | null
 export function parseTestFileName(entry: Entry): ITestFileNaming | null
 {
 	return parseTestFileNameByName(entry.name);
+}
+
+/**
+ * 解析語言 (Language) 檔案：basename 屬語言專案設定檔 (Project Config) 者，
+ * 以其所屬語言副檔名回傳（如 pyproject.toml → .py），使設定檔與該語言檔案同組；
+ * 其餘依副檔名拆解，無副檔名時回傳 null。
+ */
+export function parseLangFileName(entry: Entry): IFileNameParts | null
+{
+	const projectExt = WS_PKG_LANG_PROJECT_FILES[entry.name];
+
+	return projectExt ? { ext: projectExt } : parseSourceFileName(entry);
 }
 
 /**

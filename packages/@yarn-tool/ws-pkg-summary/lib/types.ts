@@ -213,7 +213,7 @@ export interface ICollectFileSamplesOptions<T extends IFileNameParts> extends IF
 
 /**
  * 單一式取樣的參數：與分段取樣共用旋鈕與解析策略，
- * 差別在只需單一 glob 式，無分段優先序。
+ * 差別在只需一組 glob 式（可為多式，如語言副檔名式加專案設定檔式），無分段優先序。
  */
 export type ISinglePatternSampleOptions<T extends IFileNameParts> =
-	Omit<ICollectFileSamplesOptions<T>, 'patterns'> & { pattern: string };
+	Omit<ICollectFileSamplesOptions<T>, 'patterns'> & { pattern: string | string[] };
