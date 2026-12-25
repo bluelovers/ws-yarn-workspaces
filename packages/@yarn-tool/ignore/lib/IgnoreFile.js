@@ -1,4 +1,5 @@
 "use strict";
+var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.IgnoreFile = void 0;
 const tslib_1 = require("tslib");
@@ -15,27 +16,43 @@ const options_1 = require("./options");
  */
 const ENCODING = 'utf8';
 /**
+ * 將輸入攤平為單一維度的字串清單
+ * Flatten the input into a one-dimensional string list
+ *
+ * {@link IgnoreFile} 項目交由 `expand` 決定展開內容（行陣列或規則清單），
+ * 字串項目原樣保留，交由呼叫端決定後續處理。
+ * Each IgnoreFile item is expanded via `expand` (its lines or its patterns),
+ * while string items are kept as-is for the caller to handle.
+ *
+ * @param input - 單一項目或項目陣列 / A single item or an array of items
+ * @param expand - IgnoreFile 的展開內容 / The content an IgnoreFile expands into
+ */
+function _flattenIgnoreFileInput(input, expand) {
+    /**
+     * 字串是單一項目而非項目清單，與單一 IgnoreFile 一樣先收斂成一項，
+     * 避免字串被逐字拆成單項
+     * A string is a single item rather than a list of items, so it is wrapped into
+     * one entry together with a lone IgnoreFile, instead of being split per character
+     */
+    const _items = typeof input === 'string' || input instanceof IgnoreFile
+        ? [input]
+        : input;
+    const _result = [];
+    for (const _item of _items) {
+        /**
+         * IgnoreFile 依 expand 展開為對應內容，字串項目原樣保留
+         */
+        _result.push(...(_item instanceof IgnoreFile ? expand(_item) : [_item]));
+    }
+    return _result;
+}
+/**
  * 單一 ignore 檔案的封裝類別
  *
  * 組合「搜尋 / 讀取 / 編輯 / 保存 / 比對」各項邏輯，但只負責一個檔案。
  * composes find / read / edit / save / match logic, while handling only one file.
  */
 class IgnoreFile {
-    /**
-     * 以檔案路徑建立實例（檔案不存在時視為空白檔案）
-     *
-     * @param path - ignore 檔案路徑
-     * @param options - 實例設定，控管 {@link finalize}
-     *
-     * @example
-     * const file = IgnoreFile.from('/path/to/.gitignore')
-     * file.patterns // 只含規則行，例如 ['*.log', '!keep.log']
-     * IgnoreFile.from('/not/exist/.gitignore').lines // [] —— 檔案不存在視為空白檔案
-     */
-    static from = (path, options) => {
-        const content = (0, fs_extra_1.pathExistsSync)(path) ? (0, fs_iconv_1.readFileSync)(path).toString() : '';
-        return new this(path, content, options);
-    };
     /**
      * 從目前目錄向上搜尋指定的 ignore 檔案並建立實例
      * Search upward from the current directory for the given ignore file
@@ -55,10 +72,11 @@ class IgnoreFile {
      * IgnoreFile.find('.no-such-ignore', '/path/to/dir') // undefined —— 範圍內沒有該檔案
      */
     static find(fileName, cwd, opts) {
+        var _b;
         /**
          * `optimizations` 屬於實例設定而非搜尋選項，先取出，避免混進搜尋選項
          */
-        const { optimizations, ...findOpts } = opts ?? {};
+        const { optimizations, ...findOpts } = opts !== null && opts !== void 0 ? opts : {};
         /**
          * 逐層產生，找到第一個符合的目錄即可中斷，不必展開全部父層
          * Produced layer by layer, so the search can stop at the first matching
@@ -68,32 +86,13 @@ class IgnoreFile {
             ...findOpts,
             fileNames: fileName,
         })) {
-            const path = list[0]?.path;
+            const path = (_b = list[0]) === null || _b === void 0 ? void 0 : _b.path;
             if (path) {
-                return IgnoreFile.from(path, { optimizations });
+                return _a.from(path, { optimizations });
             }
         }
         return undefined;
     }
-    /**
-     * ignore 檔案路徑
-     */
-    path;
-    /**
-     * 實例設定，控管 {@link finalize}
-     */
-    options;
-    /**
-     * 行陣列內容
-     */
-    _lines;
-    /**
-     * ignore 比對實例的快取，由 {@link toIgnore} 建立；
-     * 行陣列變動後的處置見各操作方法內部的說明
-     * Cache of the ignore instance built by {@link toIgnore};
-     * see the comment inside each mutating method for how it is handled after the lines change
-     */
-    _ignore;
     /**
      * 以內容與路徑建立實例
      *
@@ -106,8 +105,12 @@ class IgnoreFile {
      * {@link stringify} can restore the newlines; passing `false` for one of them
      * disables the automatic recording on that side.
      *
+     * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容。
+     * Passing an IgnoreFile uses its lines (comments and blank lines included)
+     * as the content.
+     *
      * @param path - ignore 檔案路徑
-     * @param content - 檔案內容或行陣列，省略時視為空白檔案
+     * @param content - 檔案內容、行陣列或另一個 {@link IgnoreFile}，省略時視為空白檔案
      * @param options - 實例設定，控管 {@link finalize}
      *
      * @example
@@ -115,15 +118,30 @@ class IgnoreFile {
      * file.lines // ['# notes', '*.log', '', '!keep.log'] —— 註解與空行原樣保留
      * file.patterns // ['*.log', '!keep.log'] —— 只有規則行
      * file.content // '# notes\n*.log\n\n!keep.log\n' —— 結尾換行由 endCount 還原
+     * new IgnoreFile('/path/to/.gitignore', IgnoreFile.from('/path/to/.npmignore')).lines
+     * // 取另一個 IgnoreFile 的行陣列作為內容
      */
     constructor(path, content, options) {
         this.path = path;
-        this.options = options ?? {};
-        this._lines = (0, lines_1.processToLines)(content ?? '');
+        this.options = options !== null && options !== void 0 ? options : {};
+        /**
+         * 字串維持原樣交由 processToLines 切分；IgnoreFile 與陣列輸入先展開為行陣列，
+         * 兩種輸入語意不同，不能一律先攤平
+         * A string is passed through so processToLines splits it, while IgnoreFile and
+         * array inputs are flattened into lines first; the two input shapes carry
+         * different semantics, so flattening everything up front is not an option
+         */
+        const _content = content == null || typeof content === 'string'
+            ? content !== null && content !== void 0 ? content : ''
+            : _flattenIgnoreFileInput(content, file => file.lines);
+        this._lines = (0, lines_1.processToLines)(_content);
         const { lines, startCount, endCount } = (0, options_1._handleOptionsEndCount)(this.options, { lines: this._lines });
         this.options.startCount = startCount;
         this.options.endCount = endCount;
         this._lines = lines;
+    }
+    clone() {
+        return new _a(this.path, this._lines, this.options);
     }
     /**
      * 目前的行陣列
@@ -169,7 +187,7 @@ class IgnoreFile {
      * 只與插入位置前方最近的一條規則比對，相同即略過；
      * 遠處的重複交由 {@link finalize} 在輸出前統一處理。
      *
-     * @param patterns - 一條或多條規則
+     * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n\n!keep.log\n')
@@ -190,7 +208,10 @@ class IgnoreFile {
      *
      * 註解與空行維持原位不動，新規則一律接在行陣列的最後。
      *
-     * @param patterns - 一條或多條規則
+     * 傳入 {@link IgnoreFile} 時取其規則清單（不含註解與空行）新增。
+     * Passing an IgnoreFile adds its patterns (comments and blank lines excluded).
+     *
+     * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
      * @param force - 跳過前方規則比對直接插入
      *
      * @example
@@ -198,9 +219,15 @@ class IgnoreFile {
      * file.addList(['*.tmp', '*.tmp']).lines // 同批次重複項收斂：['# notes', '*.log', '*.tmp']
      * file.addList(['*.tmp']).lines // 最後一列已是 '*.tmp'，略過 → 維持不變
      * file.addList(['*.tmp'], true).lines // force 直接插入 → ['# notes', '*.log', '*.tmp', '*.tmp']
+     * file.addList(IgnoreFile.from('/path/to/.npmignore')).lines // 以另一個 IgnoreFile 的規則清單新增
      */
     addList(patterns, force) {
-        this._lines = (0, lines_1.addPatterns)(this._lines, patterns, force);
+        var _b;
+        /**
+         * IgnoreFile 輸入展開為其規則清單（此處只新增規則行），字串項目原樣保留
+         */
+        const _patterns = _flattenIgnoreFileInput(patterns, file => file.patterns);
+        this._lines = (0, lines_1.addPatterns)(this._lines, _patterns, force);
         /**
          * 內部快取：新增只會加入規則，而 ignore 實例只能 add、不能刪除，
          * 與快取可直接併入，不必像 remove / finalize 那樣清空重建
@@ -208,7 +235,7 @@ class IgnoreFile {
          * but never remove, so it is merged into the cache directly instead of
          * being cleared and rebuilt as in remove / finalize
          */
-        this._ignore?.add(patterns);
+        (_b = this._ignore) === null || _b === void 0 ? void 0 : _b.add(_patterns);
         return this;
     }
     /**
@@ -294,7 +321,7 @@ class IgnoreFile {
      * // '# notes\n*.log\n\n\n!keep.log\n'
      */
     stringify(opts) {
-        const { disableOptimize: optimize = true, optimizations } = opts ?? {};
+        const { disableOptimize: optimize = true, optimizations } = opts !== null && opts !== void 0 ? opts : {};
         if (optimize) {
             this.finalize(optimizations);
         }
@@ -467,4 +494,30 @@ class IgnoreFile {
     }
 }
 exports.IgnoreFile = IgnoreFile;
+_a = IgnoreFile;
+/**
+ * 以檔案路徑建立實例（檔案不存在時視為空白檔案）
+ *
+ * @param path - ignore 檔案路徑
+ * @param options - 實例設定，控管 {@link finalize}
+ *
+ * @example
+ * const file = IgnoreFile.from('/path/to/.gitignore')
+ * file.patterns // 只含規則行，例如 ['*.log', '!keep.log']
+ * IgnoreFile.from('/not/exist/.gitignore').lines // [] —— 檔案不存在視為空白檔案
+ */
+IgnoreFile.from = (path, options) => {
+    const content = (0, fs_extra_1.pathExistsSync)(path) ? (0, fs_iconv_1.readFileSync)(path).toString() : '';
+    return new _a(path, content, options);
+};
+/**
+ * 複製 ignore 檔案實例
+ * Clone an ignore file instance
+ *
+ * @param ignoreFile - 要複製的 ignore 檔案實例
+ * @param options - 實例設定，控管 {@link finalize}
+ */
+IgnoreFile.cloneIgnoreFile = (ignoreFile, options) => {
+    return new _a(ignoreFile.path, ignoreFile, options !== null && options !== void 0 ? options : ignoreFile.options);
+};
 //# sourceMappingURL=IgnoreFile.js.map

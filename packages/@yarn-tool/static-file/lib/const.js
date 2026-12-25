@@ -110,13 +110,13 @@ const _defaultCopyStaticFilesRootOnly = [
     ...([
         'dependabot.yml',
         'commit-convention.md',
-        // ---
+        /** --- */
         // 'workflows/codeql-analysis.yml',
         // 'workflows/cmd-rebase.yml',
         // 'workflows/coverage.yml',
         // 'workflows/action-yarnlock-dedupe.yml',
         // 'workflows/yarn-lock-changes.yml',
-        // ---
+        /** --- */
     ].map(file => [`.github/${file}`, `file/github/${file}`])),
     /**
      * Node 版本檔案
@@ -187,14 +187,12 @@ const _defaultCopyStaticFilesWsRootOnly = [
     // ['tsc-multi.json.tpl', 'file/tsc-multi.json.tpl', 'tsc-multi.json'],
     /**
      * 工作區根目錄檔案
-     * Workspace root file
      */
     ['__root_ws.ts', 'file/ws-root/__root_ws.ts'],
     /**
      * Jest 配置
      *
      * 工作區根目錄同時提供正式設定與樣板兩種形式
-     * The workspace root ships both the real config and the template form
      */
     ['jest.config.js', 'file/ws-root/jest.config.js'],
     ['jest-preset.js', 'file/ws-root/jest-preset.js'],

@@ -99,7 +99,7 @@ async function detectSingleDirAt(root, rootData, options) {
     };
 }
 /**
- * 於指定套件根目錄 (Package Root) 取樣一般語言／腳本檔案，
+ * 於指定套件根目錄 (Package Root) 取樣一般語言／腳本檔案與語言專案設定檔 (Project Config)，
  * 依 EnumLangFileExt 宣告序分組回傳各語言取樣到的檔案；無則回傳空陣列。
  */
 async function detectLangFileAt(root, options) {
@@ -107,10 +107,10 @@ async function detectLangFileAt(root, options) {
     const { limit, deep } = options;
     const samples = await (0, collect_file_samples_1.collectFileSamplesByPattern)({
         root,
-        pattern: (0, glob_pattern_1.buildLangFileGlobPattern)(),
+        pattern: (0, glob_pattern_1.buildLangFileGlobPatterns)(),
         ignore: [...const_1.WS_PKG_FILE_IGNORE_NODE_MODULES, ...const_1.WS_PKG_SOURCE_FILE_IGNORE],
         limit,
-        parse: parse_file_name_1.parseSourceFileName,
+        parse: parse_file_name_1.parseLangFileName,
         deep,
     });
     const byExt = new Map();

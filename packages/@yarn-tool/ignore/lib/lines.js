@@ -76,7 +76,7 @@ function stringifyLines(lines, options) {
      * number is clamped into range) while `endCount` keeps falling back to the
      * default built into `_normalizeEndCount` (the upper bound)
      */
-    return (0, normalize_1._stringifyEndOfLine)(options?.startCount, types_1.EnumConst.DEFAULT_START_COUNT, true) + serializeLines(lines) + (0, normalize_1._stringifyEndOfLine)(options?.endCount);
+    return (0, normalize_1._stringifyEndOfLine)(options === null || options === void 0 ? void 0 : options.startCount, types_1.EnumConst.DEFAULT_START_COUNT, true) + serializeLines(lines) + (0, normalize_1._stringifyEndOfLine)(options === null || options === void 0 ? void 0 : options.endCount);
 }
 /**
  * 取得所有規則行（過濾註解與空行）
@@ -202,7 +202,7 @@ function collapseIgnoreBlankLinesFromString(content) {
  * Finalization options; all steps run by default, an explicit `true` disables that step
  */
 function finalizeIgnoreLines(lines, options) {
-    const { disableDedupePatterns, disableCollapseBlankLines, disableOmitBlankLines } = options ?? {};
+    const { disableDedupePatterns, disableCollapseBlankLines, disableOmitBlankLines } = options !== null && options !== void 0 ? options : {};
     let next = [...lines];
     if (!disableDedupePatterns) {
         next = (0, line_filter_1.dedupeIgnorePatterns)(next, options);

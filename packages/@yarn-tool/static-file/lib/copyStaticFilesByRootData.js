@@ -21,7 +21,8 @@ const getRootCopyStaticFiles_1 = require("./root/getRootCopyStaticFiles");
  * 1. 目標目錄：未覆寫 cwd 時，有 workspace 取 ws、否則取 root
  * 2. file_map：未覆寫 cwd 且有 workspace 時使用 workspace 清單 (getWsCopyStaticFiles)，
  *    其餘使用套件清單 (getRootCopyStaticFilesAuto)，旗標 hasWorkspace / isRoot 可覆寫
- * 3. ignoreFilesSnapshot 僅在提供時帶入，未提供不產生該鍵
+ * 3. ignoreFilesSnapshot 僅在提供時帶入，未提供不產生該鍵；
+ *    mergeIgnoreFilesDirection 等其餘 copyStaticFiles 選項經展開欄位 (rest) 原樣透傳
  *
  * 本函式只產生參數，不寫入任何檔案；是否啟用複製
  * （addStaticFiles / noStaticFiles / resetStaticFiles）仍由呼叫端以 _isAddStaticFilesOrReset 決定。

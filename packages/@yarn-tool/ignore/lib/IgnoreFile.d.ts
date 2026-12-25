@@ -2,6 +2,11 @@ import ignore from 'ignore';
 import { ITSArrayListMaybeReadonly, ITSValueOrArrayMaybeReadonly } from 'ts-type';
 import { ICheckIgnoreResult, ICwdOrFindIgnoreFilesOptions, IFinalizeIgnoreLinesOptions, IFindIgnoreFileOptions, IIgnoreFileOptions } from './types';
 /**
+ * 可作為輸入的資料：字串或另一個 {@link IgnoreFile}，單一項目與陣列形式皆可
+ * Data usable as input: a string or another IgnoreFile, as a single item or an array
+ */
+export type IIgnoreFileInput = ITSValueOrArrayMaybeReadonly<string | IgnoreFile>;
+/**
  * 單一 ignore 檔案的封裝類別
  *
  * 組合「搜尋 / 讀取 / 編輯 / 保存 / 比對」各項邏輯，但只負責一個檔案。
@@ -20,6 +25,14 @@ export declare class IgnoreFile implements ignore.Ignore {
      * IgnoreFile.from('/not/exist/.gitignore').lines // [] —— 檔案不存在視為空白檔案
      */
     static from: (path: string, options?: IIgnoreFileOptions) => IgnoreFile;
+    /**
+     * 複製 ignore 檔案實例
+     * Clone an ignore file instance
+     *
+     * @param ignoreFile - 要複製的 ignore 檔案實例
+     * @param options - 實例設定，控管 {@link finalize}
+     */
+    static cloneIgnoreFile: (ignoreFile: IgnoreFile, options?: IIgnoreFileOptions) => IgnoreFile;
     /**
      * 從目前目錄向上搜尋指定的 ignore 檔案並建立實例
      * Search upward from the current directory for the given ignore file
@@ -70,8 +83,12 @@ export declare class IgnoreFile implements ignore.Ignore {
      * {@link stringify} can restore the newlines; passing `false` for one of them
      * disables the automatic recording on that side.
      *
+     * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容。
+     * Passing an IgnoreFile uses its lines (comments and blank lines included)
+     * as the content.
+     *
      * @param path - ignore 檔案路徑
-     * @param content - 檔案內容或行陣列，省略時視為空白檔案
+     * @param content - 檔案內容、行陣列或另一個 {@link IgnoreFile}，省略時視為空白檔案
      * @param options - 實例設定，控管 {@link finalize}
      *
      * @example
@@ -79,8 +96,11 @@ export declare class IgnoreFile implements ignore.Ignore {
      * file.lines // ['# notes', '*.log', '', '!keep.log'] —— 註解與空行原樣保留
      * file.patterns // ['*.log', '!keep.log'] —— 只有規則行
      * file.content // '# notes\n*.log\n\n!keep.log\n' —— 結尾換行由 endCount 還原
+     * new IgnoreFile('/path/to/.gitignore', IgnoreFile.from('/path/to/.npmignore')).lines
+     * // 取另一個 IgnoreFile 的行陣列作為內容
      */
-    constructor(path: string, content?: ITSValueOrArrayMaybeReadonly<string>, options?: IIgnoreFileOptions);
+    constructor(path: string, content?: IIgnoreFileInput, options?: IIgnoreFileOptions);
+    clone(): IgnoreFile;
     /**
      * 目前的行陣列
      */
@@ -117,7 +137,7 @@ export declare class IgnoreFile implements ignore.Ignore {
      * 只與插入位置前方最近的一條規則比對，相同即略過；
      * 遠處的重複交由 {@link finalize} 在輸出前統一處理。
      *
-     * @param patterns - 一條或多條規則
+     * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n\n!keep.log\n')
@@ -125,7 +145,7 @@ export declare class IgnoreFile implements ignore.Ignore {
      * // ['# notes', '*.log', '', '!keep.log', '*.tmp', '!keep.tmp']
      * // 註解與空行原位不動，新規則接在最後
      */
-    add(...patterns: string[]): this;
+    add(...patterns: (string | IgnoreFile)[]): this;
     /**
      * 批次新增規則（{@link add} 的底層實作），回傳 `this` 可繼續串接
      *
@@ -136,7 +156,10 @@ export declare class IgnoreFile implements ignore.Ignore {
      *
      * 註解與空行維持原位不動，新規則一律接在行陣列的最後。
      *
-     * @param patterns - 一條或多條規則
+     * 傳入 {@link IgnoreFile} 時取其規則清單（不含註解與空行）新增。
+     * Passing an IgnoreFile adds its patterns (comments and blank lines excluded).
+     *
+     * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
      * @param force - 跳過前方規則比對直接插入
      *
      * @example
@@ -144,8 +167,9 @@ export declare class IgnoreFile implements ignore.Ignore {
      * file.addList(['*.tmp', '*.tmp']).lines // 同批次重複項收斂：['# notes', '*.log', '*.tmp']
      * file.addList(['*.tmp']).lines // 最後一列已是 '*.tmp'，略過 → 維持不變
      * file.addList(['*.tmp'], true).lines // force 直接插入 → ['# notes', '*.log', '*.tmp', '*.tmp']
+     * file.addList(IgnoreFile.from('/path/to/.npmignore')).lines // 以另一個 IgnoreFile 的規則清單新增
      */
-    addList(patterns: ITSArrayListMaybeReadonly<string>, force?: boolean): this;
+    addList(patterns: IIgnoreFileInput, force?: boolean): this;
     /**
      * 移除規則（保留註解與空行）
      * Remove rules (comments and blank lines are kept)

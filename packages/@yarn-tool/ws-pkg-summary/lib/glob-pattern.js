@@ -6,6 +6,7 @@ exports.buildSourceFileGlobPattern = buildSourceFileGlobPattern;
 exports.buildTestFileGlobPatterns = buildTestFileGlobPatterns;
 exports.buildSourceFileGlobPatterns = buildSourceFileGlobPatterns;
 exports.buildLangFileGlobPattern = buildLangFileGlobPattern;
+exports.buildLangFileGlobPatterns = buildLangFileGlobPatterns;
 const const_1 = require("./const");
 /**
  * 組出以大括號展開副檔名的 glob 式（如 `{ts,js}` 展開），比對值與後綴由呼叫端給定。
@@ -62,5 +63,15 @@ function buildSourceFileGlobPatterns() {
  */
 function buildLangFileGlobPattern() {
     return buildBraceGlobPattern(Object.values(const_1.EnumLangFileExt).map(ext => ext.slice(1)), '');
+}
+/**
+ * 組出 languages 取樣的 glob 式清單：語言副檔名式，加上語言專案設定檔 (Project Config)
+ * 逐一展開的完整 basename 式（如 pyproject.toml），候選皆取自 WS_PKG_LANG_PROJECT_FILES。
+ */
+function buildLangFileGlobPatterns() {
+    return [
+        buildLangFileGlobPattern(),
+        ...Object.keys(const_1.WS_PKG_LANG_PROJECT_FILES).map(file => `**/${file}`),
+    ];
 }
 //# sourceMappingURL=glob-pattern.js.map

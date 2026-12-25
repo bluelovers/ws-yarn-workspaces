@@ -35,6 +35,8 @@ export declare function setupWorkspacesInitToYargs<T extends any>(yargs: Argv<T>
 } & {
     noMergeIgnoreFiles: boolean;
 } & {
+    mergeIgnoreFilesDirection: import("@yarn-tool/static-file/lib/types").EnumMergeIgnoreFilesDirection;
+} & {
     noFillScripts: boolean;
 }, never> & {
     name: string;

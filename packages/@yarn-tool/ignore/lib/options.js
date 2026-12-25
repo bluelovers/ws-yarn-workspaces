@@ -58,14 +58,15 @@ function _normalizeEndCount(count, defaultCount, clamp) {
         if (!_isEndCount(defaultCount)) {
             defaultCount = void 0;
         }
-        count = count !== false ? (defaultCount ?? types_1.EnumConst.MAX_BLANK_LINES) : 0;
+        count = count !== false ? (defaultCount !== null && defaultCount !== void 0 ? defaultCount : types_1.EnumConst.MAX_BLANK_LINES) : 0;
     }
     return Math.min(types_1.EnumConst.MAX_BLANK_LINES, Math.max(0, count));
 }
 function _handleOptionsEndCountCore(options, optionsEndCount) {
-    options ??= {};
-    if (!_isEndCount(options?.endCount) || !_isEndCount(options?.startCount)) {
-        optionsEndCount ??= {};
+    var _a;
+    options !== null && options !== void 0 ? options : (options = {});
+    if (!_isEndCount(options === null || options === void 0 ? void 0 : options.endCount) || !_isEndCount(options === null || options === void 0 ? void 0 : options.startCount)) {
+        optionsEndCount !== null && optionsEndCount !== void 0 ? optionsEndCount : (optionsEndCount = {});
         /**
          * 兩側刻意不同：`startCount` 收斂（超出範圍的數字夾進範圍），
          * `endCount` 維持回歸預設值（`_normalizeEndCount` 內建的上限）
@@ -73,7 +74,7 @@ function _handleOptionsEndCountCore(options, optionsEndCount) {
          * number is clamped into range) while `endCount` keeps falling back to the
          * default built into `_normalizeEndCount` (the upper bound)
          */
-        options.startCount = _normalizeEndCount(options.startCount, optionsEndCount.startCount ?? types_1.EnumConst.DEFAULT_START_COUNT, true);
+        options.startCount = _normalizeEndCount(options.startCount, (_a = optionsEndCount.startCount) !== null && _a !== void 0 ? _a : types_1.EnumConst.DEFAULT_START_COUNT, true);
         options.endCount = _normalizeEndCount(options.endCount, optionsEndCount.endCount);
     }
     return {
@@ -82,7 +83,8 @@ function _handleOptionsEndCountCore(options, optionsEndCount) {
     };
 }
 function _handleOptionsEndCount(options, optionsEndCount) {
-    const opts = (0, line_filter_1._omitBlankLines)(optionsEndCount?.lines ?? []);
+    var _a;
+    const opts = (0, line_filter_1._omitBlankLines)((_a = optionsEndCount === null || optionsEndCount === void 0 ? void 0 : optionsEndCount.lines) !== null && _a !== void 0 ? _a : []);
     return {
         ..._handleOptionsEndCountCore(options, opts),
         lines: opts.lines,

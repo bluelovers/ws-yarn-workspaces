@@ -60,6 +60,8 @@ export declare function setupToYargs<T>(yargs: Argv<T>): import("@yarn-tool/type
 } & {
     noMergeIgnoreFiles: boolean;
 } & {
+    mergeIgnoreFilesDirection: import("@yarn-tool/static-file/lib/types").EnumMergeIgnoreFilesDirection;
+} & {
     noFillScripts: boolean;
 }>>;
 /**

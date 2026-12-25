@@ -22,18 +22,5 @@ let argv = (0, yargs_setting_1.setupToYargs)(yargs_1.default)
     .version()
     .help()
     .parseSync();
-/**
- * yargs 產出的選項名稱與 INpmAutoFixAll 欄位一一對應，直接轉交
- * Yargs option names map one-to-one with INpmAutoFixAll fields, so they are
- * forwarded as-is
- */
-let options = {
-    overwriteHostedGitInfo: argv.overwriteHostedGitInfo,
-    branch: argv.branch,
-    resetStaticFiles: argv.resetStaticFiles,
-    addStaticFiles: argv.addStaticFiles,
-    noStaticFiles: argv.noStaticFiles,
-    noMergeIgnoreFiles: argv.noMergeIgnoreFiles,
-};
-(0, __1.npmAutoFixAll)(argv.cwd, options);
+(0, __1.npmAutoFixAll)(argv.cwd, argv);
 //# sourceMappingURL=fix-all.js.map

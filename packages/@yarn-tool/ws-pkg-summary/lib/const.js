@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.WS_PKG_SOURCE_FILE_IGNORE = exports.WS_PKG_FILE_IGNORE_NODE_MODULES = exports.EnumLangFileExt = exports.WS_PKG_FILE_TS_FIRST_LIMIT = exports.WS_PKG_FILE_EXT_OTHER = exports.WS_PKG_FILE_EXT_PRIORITY = exports.EnumFileExt = exports.WS_PKG_FILE_SEARCH_LIMIT = exports.EnumTestFileConfig = exports.EnumTestFilePattern = void 0;
+exports.WS_PKG_SOURCE_FILE_IGNORE = exports.WS_PKG_FILE_IGNORE_NODE_MODULES = exports.WS_PKG_LANG_PROJECT_FILES = exports.EnumLangFileExt = exports.WS_PKG_FILE_TS_FIRST_LIMIT = exports.WS_PKG_FILE_EXT_OTHER = exports.WS_PKG_FILE_EXT_PRIORITY = exports.EnumFileExt = exports.WS_PKG_FILE_SEARCH_LIMIT = exports.EnumTestFileConfig = exports.EnumTestFilePattern = void 0;
 /**
  * 測試檔名 pattern 慣例的有限集合 (Enum)，同時是 glob 比對式與分類判定的單一來源 (SSoT)；宣告順序即為結果陣列的排列序。
  */
@@ -98,6 +98,15 @@ var EnumLangFileExt;
     EnumLangFileExt["r"] = ".r";
     EnumLangFileExt["m"] = ".m";
 })(EnumLangFileExt || (exports.EnumLangFileExt = EnumLangFileExt = {}));
+/**
+ * 語言專案設定檔 (Project Config) → 所屬語言副檔名 (EnumLangFileExt) 的對照：
+ * 此類檔案不以語言副檔名命名，卻是該語言專案的識別檔，納入 languages 偵測後
+ * 歸入所屬語言分組；鍵為完整 basename、值為所屬語言，
+ * 同時是 glob 比對式與分組歸屬的單一來源 (SSoT)。
+ */
+exports.WS_PKG_LANG_PROJECT_FILES = {
+    'pyproject.toml': EnumLangFileExt.py,
+};
 /**
  * 兩類取樣皆排除 node_modules，避免相依套件的檔案污染該 pkg 的判定。
  */

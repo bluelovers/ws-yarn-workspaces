@@ -2,7 +2,7 @@ import { _Key, IStaticFilesMapArray } from "./types";
 /**
  * 預設的靜態檔案複製映射表
  *
- * 定義需要複製到目標專案的靜態檔案，每個項目為 [目標路徑, 來源路徑, ?來源檔名] 的格式。
+ * 定義需要複製到目標專案的靜態檔案，每個項目為 [目標路徑, 來源路徑, 檢測檔案?] 的格式。
  */
 declare const _defaultCopyStaticFilesTsdx: [["tsconfig.json", "file/tsconfig.tsdx.json.tpl"], ["test/tsconfig.json", "file/test/tsconfig.json.tpl"], ["src/index.ts.tpl", "file/tsdx/index.ts", "src/index.cts"], ["src/index.cts", "file/tsdx/index.cts"], ["src/tsconfig.json", "file/tsdx/tsconfig.json.tpl"]];
 /**

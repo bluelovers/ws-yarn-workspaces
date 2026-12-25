@@ -30,3 +30,8 @@ export declare function buildSourceFileGlobPatterns(): IFileGlobPatterns;
  * 候選集合取自 EnumLangFileExt（單一來源）。
  */
 export declare function buildLangFileGlobPattern(): string;
+/**
+ * 組出 languages 取樣的 glob 式清單：語言副檔名式，加上語言專案設定檔 (Project Config)
+ * 逐一展開的完整 basename 式（如 pyproject.toml），候選皆取自 WS_PKG_LANG_PROJECT_FILES。
+ */
+export declare function buildLangFileGlobPatterns(): string[];

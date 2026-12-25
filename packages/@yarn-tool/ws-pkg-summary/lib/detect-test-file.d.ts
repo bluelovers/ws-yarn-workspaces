@@ -14,7 +14,7 @@ export declare function detectTestFileAt(root: string, options: IFileSamplingOpt
  */
 export declare function detectSourceFileAt(root: string, options: IFileSamplingOptions): Promise<IWsPkgSourceFileDetectResult>;
 /**
- * 於指定套件根目錄 (Package Root) 取樣一般語言／腳本檔案，
+ * 於指定套件根目錄 (Package Root) 取樣一般語言／腳本檔案與語言專案設定檔 (Project Config)，
  * 依 EnumLangFileExt 宣告序分組回傳各語言取樣到的檔案；無則回傳空陣列。
  */
 export declare function detectLangFileAt(root: string, options: IFileSamplingOptions): Promise<ILangFileDetectResult[]>;

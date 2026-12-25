@@ -74,7 +74,7 @@ function dedupeIgnorePatterns(lines, options) {
      * 預設只放行空行（註解一併去重），指定 `disableDedupePatternsComment`
      * 時改為放行所有非規則行（註解與空行都保留）
      */
-    const allowDuplicate = options?.disableDedupePatternsComment ? ((v) => {
+    const allowDuplicate = (options === null || options === void 0 ? void 0 : options.disableDedupePatternsComment) ? ((v) => {
         return !(0, line_token_1.lineIsPattern)(v);
     }) : ((v) => {
         return (0, line_token_1.lineIsBlank)(v);

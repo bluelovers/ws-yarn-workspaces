@@ -31,12 +31,13 @@ const types_1 = require("./types");
  * @param opts - 額外的選項，優先於 cwd 物件 / Additional options, taking precedence over the cwd object
  */
 function handleFindIgnoreFilesOptions(cwd, opts) {
+    var _a;
     const input = typeof cwd === 'string'
         ? { ...opts, cwd }
         : { ...cwd, ...opts };
     return {
         ...input,
-        stopAtCurrentPackage: input.stopAtCurrentPackage ?? true,
+        stopAtCurrentPackage: (_a = input.stopAtCurrentPackage) !== null && _a !== void 0 ? _a : true,
     };
 }
 /**
@@ -79,6 +80,7 @@ function findIgnoreFileDirs(cwd, opts) {
  * Search options; use `fileNames` to customize names and `stopAtCurrentPackage` to control the range
  */
 function* findIgnoreFilesGenerator(cwd, opts) {
+    var _a;
     const options = handleFindIgnoreFilesOptions(cwd, opts);
     /**
      * `fileNames` 允許傳入單一字串或陣列，統一攤平為陣列後再交給 fast-glob，
@@ -86,7 +88,7 @@ function* findIgnoreFilesGenerator(cwd, opts) {
      * `fileNames` accepts a single string or an array; flattening it first keeps
      * fast-glob's input a real array instead of hiding the two input shapes behind a cast
      */
-    const raw = options.fileNames ?? types_1.DEFAULT_IGNORE_FILE_NAMES;
+    const raw = (_a = options.fileNames) !== null && _a !== void 0 ? _a : types_1.DEFAULT_IGNORE_FILE_NAMES;
     const fileNames = typeof raw === 'string' ? [raw] : [...raw];
     for (const dir of findIgnoreFileDirsGenerator(options)) {
         /**
