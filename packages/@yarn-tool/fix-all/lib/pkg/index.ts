@@ -1,11 +1,5 @@
 /**
- * @yarn-tool/fix-all/lib/pkg
- *
- * package.json 自動修復處理模組
- * package.json auto-fix processing module
- *
- * 處理 workspace 中每個套件的迭代與修復
- * Handles the iteration and fixing of each package in the workspace
+ * package.json 自動修復處理模組：處理 workspace 中每個套件的迭代與修復
  */
 import { IOptionsPkgListable, normalizeListableRowExtra, wsPkgListable, wsPkgListableFromPaths } from 'ws-pkg-list';
 import { IFindRootReturnType, newFakeRootData } from '@yarn-tool/find-root';
@@ -40,11 +34,10 @@ import { writeReadme } from '@yarn-tool/pkg-readme-tpl/lib/writeReadme';
 
 /**
  * 處理套件列表項目的 handler 函數
- * Handler function for processing package list entries
  *
- * @param {string} cwd - 當前工作目錄 / Current working directory
- * @param {Parameters<IOptionsPkgListable["handler"]>} argv - Handler 參數 / Handler arguments
- * @returns {object} 處理後的項目物件 / Processed entry object
+ * @param {string} cwd - 當前工作目錄
+ * @param {Parameters<IOptionsPkgListable["handler"]>} argv - handler 參數
+ * @returns {object} 處理後的項目物件
  */
 export function _handler(cwd: string, ...argv: Parameters<IOptionsPkgListable["handler"]>)
 {
@@ -54,18 +47,13 @@ export function _handler(cwd: string, ...argv: Parameters<IOptionsPkgListable["h
 	}
 }
 
-/**
- * _handler 返回的項目類型
- * Entry type returned by _handler
- */
+/** _handler 返回的項目類型 */
 export type IEntry = ReturnType<typeof _handler>
 
 /**
  * 執行每個套件修復的選項
- * Options for running each package fix
  *
  * 繼承自 IFillPkgHostedInfoOptions 和 INpmAutoFixAll 的必要屬性
- * Inherits required properties from IFillPkgHostedInfoOptions and INpmAutoFixAll
  *
  * @extends {ITSRequiredPick<IFillPkgHostedInfoOptions & INpmAutoFixAll, ...>}
  */
@@ -76,24 +64,22 @@ export interface IOptionsRunEachPackages extends ITSPickExtra<IFillPkgHostedInfo
 
 /**
  * 執行單一套件修復的核心函數
- * Core function for fixing a single package
  *
  * 此函數負責對單一套件執行完整的修復流程，包括：
- * This function performs the complete fix process for a single package, including:
- * 1. 重置靜態檔案（如啟用）/ Reset static files (if enabled)
- * 2. 複製靜態檔案到套件目錄（依 addStaticFiles / noStaticFiles / resetStaticFiles 判定）/ Copy static files to package directory (resolved via addStaticFiles / noStaticFiles / resetStaticFiles)
- * 3. 驗證套件匯出 / Verify package exports
- * 4. 填充託管 git 資訊 / Fill hosted git info
- * 5. 修復 tsdx 套件（如適用）/ Fix tsdx package (if applicable)
- * 6. 修復依賴版本 / Fix dependency versions
- * 7. 標準化依賴值 / Normalize dependency values
- * 8. 設定預設腳本 / Set default scripts
- * 9. 排序並寫入 package.json / Sort and write package.json
+ * 1. 重置靜態檔案（如啟用）
+ * 2. 複製靜態檔案到套件目錄（依 addStaticFiles / noStaticFiles / resetStaticFiles 判定）
+ * 3. 驗證套件匯出
+ * 4. 填充託管 git 資訊
+ * 5. 修復 tsdx 套件（如適用）
+ * 6. 修復依賴版本
+ * 7. 標準化依賴值
+ * 8. 設定預設腳本
+ * 9. 排序並寫入 package.json
  *
- * @param {IEntry} row - 套件項目資料 / Package entry data
- * @param {IOptionsRunEachPackages} options - 修復操作的選項 / Options for the fix operation
- * @param {ICacheInput<IEntry>} cache - 依賴版本修復的快取 / Cache for dependency version fixing
- * @param {AggregateErrorExtra} err - 錯誤聚合器 / Error aggregator
+ * @param {IEntry} row - 套件項目資料
+ * @param {IOptionsRunEachPackages} options - 修復操作的選項
+ * @param {ICacheInput<IEntry>} cache - 依賴版本修復的快取
+ * @param {AggregateErrorExtra} err - 錯誤聚合器
  */
 export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackages, cache: ICacheInput<IEntry>, err: AggregateErrorExtra)
 {
@@ -107,37 +93,32 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 
 	/**
 	 * 是否自動偵測並加入靜態檔案
-	 * Whether to auto-detect and add static files
 	 *
 	 * 統一由底層公用邏輯判定 noStaticFiles / addStaticFiles / resetStaticFiles
-	 * Resolved by the shared low-level logic for noStaticFiles / addStaticFiles / resetStaticFiles
 	 */
 	const _addStaticFiles = _isAddStaticFilesOrReset(options);
 
-	// 為套件建立假的根資料 / Create fake root data for the package
+	/** 為套件建立假的根資料 */
 	const _rootDataFake = newFakeRootData(rootData, {
 		pkg: row.location,
 	});
 
 	const { isRoot } = _rootDataFake;
 
-	// 載入 package.json / Load package.json
+	/** 載入 package.json */
 	const pkg = new PackageJsonLoader(row.manifestLocation);
 
 	/**
 	 * 在 reset 之前讀取現有 ignore 檔案並建立快照
-	 * Read the existing ignore files and build a snapshot before the reset
 	 *
 	 * resetStaticFiles 會刪除 .gitignore / .npmignore 等檔案，
 	 * 因此必須先取樣，稍後複製完成時才能把既有規則合併回去。
-	 * resetStaticFiles deletes .gitignore / .npmignore and the like, so they must be captured
-	 * first in order to merge the existing rules back once the copy is done.
 	 */
 	const ignoreFilesSnapshot = options.noMergeIgnoreFiles
 		? undefined
 		: _readIgnoreFilesSnapshot(row.location);
 
-	// 若選項啟用則重置靜態檔案 / Reset static files if option enabled
+	/** 若選項啟用則重置靜態檔案 */
 	if (resetStaticFiles)
 	{
 		_resetStaticFiles(_rootDataFake.pkg, {
@@ -145,19 +126,18 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		});
 	}
 
-	// 檢查 README.md 是否存在或檔案過小，若符合條件則標記需要生成
-	// Check if README.md exists or file is too small, mark for generation if condition met
+	/** 檢查 README.md 是否存在或檔案過小，若符合條件則標記需要生成 */
 	const mdFile = join(row.location, 'README.md');
 	let shouldWriteReadme = false;
 
 	if (!existsSync(mdFile))
 	{
-		// README.md 不存在，需要生成 / README.md doesn't exist, needs generation
+		/** README.md 不存在，需要生成 */
 		shouldWriteReadme = true;
 	}
 	else
 	{
-		// 檢查檔案大小，若小於 1KB 則重新生成 / Check file size, regenerate if smaller than 1KB
+		/** 檢查檔案大小，若小於 1KB 則重新生成 */
 		const stats = statSync(mdFile);
 		if (stats.size < 1024)
 		{
@@ -167,10 +147,8 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 
 	/**
 	 * 複製靜態檔案到套件目錄
-	 * Copy static files to package directory
 	 *
 	 * 僅在判定結果為 true 時才自動偵測並加入
-	 * Only auto-detect and add when the result is true
 	 */
 	if (_addStaticFiles)
 	{
@@ -184,7 +162,7 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		}));
 	}
 
-	// 若 README.md 不存在或小於 1KB 則自動生成 / Auto-generate README.md if it doesn't exist or is smaller than 1KB
+	/** 若 README.md 不存在或小於 1KB 則自動生成 */
 	if (shouldWriteReadme)
 	{
 		writeReadme({
@@ -193,7 +171,7 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		})
 	}
 
-	// 驗證套件匯出 / Verify package exports
+	/** 驗證套件匯出 */
 	try
 	{
 		pkgExportsVerify(pkg.data, {
@@ -206,7 +184,7 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		err.push(e);
 	}
 
-	// 填充託管 git 資訊（homepage, repository, bugs）/ Fill hosted git info
+	/** 填充託管 git 資訊（homepage, repository, bugs） */
 	fillPkgHostedInfo(pkg.data, {
 		targetDir: row.location,
 		overwriteHostedGitInfo,
@@ -216,7 +194,7 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 
 	removeNoTestSpecifiedScript(pkg.data.scripts);
 
-	// 若適用則修復 tsdx 套件 / Fix tsdx package if applicable
+	/** 若適用則修復 tsdx 套件 */
 	if (isTsdxPackage(pkg.data))
 	{
 		fixTsdxPackage(pkg.data, {
@@ -224,10 +202,10 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		});
 	}
 
-	// 修復依賴版本 / Fix dependency versions
+	/** 修復依賴版本 */
 	fixPkgDepsVersionsCore(pkg.data, cache);
 
-	// 標準化依賴值 / Normalize dependency values
+	/** 標準化依賴值 */
 	packageJsonDependenciesFields
 		.forEach(field => {
 
@@ -254,7 +232,7 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		delete pkg.data['packageManager'];
 	}
 
-	// 排序並寫入 package.json / Sort and write package.json
+	/** 排序並寫入 package.json */
 	pkg.data = sortPackageJson(pkg.data);
 
 	pkg.autofix();
@@ -263,34 +241,32 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 
 /**
  * 非同步執行每個套件的修復操作
- * Run fix operations on each package asynchronously
  *
  * 對每個套件執行以下操作：
- * Performs the following operations on each package:
- * 1. 驗證套件匯出 / Verify package exports
- * 2. 填充託管 git 資訊 / Fill hosted git info
- * 3. 修復 tsdx 套件（如適用）/ Fix tsdx package (if applicable)
- * 4. 修復依賴版本 / Fix dependency versions
- * 5. 標準化依賴值 / Normalize dependency values
- * 6. 設定預設腳本 / Set default scripts
- * 7. 排序並寫入 package.json / Sort and write package.json
+ * 1. 驗證套件匯出
+ * 2. 填充託管 git 資訊
+ * 3. 修復 tsdx 套件（如適用）
+ * 4. 修復依賴版本
+ * 5. 標準化依賴值
+ * 6. 設定預設腳本
+ * 7. 排序並寫入 package.json
  *
- * @param {IEntry[]} list - 套件項目列表 / List of package entries
- * @param {IOptionsRunEachPackages} options - 修復操作的選項 / Options for the fix operation
- * @returns {Bluebird<void>} Promise 物件 / Promise object
+ * @param {IEntry[]} list - 套件項目列表
+ * @param {IOptionsRunEachPackages} options - 修復操作的選項
+ * @returns {Bluebird<void>} Promise 物件
  */
 export function _runEachPackagesAsync(list: IEntry[],
 	options: IOptionsRunEachPackages,
 )
 {
 	let logger: ProgressEstimator;
-	// 依賴版本修復的快取 / Cache for dependency version fixing
+	/** 依賴版本修復的快取 */
 	let cache: ICacheInput<IEntry> = {} as any;
 
 	return Bluebird.resolve(list)
 		.tap((listable) =>
 		{
-			// 建立進度估計器 / Create progress estimator
+			/** 建立進度估計器 */
 			logger = createProgressEstimator(options.rootData.root);
 
 			consoleLogger.info(`auto check/fix packages`);
@@ -300,7 +276,7 @@ export function _runEachPackagesAsync(list: IEntry[],
 		})
 		.mapSeries(async (row) =>
 		{
-			// 錯誤收集器 / Error aggregator for collecting errors
+			/** 錯誤收集器 */
 			const err = new AggregateErrorExtra();
 
 			const promiseLogger = logger((async () =>
@@ -322,7 +298,7 @@ export function _runEachPackagesAsync(list: IEntry[],
 				})
 				.then(() =>
 				{
-					// 若有錯誤則記錄 / Log errors if any
+					/** 若有錯誤則記錄 */
 					// @ts-ignore
 					if (err.length)
 					{
@@ -335,20 +311,17 @@ export function _runEachPackagesAsync(list: IEntry[],
 
 /**
  * 從根資料初始化套件列表
- * Initialize package list from root data
  *
  * 根據 workspace 或單一套件模式返回要處理的套件列表
- * Returns list of packages to process based on workspace or single package mode
  *
- * @param {Pick<IFindRootReturnType, 'root' | 'hasWorkspace'>} rootData - 根資料物件 / Root data object
- * @returns {IEntry[]} 套件項目列表 / List of package entries
+ * @param {Pick<IFindRootReturnType, 'root' | 'hasWorkspace'>} rootData - 根資料物件
+ * @returns {IEntry[]} 套件項目列表
  */
 export function _initPkgListableByRootData(rootData: Pick<IFindRootReturnType, 'root' | 'hasWorkspace'>)
 {
 	let cwd = rootData.root;
 
-	// Workspace 模式：取得 workspace 中的所有套件
-	// Workspace mode: get all packages in workspace
+	/** Workspace 模式：取得 workspace 中的所有套件 */
 	if (rootData.hasWorkspace)
 	{
 		return wsPkgListable(cwd, {
@@ -359,8 +332,7 @@ export function _initPkgListableByRootData(rootData: Pick<IFindRootReturnType, '
 		})
 	}
 
-	// 單一套件模式：僅返回根套件
-	// Single package mode: return only the root package
+	/** 單一套件模式：僅返回根套件 */
 	return wsPkgListableFromPaths([
 		cwd,
 	], cwd, {
