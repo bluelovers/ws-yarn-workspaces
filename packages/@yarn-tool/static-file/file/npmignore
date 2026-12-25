@@ -252,6 +252,8 @@ coverage
 
 test-results/.last-run.json
 
+test/benchmark/*.tpl
+
 # IDE & editor settings · npm publish only
 intellij-style-guide.xml
 

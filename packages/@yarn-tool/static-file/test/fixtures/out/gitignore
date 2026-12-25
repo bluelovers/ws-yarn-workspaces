@@ -164,6 +164,8 @@ coverage
 
 test-results/.last-run.json
 
+test/benchmark/*.tpl
+
 # IDE & editor settings · shared
 .idea
 .vscode

@@ -10,3 +10,5 @@ coverage
 /playwright.config.js
 
 test-results/.last-run.json
+
+test/benchmark/*.tpl
