@@ -177,6 +177,7 @@ const _defaultCopyStaticFilesWsRootOnly = [
      * Lerna 配置
      */
     ['lerna.json.tpl', 'file/lerna.json.tpl'],
+    ['lerna.json', 'file/lerna.json.tpl'],
     /**
      * pnpm 工作區配置
      */

@@ -13,6 +13,8 @@ import { IStaticFiles, IStaticFilesKey } from '../types';
  * 將目標檔案名稱映射到其模板對應項。
  *
  * 這允許將模板檔案直接複製到其最終名稱。
+ *
+ * @deprecated
  */
 declare const remap: {
     readonly 'tsconfig.json': "tsconfig.json.tpl";

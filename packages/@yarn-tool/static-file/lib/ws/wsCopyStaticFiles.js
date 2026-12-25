@@ -16,6 +16,8 @@ const reMapStaticFilesMapArray_1 = require("../reMapStaticFilesMapArray");
  * 將目標檔案名稱映射到其模板對應項。
  *
  * 這允許將模板檔案直接複製到其最終名稱。
+ *
+ * @deprecated
  */
 const remap = {
     'tsconfig.json': 'tsconfig.json.tpl',
@@ -49,7 +51,7 @@ function getWsCopyStaticFiles() {
         ...const_1.defaultCopyStaticFiles,
         ...const_1.defaultCopyStaticFilesRootOnly,
         ...const_1.defaultCopyStaticFilesWsRootOnly,
-    ], remap);
+    ], {});
 }
 exports.default = getWsCopyStaticFiles;
 //# sourceMappingURL=wsCopyStaticFiles.js.map
