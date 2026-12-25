@@ -1,37 +1,19 @@
 /**
  * 將 file/gitignore / file/npmignore 分割為 test/fixtures/split/ 的分類片段
- * Split file/gitignore & file/npmignore into classified fragments under test/fixtures/split/
  *
  * 單一事實來源：主題（{@link TOPICS}）、分類 ↔ 檔名（{@link IGNORE_SPLIT_TARGETS}）、
  * 共用輔助區塊（{@link IGNORE_SPLIT_GENERATORS}）與片段路徑慣例（{@link getSplitFragmentPath}）
  * 皆引用 ./lib/ignore-split；本檔只保留分類邏輯本身。
  *
- * Single source of truth: topics ({@link TOPICS}), bucket ↔ file name
- * ({@link IGNORE_SPLIT_TARGETS}), shared generated blocks
- * ({@link IGNORE_SPLIT_GENERATORS}), and the fragment path convention
- * ({@link getSplitFragmentPath}) all come from ./lib/ignore-split; this script
- * only owns the classification logic itself.
- *
  * 分類流程：比對主題 → 命中共用輔助的重複語法改寫為佔位行 → 同檔重複與冗餘規則
  * 捨棄（寫入 other/）→ 段落註解併入下一個規則行的主題 → 依分類與主題寫出片段。
- *
- * Classification flow: match the topic → replace repeated matrices covered by a
- * shared generator with a placeholder line → drop same-file duplicates and
- * redundant rules (recorded in other/) → attach each section comment to the
- * topic of the following rule line → write out fragments by bucket and topic.
  *
  * 規格語意（必須保留）：`x/` 只針對目錄、`/x` 只錨定根目錄，兩者與 `x` 皆為
  * 不同規則；本檔所有比對（共用判定、同檔重複、輔助產生、冗餘判定）都以完整
  * 字串進行，不做任何正規化；冗餘表只允許「廣義規則的匹配集合嚴格包含該行」。
  *
- * Pattern semantics (must be preserved): `x/` targets directories only and `/x`
- * anchors to the root, so both differ from `x`; every comparison in this script
- * (shared detection, same-file duplicates, generator matching, redundancy) uses
- * the full string with no normalization, and the redundancy table only allows a
- * broader rule whose match set strictly contains the line.
- *
- * 執行 / run: tsx packages/@yarn-tool/static-file/test/scripts/split-ignore-files.ts
- * 輸出 / output: test/fixtures/split/{git,npm,shared,other}/*.txt
+ * 執行：tsx packages/@yarn-tool/static-file/test/scripts/split-ignore-files.ts
+ * 輸出：test/fixtures/split/{git,npm,shared,other}/*.txt
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
@@ -53,8 +35,6 @@ import {
 
 /**
  * 片段檔標頭中的分類名稱（僅輸出分類需要標頭；other 有固定檔頭不經此表）
- * Bucket names shown in fragment headers (only emitted buckets need a header;
- * other has its own fixed header and does not use this table)
  */
 const BUCKET_LABEL: Record<IIgnoreSplitEmittedBucket, string> = {
 	git: 'git 專用 / git only',
@@ -64,21 +44,13 @@ const BUCKET_LABEL: Record<IIgnoreSplitEmittedBucket, string> = {
 
 /**
  * 冗餘規則：已被更廣泛的規則涵蓋，不輸出到組合結果，僅記錄於 other/ 供稽核
- * Redundant rules: covered by a broader rule, never emitted into the composed
- * output, only recorded in other/ for auditing
  *
  * 鍵為 `<分類>:<規則>`；只有該分類專屬（非共用）的行才會比對。
- * Keyed as `<bucket>:<rule>`; only bucket-specific (non-shared) lines are matched.
  *
  * 「涵蓋」指語意上的匹配集合包含（例：`coverage` 匹配任意層級，故包含只針對
  * 根目錄的 `/coverage`），絕非字串相同或正規化後相同；`x/`（只針對目錄）與
  * `/x`（只錨定根目錄）都是獨立規則，每條的廣義規則必須仍然存在於同一份來源
  * 檔，否則該條不得列為冗餘。
- * "Covered" means semantic containment of the match sets (e.g. `coverage`
- * matches any depth and therefore contains root-anchored `/coverage`), never
- * string equality or equality after normalization; `x/` (directories only) and
- * `/x` (root-anchored only) are rules in their own right, and each broader rule
- * must still exist in the same source file or the entry must not be listed.
  */
 const REDUNDANT: Record<string, string> = {
 	'git:/coverage': '已被 `coverage` 涵蓋 / covered by `coverage`',
@@ -93,8 +65,6 @@ const REDUNDANT: Record<string, string> = {
 
 /**
  * 每個目標分類的「另一份」來源分類；共用規則即以「同時出現在另一份」判定
- * The complementary source bucket of each target; a rule counts as shared when
- * it also appears in that other source
  */
 const COMPLEMENT: Record<IIgnoreSplitTargetBucket, IIgnoreSplitTargetBucket> = {
 	[EnumIgnoreSplitTargetBucket.git]: EnumIgnoreSplitTargetBucket.npm,
@@ -103,7 +73,6 @@ const COMPLEMENT: Record<IIgnoreSplitTargetBucket, IIgnoreSplitTargetBucket> = {
 
 /**
  * 主題分類規則（依序比對，第一個符合者勝出）
- * Topic rules (checked in order; the first match wins)
  */
 const RULES: [RegExp, IIgnoreSplitTopicId][] = [
 	[/^!\*\.d\.(ts|mts|cts)$/, '05-source'],
@@ -112,25 +81,18 @@ const RULES: [RegExp, IIgnoreSplitTopicId][] = [
 	/**
 	 * `!.github` 必須排在「巢狀 .github 排除規則」（原檔 163 < 201）之前，
 	 * 否則嵌套 .github 會被白名單重新放行；`!/.github`（202）維持 99。
-	 * `!.github` must stay before the nested-.github exclusion rule (original
-	 * line 163 < 201) so nested .github remains re-excluded; `!/.github` (202)
-	 * stays in 99.
 	 */
 	[/^!\.github$/, '10-project'],
 	[/^!/, '99-whitelist'],
 	/**
 	 * 根目錄隱藏檔規則須早於 `!*.d.ts`（原檔 17 < 26），
 	 * 否則根目錄的 *.d.ts 會被後置的 `/.*` 重新排除。
-	 * The root hidden-file rule must precede `!*.d.ts` (original line 17 < 26),
-	 * otherwise root *.d.ts files get re-excluded by the later `/.*`.
 	 */
 	[/^\/\.\*$/, '01-hidden'],
 	[/^\*\.ts$/, '05-source'],
 	[/^\/bin\//, '05-source'],
 	/**
 	 * 環境與 IDE 規則須早於測試規則：`.env.test.local` 含 `.test.` 但並非測試檔
-	 * Environment and IDE rules must precede the test rules: `.env.test.local`
-	 * contains `.test.` but is not a test file
 	 */
 	[/^\.env/, '40-env'],
 	[/^\/certificates$/, '40-env'],
@@ -159,8 +121,6 @@ const RULES: [RegExp, IIgnoreSplitTopicId][] = [
 /**
  * 每個輔助區塊涵蓋的規則集合（排除空行與說明註解），
  * 用於在來源檔中找出該以佔位行取代的重複行
- * The rule set covered by each generator (blank lines and description comments
- * excluded), used to find the repeated source lines that a placeholder replaces
  */
 const GENERATOR_RULE_SETS: Record<string, ReadonlySet<string>> = Object.fromEntries(
 	Object.entries(IGNORE_SPLIT_GENERATORS).map(([name, { generate }]) => [
@@ -170,7 +130,7 @@ const GENERATOR_RULE_SETS: Record<string, ReadonlySet<string>> = Object.fromEntr
 );
 
 /**
- * 分割統計，僅供執行結束時輸出 / Split statistics, printed at the end of a run
+ * 分割統計，僅供執行結束時輸出
  */
 interface ISplitReport
 {
@@ -208,7 +168,6 @@ enum EnumIgnoreSplitLineKind
 
 /**
  * 單一行的分類指派（判別聯合，依 {@link EnumIgnoreSplitLineKind} 收斂）
- * The classification assigned to a single line (a discriminated union narrowed by {@link EnumIgnoreSplitLineKind})
  */
 type ILineAssignment =
 	| { kind: EnumIgnoreSplitLineKind.Comment }
@@ -219,15 +178,11 @@ type ILineAssignment =
 /**
  * 已解析的行指派：第二輪會把每個段落註解改為 Fragment，
  * 故回傳型別不再包含 Comment，後續只會遇到 Gen / Dropped / Fragment
- * Resolved line assignment: the second pass converts every section comment into
- * a Fragment, so the returned type no longer includes Comment and later stages
- * only see Gen / Dropped / Fragment
  */
 type IResolvedAssignment = Exclude<ILineAssignment, { kind: EnumIgnoreSplitLineKind.Comment }>;
 
 /**
  * 判斷單一規則行所屬的主題
- * Decide which topic a single rule line belongs to
  */
 function classifyTopic(line: string): IIgnoreSplitTopicId
 {
@@ -243,7 +198,7 @@ function classifyTopic(line: string): IIgnoreSplitTopicId
 }
 
 /**
- * 讀取來源檔並去除結尾空行 / Read a source file and strip its trailing blank lines
+ * 讀取來源檔並去除結尾空行
  */
 function readLines(path: string): string[]
 {
@@ -259,11 +214,10 @@ function readLines(path: string): string[]
 
 /**
  * 判斷單一來源檔每一行的分類與主題
- * Decide the bucket and topic of every line in one source file
  *
- * @param file - 來源所屬的目標分類 / The target bucket of the source file
- * @param lines - 來源檔的所有行 / Every line of the source file
- * @param otherSet - 另一份來源檔的非空行集合（共用判定基準）/ The non-blank line set of the complementary source (the shared-bucket basis)
+ * @param file - 來源所屬的目標分類
+ * @param lines - 來源檔的所有行
+ * @param otherSet - 另一份來源檔的非空行集合（共用判定基準）
  */
 function processFile(
 	file: IIgnoreSplitTargetBucket,
@@ -286,8 +240,6 @@ function processFile(
 		/**
 		 * 段落註解為「# 後接空白」的形式；`#jest.config.js` 這類被註解掉的規則
 		 * 不符合此形式，仍視為規則行走一般分類
-		 * A section comment is `#` followed by whitespace; a commented-out rule
-		 * like `#jest.config.js` does not match and is classified as a rule line
 		 */
 		if (/^#\s/.test(line))
 		{
@@ -297,13 +249,11 @@ function processFile(
 
 		/**
 		 * 規則行：同時出現在另一份來源檔即為共用分類
-		 * A rule line that also appears in the other source belongs to the shared bucket
 		 */
 		const bucket: IIgnoreSplitEmittedBucket = otherSet.has(line) ? EnumIgnoreSplitTargetBucket.shared : file;
 
 		/**
 		 * 1. 命中共用輔助的重複語法 → 以佔位行取代
-		 * 1. A repeated matrix covered by a shared generator → replaced by a placeholder
 		 */
 		let genName: string | undefined;
 
@@ -332,7 +282,6 @@ function processFile(
 
 		/**
 		 * 2. 同檔內重複出現 → other
-		 * 2. Repeated within the same file → other
 		 */
 		if (seen.has(line))
 		{
@@ -344,7 +293,6 @@ function processFile(
 
 		/**
 		 * 3. 冗餘（已被更廣泛的規則涵蓋）→ other
-		 * 3. Redundant (covered by a broader rule) → other
 		 */
 		const redundantNote = REDUNDANT[`${file}:${line}`];
 
@@ -357,7 +305,6 @@ function processFile(
 
 		/**
 		 * 4. 一般規則 → 分類到 fragment
-		 * 4. An ordinary rule → classified into a fragment
 		 */
 		assign[i] = { kind: EnumIgnoreSplitLineKind.Fragment, bucket, topic };
 	}
