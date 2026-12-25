@@ -1,10 +1,12 @@
 {
   "extends": "@bluelovers/tsconfig/esm/mapfile.json",
   "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "importHelpers": true,
-    "target": "ES2023",
+    "noPropertyAccessFromIndexSignature": true,
+    "ignoreDeprecations": "6.0",
     "types": [
-      "jest",
       "node"
     ]
   },

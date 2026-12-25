@@ -611,3 +611,68 @@ test(`content 的 startCount 超出範圍時收斂`, (t: TestContext) =>
 	t.assert.strictEqual(__negative.content, '*.log')
 	t.assert.strictEqual(__aboveBound.content, LF.repeat(EnumConst.MAX_BLANK_LINES) + '*.log')
 })
+
+test(`建構時以 IgnoreFile 作為輸入，取其行陣列`, (t: TestContext) =>
+{
+	const source = IgnoreFile.from(__FIXTURE_GITIGNORE)
+	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, source)
+
+	/**
+	 * 取來源的行陣列作為內容：註解與空行原樣保留，不是只取規則清單；
+	 * 結尾換行屬來源實例的 options，不隨行陣列帶入，新實例自行記錄為 0
+	 */
+	snapshotIgnoreFile(t, file, {
+		lines: FIXTURE_LINES,
+		patterns: ['*.log', '!keep.log'],
+		content: FIXTURE_LINES.join('\n'),
+		options: { startCount: 0, endCount: 0 },
+	})
+})
+
+test(`建構子的陣列輸入可混入 IgnoreFile，就地展開為行陣列`, (t: TestContext) =>
+{
+	const source = IgnoreFile.from(__FIXTURE_GITIGNORE)
+	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, [source, '*.tmp'])
+
+	/**
+	 * IgnoreFile 項目在陣列中原地展開為其行陣列，其餘字串項目維持相對位置
+	 */
+	t.assert.deepStrictEqual([...file.lines], [...FIXTURE_LINES, '*.tmp'])
+})
+
+test(`addList 以 IgnoreFile 作為輸入，只加入其規則清單`, (t: TestContext) =>
+{
+	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, '*.tmp')
+
+	/**
+	 * 先建立比對快取，用來驗證 addList 之後快取有同步併入新規則
+	 */
+	t.assert.strictEqual(file.isIgnored('a.log'), false, `加入前不被忽略`)
+
+	const source = IgnoreFile.from(__FIXTURE_GITIGNORE)
+
+	t.assert.strictEqual(file.addList(source), file, `回傳 this 可繼續串接`)
+
+	/**
+	 * 展開的是規則清單：來源的註解與空行不被帶入，規則接在最後
+	 */
+	t.assert.deepStrictEqual([...file.lines], ['*.tmp', '*.log', '!keep.log'])
+
+	/**
+	 * 先前建立的比對快取已併入新規則，比對結果與行陣列一致
+	 */
+	t.assert.strictEqual(file.isIgnored('a.log'), true, `快取已併入新規則`)
+})
+
+test(`add 的變數參數可混入 IgnoreFile`, (t: TestContext) =>
+{
+	const source = IgnoreFile.from(__FIXTURE_GITIGNORE)
+	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, '*.tmp')
+
+	/**
+	 * 變數參數中的 IgnoreFile 展開為其規則清單，字串項目維持相對位置
+	 */
+	file.add('*.css', source)
+
+	t.assert.deepStrictEqual([...file.lines], ['*.tmp', '*.css', '*.log', '!keep.log'])
+})

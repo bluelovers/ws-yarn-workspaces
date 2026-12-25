@@ -378,6 +378,39 @@ exports[`stringify 輸出後重新載入，內容一致 1`] = `
 }
 `;
 
+exports[`建構時以 IgnoreFile 作為輸入，取其行陣列 1`] = `
+{
+  "actual": {
+    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "options": {
+      "startCount": 0,
+      "endCount": 0
+    },
+    "_lines": [
+      "# ignore misc",
+      "*.log",
+      "",
+      "# exception rules",
+      "!keep.log"
+    ]
+  },
+  "snapshot": {
+    "lines": [
+      "# ignore misc",
+      "*.log",
+      "",
+      "# exception rules",
+      "!keep.log"
+    ],
+    "patterns": [
+      "*.log",
+      "!keep.log"
+    ],
+    "content": "# ignore misc\\n*.log\\n\\n# exception rules\\n!keep.log"
+  }
+}
+`;
+
 exports[`檔案不存在時視為空白檔案 1`] = `
 {
   "actual": {

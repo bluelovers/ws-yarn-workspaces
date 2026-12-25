@@ -1,5 +1,6 @@
 import { TestContext } from "node:test";
 import { IgnoreFile } from "../../lib/IgnoreFile";
+import { _normalizePathForSnapshot2 } from "../../../../../test/lib/normalizePathForSnapshot";
 
 /**
  * 只有這三個欄位是 prototype 上的 accessor
@@ -103,8 +104,22 @@ export function _snapshotIgnoreFileCore<T extends Partial<IgnoreFile>>(actual: T
 export function snapshotIgnoreFile<T extends Partial<IgnoreFile>>(t: TestContext, actual: T, expected?: Partial<NoInfer<T>>)
 {
 	const snapshot = _snapshotIgnoreFileCore(actual);
+
+	/**
+	 * 寫入快照前把 path 的環境特徵段（工作區根、暫存目錄…）換成佔位字串，
+	 * 同一份快照才能跨機器比較；部分比對仍以未標準化的實例執行，不受影響
+	 * Machine-specific segments of path (workspace root, tmpdir, …) are replaced
+	 * with placeholders before the snapshot is written, so the same snapshot
+	 * compares across machines; the partial comparison still runs against the
+	 * raw instance and is unaffected
+	 */
+	const __actual = {
+		...actual,
+		path: _normalizePathForSnapshot2(actual.path),
+	};
+
 	t.assert.snapshot({
-		actual,
+		actual: __actual,
 		snapshot: snapshot.snapshot,
 	});
 	if (expected)
