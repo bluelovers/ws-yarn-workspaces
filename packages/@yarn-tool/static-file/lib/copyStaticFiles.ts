@@ -131,7 +131,7 @@ export function _handleCopyStaticFilesOptions<K extends string>(options: ICopySt
 	/**
 	 * 驗證 cwd 參數
 	 * Validate cwd parameter
-	*
+	 *
 	 * 空字串與 undefined 都會在後續 resolve 時產生錯誤的根路徑，故先行攔截
 	 * Empty string and undefined would produce a wrong base path during resolve, so intercept early
 	 */
@@ -199,7 +199,7 @@ export function _handleCopyStaticFilesOptions<K extends string>(options: ICopySt
 
 /**
  * 逐項產出可複製的靜態檔案 / Yield each static file ready to be copied
-*
+ *
  * 只負責驗證、解析與過濾，本身不寫入任何檔案；是否複製由呼叫端決定（執行 yield 出來的 copy()）。
  * Only validates, resolves and filters — it never writes files; the caller decides whether to run the yielded copy().
  *

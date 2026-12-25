@@ -145,7 +145,7 @@ const _defaultCopyStaticFilesRootOnly = [
 		'dependabot.yml',
 		'commit-convention.md',
 
-		// ---
+		/** --- */
 
 		// 'workflows/codeql-analysis.yml',
 		// 'workflows/cmd-rebase.yml',
@@ -154,7 +154,7 @@ const _defaultCopyStaticFilesRootOnly = [
 		// 'workflows/action-yarnlock-dedupe.yml',
 		// 'workflows/yarn-lock-changes.yml',
 
-		// ---
+		/** --- */
 
 	] as const).map(file => [`.github/${file}`, `file/github/${file}`] as const satisfies IStaticFilesMapArrayEntry<string>)),
 
