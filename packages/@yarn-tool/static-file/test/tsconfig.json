@@ -1,13 +1,35 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
     "noEmit": true,
     "declaration": false,
     "noUnusedParameters": false,
     "allowUnusedLabels": true,
     "noUnusedLocals": false,
-    "noPropertyAccessFromIndexSignature": false
-  }
+    "noPropertyAccessFromIndexSignature": false,
+    "ignoreDeprecations": "6.0",
+    // "rootDir": "../",
+    // "baseUrl": "../",
+    // "paths": {
+    //   "@/*": ["../*"]
+    // },
+    "types": [
+      // "jest",
+      "node"
+    ]
+  },
+  "include": [
+    "../**/*.ts",
+    "**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "__fixtures__",
+    "__snapshots__",
+    "coverage",
+    "dist"
+  ]
 }
