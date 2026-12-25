@@ -244,7 +244,6 @@ const _defaultCopyStaticFilesWsRootOnly = [
 
 	/**
 	 * 工作區根目錄檔案
-	 * Workspace root file
 	 */
 	['__root_ws.ts', 'file/ws-root/__root_ws.ts'],
 
@@ -252,7 +251,6 @@ const _defaultCopyStaticFilesWsRootOnly = [
 	 * Jest 配置
 	 *
 	 * 工作區根目錄同時提供正式設定與樣板兩種形式
-	 * The workspace root ships both the real config and the template form
 	 */
 	['jest.config.js', 'file/ws-root/jest.config.js'],
 	['jest-preset.js', 'file/ws-root/jest-preset.js'],

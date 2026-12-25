@@ -154,9 +154,6 @@ const report: ISplitReport = {
 /**
  * 行指派的種類：以 enum 取代字串聯合，避免字串筆誤；
  * 字串值與原字面值一致，report 與 JSON 輸出不受影響
- * The kind of a line assignment: an enum instead of a string union, so a typo
- * cannot slip in; the string values match the previous literals, keeping the
- * report and JSON output unchanged
  */
 enum EnumIgnoreSplitLineKind
 {
@@ -312,10 +309,6 @@ function processFile(
 	/**
 	 * 段落註解：主題採用下一個規則行的主題；分類採用同主題且會輸出的規則行。
 	 * 規則行被佔位或丟棄時，繼續向後找同主題的下一個輸出行。
-	 * A section comment adopts the topic of the next rule line and the bucket of
-	 * an emitted line of that topic; when that line is dropped or replaced by a
-	 * placeholder, it keeps scanning forward for the next emitted line of the
-	 * same topic.
 	 */
 	for (let i = 0; i < lines.length; i++)
 	{
@@ -328,7 +321,6 @@ function processFile(
 
 		/**
 		 * git 檔案首行的官方說明保留為 00-header 片段
-		 * The official note on line 1 of the gitignore becomes the 00-header fragment
 		 */
 		if (i === 0 && file === EnumIgnoreSplitTargetBucket.git)
 		{
@@ -375,7 +367,6 @@ function processFile(
 
 /**
  * 依分類取出被丟棄的規則行（供 other/ 片段分段列出）
- * Collect the dropped rule lines of one bucket (for the sections of other/)
  */
 function droppedLines(
 	entries: readonly { bucket: IIgnoreSplitTargetBucket; line: string }[],
@@ -387,13 +378,11 @@ function droppedLines(
 
 /**
  * 腳本進入點：分割兩份來源檔並寫出分類片段
- * Script entry: split both source files and write out the classified fragments
  */
 function main(): void
 {
 	/**
 	 * 讀取兩份來源檔（檔名來自 {@link IGNORE_SPLIT_TARGETS}）
-	 * Read both source files (file names come from {@link IGNORE_SPLIT_TARGETS})
 	 */
 	const files = {} as Record<IIgnoreSplitTargetBucket, string[]>;
 
@@ -418,7 +407,6 @@ function main(): void
 
 	/**
 	 * 建立 groups[分類][主題] = 行陣列（依原始順序）
-	 * Build groups[bucket][topic] = line arrays (in original order)
 	 */
 	const groups = {} as Record<IIgnoreSplitEmittedBucket, Record<IIgnoreSplitTopicId, string[]>>;
 
@@ -444,7 +432,6 @@ function main(): void
 
 			/**
 			 * 共用規則只在 git 通過時寫入（避免 git / npm 各推一次造成重複）
-			 * Shared rules are written only during the git pass (to avoid pushing once per source file)
 			 */
 			if (current.bucket === EnumIgnoreSplitTargetBucket.shared && file === EnumIgnoreSplitTargetBucket.npm)
 			{
@@ -481,7 +468,6 @@ function main(): void
 			{
 				/**
 				 * 該分類 × 主題已無內容：刪除舊檔，避免組合腳本讀到過期片段
-				 * This bucket × topic is now empty: remove the stale file so the compose script cannot read outdated content
 				 */
 				if (existsSync(path))
 				{
@@ -503,7 +489,6 @@ function main(): void
 
 	/**
 	 * other：不輸出的冗餘與重複規則，僅留存供稽核
-	 * other: duplicated and redundant rules, kept for auditing only
 	 */
 	{
 		const content = [
@@ -535,8 +520,6 @@ function main(): void
 	/**
 	 * 清理未重寫的片段檔（主題改名或刪除後的殘留），
 	 * 以逐檔 unlink 取代整目錄刪除，避免破壞性操作
-	 * Remove fragment files not rewritten by this run (leftovers after a topic
-	 * rename or removal); per-file unlink instead of a destructive directory wipe
 	 */
 	for (const bucket of [...EMITTED_BUCKETS, EnumIgnoreSplitTargetBucket.other])
 	{

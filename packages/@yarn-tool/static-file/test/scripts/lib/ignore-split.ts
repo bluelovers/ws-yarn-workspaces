@@ -171,7 +171,7 @@ export function genSourceMaps(): string[]
  * 四種前綴（spec、test、node-spec、node-test）× 四組副檔名族系
  * （d.ts+js/ts、d.cts+cjs/cts、d.mts+mjs/mts、d.tsx+tsx）的笛卡兒積。
  *
- * @returns 片段內容行 / Fragment lines
+ * @returns 片段內容行
  */
 export function genSpecFiles(): string[]
 {
