@@ -9,6 +9,7 @@ import { _initPkgListableByRootData, _runEachPackagesAsync } from './lib/pkg/ind
 import { consoleLogger } from 'debug-color2/logger';
 import Bluebird from 'bluebird';
 import { copyStaticFiles } from '@yarn-tool/static-file';
+import { EnumMergeIgnoreFilesDirection } from '@yarn-tool/static-file/lib/types';
 import { _readIgnoreFilesSnapshot } from '@yarn-tool/static-file/lib/mergeIgnoreFiles';
 import { getCopyStaticFilesOptionsByRootData } from '@yarn-tool/static-file/lib/copyStaticFilesByRootData';
 import { _fixLernaJson } from './lib/ws/lerna';
@@ -61,6 +62,16 @@ export interface INpmAutoFixAll extends Pick<IFillScriptsOptions, 'noFillScripts
 	 * 注意：不論是 resetStaticFiles 或單純的 addStaticFiles 觸發，都會執行此合併。
 	 */
 	noMergeIgnoreFiles?: boolean;
+
+	/**
+	 * ignore 檔案的合併方向 (Merge Direction)
+	 *
+	 * 未設定時為 EnumMergeIgnoreFilesDirection.TEMPLATE_FIRST：樣板規則在前、既有規則在後（既有規則優先）；
+	 * 設為 EnumMergeIgnoreFilesDirection.SNAPSHOT_FIRST 則為既有規則在前、樣板規則在後（樣板規則優先）。
+	 *
+	 * @see EnumMergeIgnoreFilesDirection
+	 */
+	mergeIgnoreFilesDirection?: EnumMergeIgnoreFilesDirection;
 }
 
 /**
@@ -138,6 +149,7 @@ export function npmAutoFixAll(cwd: string, options?: INpmAutoFixAll)
 			addStaticFiles,
 			noStaticFiles,
 			noMergeIgnoreFiles,
+			mergeIgnoreFilesDirection,
 			noFillScripts,
 		} = options ?? {};
 
@@ -184,6 +196,7 @@ export function npmAutoFixAll(cwd: string, options?: INpmAutoFixAll)
 			 */
 			copyStaticFiles(getCopyStaticFilesOptionsByRootData(rootData, {
 				ignoreFilesSnapshot,
+				mergeIgnoreFilesDirection,
 				isRoot: true,
 			}));
 		}
@@ -253,6 +266,7 @@ export function npmAutoFixAll(cwd: string, options?: INpmAutoFixAll)
 			addStaticFiles,
 			noStaticFiles,
 			noMergeIgnoreFiles,
+			mergeIgnoreFilesDirection,
 			noFillScripts,
 		})
 	}).then(() => void 0 as void)

@@ -9,7 +9,7 @@
 import { IgnoreFile } from '@yarn-tool/ignore/lib/IgnoreFile';
 import { existsSync } from 'fs-extra';
 import { basename, resolve } from 'path';
-import { ICopyStaticFilesOptionsRuntime, IIgnoreFilesSnapshot, IStaticFilesMapArray } from './types';
+import { EnumMergeIgnoreFilesDirection, ICopyStaticFilesOptionsRuntime, IIgnoreFilesSnapshot, IStaticFilesMapArray } from './types';
 import type { ITSPickPartialAndRequiredOther, ITSPickAndPartialOther } from 'ts-type';
 
 /**
@@ -77,14 +77,16 @@ export function _readIgnoreFilesSnapshot(cwd: string): IIgnoreFilesSnapshot
 /**
  * 將快照內容合併回複製後的 ignore 檔
  *
- * 以複製後的目標檔為 B、reset 前取樣的內容為 A，執行 B.addList(A.lines, true) 後寫回目標：
- * - 樣板的新規則來自 B 本身
- * - A 的既有規則（含使用者自訂）不會因 reset 而遺失
- * - addList 會略過重複行，重複執行結果一致
+ * 合併方向 (Merge Direction) 由 mergeIgnoreFilesDirection 決定，兩種方向都同時保留樣板規則與既有規則，
+ * 差別在重複規則由哪一方優先：
+ * - EnumMergeIgnoreFilesDirection.TEMPLATE_FIRST（預設）：樣板規則在前、既有規則在後，既有規則優先
+ * - EnumMergeIgnoreFilesDirection.SNAPSHOT_FIRST：既有規則在前、樣板規則在後，樣板規則優先
+ *
+ * ignore 規則以排在後方者優先，且輸出前的去重對重複規則只保留最後一筆，因此排在後方的來源即為勝出方。
  */
-export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndPartialOther<ICopyStaticFilesOptionsRuntime<K>, 'cwd' | 'file_map' | 'ignoreFilesSnapshot'>)
+export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndPartialOther<ICopyStaticFilesOptionsRuntime<K>, 'cwd' | 'file_map'>)
 {
-	const { cwd, file_map, ignoreFilesSnapshot } = options;
+	const { cwd, file_map, ignoreFilesSnapshot, mergeIgnoreFilesDirection } = options;
 
 	/**
 	 * 未提供快照代表停用合併，維持單純的複製結果
@@ -109,7 +111,7 @@ export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndP
 		/**
 		 * 取樣時該檔案不存在，沒有既有規則需要保留
 		 */
-		const oldIgnoreFile = ignoreFilesSnapshot.get(basename(targetFile));
+		const oldIgnoreFile = ignoreFilesSnapshot.get(basename(targetFile))?.clone();
 
 		if (!oldIgnoreFile)
 		{
@@ -134,13 +136,21 @@ export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndP
 		});
 
 		/**
-		 * 將 A（取樣內容）的行併入 B，讓樣板規則與既有規則並存
+		 * 依合併方向 (Merge Direction) 決定基底與併入來源：
+		 *
+		 * 快照在前 (SNAPSHOT_FIRST) 以既有規則為基底、樣板行接在後方，讓後方的樣板規則勝出；
+		 * 未指定或指定為樣板在前 (TEMPLATE_FIRST) 時維持既有行為——樣板為基底、既有規則接在後方，既有規則勝出。
 		 */
-		copiedIgnoreFile.addList(oldIgnoreFile.lines, true);
+		const mergedIgnoreFile = mergeIgnoreFilesDirection === EnumMergeIgnoreFilesDirection.SNAPSHOT_FIRST
+			? new IgnoreFile(targetFileFull, oldIgnoreFile.lines, {
+				endCount: true,
+			}).addList(copiedIgnoreFile.lines, true)
+			: copiedIgnoreFile.addList(oldIgnoreFile.lines, true)
+		;
 
 		/**
 		 * 寫回目標檔；靜態樣板本身不受影響
 		 */
-		copiedIgnoreFile.outputFile(targetFileFull);
+		mergedIgnoreFile.outputFile(targetFileFull);
 	}
 }

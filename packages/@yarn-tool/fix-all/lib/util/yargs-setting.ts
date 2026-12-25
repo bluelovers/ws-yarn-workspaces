@@ -4,6 +4,7 @@
  */
 import { Argv } from 'yargs';
 import { IYargsSync, IYargsUnPackArgv } from '@yarn-tool/types';
+import { EnumMergeIgnoreFilesDirection } from '@yarn-tool/static-file/lib/types';
 
 /**
  * 註冊自動修復相關的 yargs 選項
@@ -42,6 +43,11 @@ export function setupToYargs<T>(yargs: Argv<T>)
 		.option('noMergeIgnoreFiles', {
 			boolean: true,
 			describe: 'Disable auto-merging ignore files; when unset, existing rules are captured before the reset and merged back after the copy',
+		})
+		.option('mergeIgnoreFilesDirection', {
+			string: true,
+			choices: Object.values(EnumMergeIgnoreFilesDirection) as EnumMergeIgnoreFilesDirection[],
+			describe: 'Merge direction of ignore files: template-first (default) puts template rules first so existing rules win, snapshot-first puts existing rules first so template rules win',
 		})
 		.option('noFillScripts', {
 			boolean: true,

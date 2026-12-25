@@ -57,7 +57,7 @@ export type IEntry = ReturnType<typeof _handler>
  *
  * @extends {ITSRequiredPick<IFillPkgHostedInfoOptions & INpmAutoFixAll, ...>}
  */
-export interface IOptionsRunEachPackages extends ITSPickExtra<IFillPkgHostedInfoOptions & INpmAutoFixAll, 'overwriteHostedGitInfo' | 'branch' | 'rootData' | 'hostedGitInfo' | 'resetStaticFiles' | 'addStaticFiles' | 'noStaticFiles' | 'noMergeIgnoreFiles' | 'noFillScripts'>
+export interface IOptionsRunEachPackages extends ITSPickExtra<IFillPkgHostedInfoOptions & INpmAutoFixAll, 'overwriteHostedGitInfo' | 'branch' | 'rootData' | 'hostedGitInfo' | 'resetStaticFiles' | 'addStaticFiles' | 'noStaticFiles' | 'noMergeIgnoreFiles' | 'mergeIgnoreFilesDirection' | 'noFillScripts'>
 {
 
 }
@@ -159,6 +159,7 @@ export function _runFixPackagesCore(row: IEntry, options: IOptionsRunEachPackage
 		copyStaticFiles(getCopyStaticFilesOptionsByRootData(_rootDataFake, {
 			cwd: row.location,
 			ignoreFilesSnapshot,
+			mergeIgnoreFilesDirection: options.mergeIgnoreFilesDirection,
 		}));
 	}
 

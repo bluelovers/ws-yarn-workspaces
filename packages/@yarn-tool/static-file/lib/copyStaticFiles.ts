@@ -27,6 +27,7 @@ import { __STATIC_ROOT } from '../__root';
  * @param options.overwrite - 是否覆蓋已存在的檔案
  * @param options.file_map - 自訂檔案映射配置
  * @param options.ignoreFilesSnapshot - reset 前建立的既有 ignore 檔快照；提供時啟用自動合併
+ * @param options.mergeIgnoreFilesDirection - ignore 檔案合併方向 (Merge Direction)，預設樣板規則在前、既有規則在後
  *
  * @returns 成功複製的條目陣列
  *

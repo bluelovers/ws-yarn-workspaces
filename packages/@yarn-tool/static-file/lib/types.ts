@@ -13,6 +13,31 @@ import type { ITSPickPartialAndRequiredOther } from 'ts-type';
 export type IIgnoreFilesSnapshot = Map<string, IgnoreFile>;
 
 /**
+ * ignore 檔案的合併方向 (Merge Direction)
+ *
+ * 決定既有規則 (Snapshot) 與樣板規則 (Template) 在合併結果中的先後順序；
+ * ignore 規則以排在後方者優先（輸出前的去重對重複規則只保留最後一筆），
+ * 因此方向同時決定重複規則由哪一方勝出。
+ *
+ * @see mergeIgnoreFiles
+ */
+export enum EnumMergeIgnoreFilesDirection {
+	/**
+	 * 樣板規則在前、既有規則在後（預設）
+	 *
+	 * 重複規則以既有規則為準，維持舊規則優先的行為。
+	 */
+	TEMPLATE_FIRST = 'template-first',
+
+	/**
+	 * 既有規則在前、樣板規則在後
+	 *
+	 * 重複規則以樣板規則為準。
+	 */
+	SNAPSHOT_FIRST = 'snapshot-first',
+}
+
+/**
  * 靜態檔案 ID 類型
  *
  * 從靜態檔案映射陣列中提取所有可能的檔案 ID 聯合類型。
@@ -116,9 +141,20 @@ export interface ICopyStaticFilesOptions<K extends string = string> extends ICop
 	 * @see mergeIgnoreFiles
 	 */
 	ignoreFilesSnapshot?: IIgnoreFilesSnapshot;
+
+	/**
+	 * ignore 檔案的合併方向 (Merge Direction)
+	 *
+	 * 未提供時為 EnumMergeIgnoreFilesDirection.TEMPLATE_FIRST（樣板規則在前、既有規則在後，既有規則優先）；
+	 * 設為 EnumMergeIgnoreFilesDirection.SNAPSHOT_FIRST 則為既有規則在前、樣板規則在後（樣板規則優先）。
+	 *
+	 * @see EnumMergeIgnoreFilesDirection
+	 * @see mergeIgnoreFiles
+	 */
+	mergeIgnoreFilesDirection?: EnumMergeIgnoreFilesDirection;
 }
 
-export interface ICopyStaticFilesOptionsRuntime<K extends string = string> extends Omit<ITSPickPartialAndRequiredOther<ICopyStaticFilesOptions<K>, 'ignoreFilesSnapshot'>, 'file_map'>
+export interface ICopyStaticFilesOptionsRuntime<K extends string = string> extends Omit<ITSPickPartialAndRequiredOther<ICopyStaticFilesOptions<K>, 'ignoreFilesSnapshot' | 'mergeIgnoreFilesDirection'>, 'file_map'>
 {
 	file_map: IStaticFilesMapArray<K>;
 }
