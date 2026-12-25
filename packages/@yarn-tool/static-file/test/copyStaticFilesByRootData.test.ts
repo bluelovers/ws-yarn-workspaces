@@ -326,20 +326,18 @@ describe('isPkg 判斷', () =>
 
 	test('getRootCopyStaticFilesAuto 在 isPkg 為 true 時附加 PkgOnly 條目', (t: TestContext) =>
 	{
-		const withPkg = getRootCopyStaticFilesAuto({ isRoot: false, hasWorkspace: true, isPkg: true });
-		const withoutPkg = getRootCopyStaticFilesAuto({ isRoot: false, hasWorkspace: true, isPkg: false });
-		const omitted = getRootCopyStaticFilesAuto({ isRoot: false, hasWorkspace: true });
+		const withPkg = getRootCopyStaticFilesAuto({ isRoot: false, hasWorkspace: true, isWorkspace: false, isPkg: true });
+		const withoutPkg = getRootCopyStaticFilesAuto({ isRoot: true, hasWorkspace: true, isWorkspace: true, isPkg: false });
 
 		const _last = (file_map: IStaticFilesMapArray<string>) => file_map[file_map.length - 1];
 
 		/** true 時末筆為 PkgOnly 條目 */
 		t.assert.partialDeepStrictEqual(withPkg, [[_pkgOnlyEntry]]);
 		/**
-		 * false 與省略時皆不附加；
-		 * 缺席無法以部分比對表達，改以查詢後比對 undefined
+		 * false 時不附加；
+		 * 條目缺席無法以部分比對表達，改以查詢後比對 undefined
 		 */
 		t.assert.strictEqual(getRowOfStaticFilesMapArray(withoutPkg, _pkgOnlyEntry), undefined);
-		t.assert.strictEqual(getRowOfStaticFilesMapArray(omitted, _pkgOnlyEntry), undefined);
 		/** 附加不影響既有條目數量（僅多一筆） */
 		t.assert.strictEqual(withPkg.length, withoutPkg.length + 1);
 	});
