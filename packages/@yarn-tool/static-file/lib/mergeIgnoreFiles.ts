@@ -109,9 +109,9 @@ export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndP
 		/**
 		 * 取樣時該檔案不存在，沒有既有規則需要保留
 		 */
-		const target = ignoreFilesSnapshot.get(basename(targetFile));
+		const oldIgnoreFile = ignoreFilesSnapshot.get(basename(targetFile));
 
-		if (!target)
+		if (!oldIgnoreFile)
 		{
 			continue;
 		}
@@ -129,18 +129,18 @@ export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndP
 		/**
 		 * B = 複製後的目標檔，內容為最新樣板
 		 */
-		const copied = IgnoreFile.from(targetFileFull, {
+		const copiedIgnoreFile = IgnoreFile.from(targetFileFull, {
 			endCount: true,
 		});
 
 		/**
 		 * 將 A（取樣內容）的行併入 B，讓樣板規則與既有規則並存
 		 */
-		copied.addList(target.lines, true);
+		copiedIgnoreFile.addList(oldIgnoreFile.lines, true);
 
 		/**
 		 * 寫回目標檔；靜態樣板本身不受影響
 		 */
-		copied.outputFile(targetFileFull);
+		copiedIgnoreFile.outputFile(targetFileFull);
 	}
 }

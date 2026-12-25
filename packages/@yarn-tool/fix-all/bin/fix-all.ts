@@ -23,18 +23,4 @@ let argv = setupToYargs(yargs)
 	.parseSync()
 ;
 
-/**
- * yargs 產出的選項名稱與 INpmAutoFixAll 欄位一一對應，直接轉交
- * Yargs option names map one-to-one with INpmAutoFixAll fields, so they are
- * forwarded as-is
- */
-let options: INpmAutoFixAll = {
-	overwriteHostedGitInfo: argv.overwriteHostedGitInfo,
-	branch: argv.branch,
-	resetStaticFiles: argv.resetStaticFiles,
-	addStaticFiles: argv.addStaticFiles,
-	noStaticFiles: argv.noStaticFiles,
-	noMergeIgnoreFiles: argv.noMergeIgnoreFiles,
-};
-
-npmAutoFixAll(argv.cwd, options);
+npmAutoFixAll(argv.cwd, argv);
