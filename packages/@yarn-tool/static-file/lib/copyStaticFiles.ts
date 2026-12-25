@@ -97,7 +97,7 @@ export function copyStaticFiles<K extends string>(options: ICopyStaticFilesOptio
 	 *
 	 * @see mergeIgnoreFiles
 	 */
-	mergeIgnoreFiles(opts.cwd, opts.file_map, opts.ignoreFilesSnapshot);
+	mergeIgnoreFiles(opts);
 
 	return copied;
 }

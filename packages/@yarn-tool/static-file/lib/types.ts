@@ -6,6 +6,7 @@
  */
 import { defaultCopyStaticFiles, defaultCopyStaticFilesRootOnly } from './const';
 import type { IgnoreFile } from '@yarn-tool/ignore/lib/IgnoreFile';
+import type { ITSPickPartialAndRequiredOther } from 'ts-type';
 
 /**
  * 既有 ignore 檔案的快照 / Snapshot of existing ignore files
@@ -126,17 +127,9 @@ export interface ICopyStaticFilesOptions<K extends string = string> extends ICop
 	ignoreFilesSnapshot?: IIgnoreFilesSnapshot;
 }
 
-export interface ICopyStaticFilesOptionsRuntime<K extends string = string> extends Omit<Required<ICopyStaticFilesOptions<K>>, 'file_map' | 'ignoreFilesSnapshot'>
+export interface ICopyStaticFilesOptionsRuntime<K extends string = string> extends Omit<ITSPickPartialAndRequiredOther<ICopyStaticFilesOptions<K>, 'ignoreFilesSnapshot'>, 'file_map'>
 {
 	file_map: IStaticFilesMapArray<K>;
-
-	/**
-	 * reset 前建立的既有 ignore 檔快照；未提供時不執行任何合併
-	 * Snapshot of existing ignore files taken before the reset; nothing is merged when omitted
-	 *
-	 * @see mergeIgnoreFiles
-	 */
-	ignoreFilesSnapshot?: IIgnoreFilesSnapshot;
 }
 
 /**

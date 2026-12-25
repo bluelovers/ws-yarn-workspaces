@@ -12,7 +12,8 @@
 import { IgnoreFile } from '@yarn-tool/ignore/lib/IgnoreFile';
 import { existsSync } from 'fs-extra';
 import { basename, resolve } from 'path';
-import { IIgnoreFilesSnapshot, IStaticFilesMapArray } from './types';
+import { ICopyStaticFilesOptionsRuntime, IIgnoreFilesSnapshot, IStaticFilesMapArray } from './types';
+import type { ITSPickPartialAndRequiredOther, ITSPickAndPartialOther } from 'ts-type';
 
 /**
  * 需要參與自動合併的 ignore 檔案名稱 / Ignore file names that participate in auto-merge
@@ -93,21 +94,16 @@ export function _readIgnoreFilesSnapshot(cwd: string): IIgnoreFilesSnapshot
  * - New template rules come from B itself
  * - Existing rules in A (including user-authored ones) survive the reset
  * - addList skips duplicate lines, so re-running yields a stable result
- *
- * @param cwd - 目標目錄 / Target directory
- * @param file_map - 已解析的靜態檔案映射 / Resolved static file map
- * @param snapshot - reset 前建立的快照；未提供時不執行任何合併 / Snapshot taken before the reset; nothing is merged when omitted
  */
-export function mergeIgnoreFiles(cwd: string,
-	file_map: IStaticFilesMapArray<string>,
-	snapshot?: IIgnoreFilesSnapshot,
-)
+export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndPartialOther<ICopyStaticFilesOptionsRuntime<K>, 'cwd' | 'file_map' | 'ignoreFilesSnapshot'>)
 {
+	const { cwd, file_map, ignoreFilesSnapshot } = options;
+
 	/**
 	 * 未提供快照代表停用合併，維持單純的複製結果
 	 * No snapshot means merging is disabled and the plain copy result is kept
 	 */
-	if (!snapshot?.size)
+	if (!ignoreFilesSnapshot?.size)
 	{
 		return;
 	}
@@ -129,7 +125,7 @@ export function mergeIgnoreFiles(cwd: string,
 		 * 取樣時該檔案不存在，沒有既有規則需要保留
 		 * The file did not exist when captured, so there are no existing rules to keep
 		 */
-		const target = snapshot.get(basename(targetFile));
+		const target = ignoreFilesSnapshot.get(basename(targetFile));
 
 		if (!target)
 		{
