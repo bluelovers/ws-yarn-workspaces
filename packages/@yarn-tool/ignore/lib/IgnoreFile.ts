@@ -25,6 +25,52 @@ import {
 const ENCODING = 'utf8'
 
 /**
+ * 可作為輸入的資料：字串或另一個 {@link IgnoreFile}，單一項目與陣列形式皆可
+ * Data usable as input: a string or another IgnoreFile, as a single item or an array
+ */
+export type IIgnoreFileInput = ITSValueOrArrayMaybeReadonly<string | IgnoreFile>
+
+/**
+ * 將輸入攤平為單一維度的字串清單
+ * Flatten the input into a one-dimensional string list
+ *
+ * {@link IgnoreFile} 項目交由 `expand` 決定展開內容（行陣列或規則清單），
+ * 字串項目原樣保留，交由呼叫端決定後續處理。
+ * Each IgnoreFile item is expanded via `expand` (its lines or its patterns),
+ * while string items are kept as-is for the caller to handle.
+ *
+ * @param input - 單一項目或項目陣列 / A single item or an array of items
+ * @param expand - IgnoreFile 的展開內容 / The content an IgnoreFile expands into
+ */
+function _flattenIgnoreFileInput(
+	input: string | IgnoreFile | readonly (string | IgnoreFile)[],
+	expand: (file: IgnoreFile) => readonly string[],
+): string[]
+{
+	/**
+	 * 字串是單一項目而非項目清單，與單一 IgnoreFile 一樣先收斂成一項，
+	 * 避免字串被逐字拆成單項
+	 * A string is a single item rather than a list of items, so it is wrapped into
+	 * one entry together with a lone IgnoreFile, instead of being split per character
+	 */
+	const _items: readonly (string | IgnoreFile)[] = typeof input === 'string' || input instanceof IgnoreFile
+		? [input]
+		: input
+
+	const _result: string[] = []
+
+	for (const _item of _items)
+	{
+		/**
+		 * IgnoreFile 依 expand 展開為對應內容，字串項目原樣保留
+		 */
+		_result.push(...(_item instanceof IgnoreFile ? expand(_item) : [_item]))
+	}
+
+	return _result
+}
+
+/**
  * 單一 ignore 檔案的封裝類別
  *
  * 組合「搜尋 / 讀取 / 編輯 / 保存 / 比對」各項邏輯，但只負責一個檔案。
@@ -134,8 +180,12 @@ export class IgnoreFile implements ignore.Ignore
 	 * {@link stringify} can restore the newlines; passing `false` for one of them
 	 * disables the automatic recording on that side.
 	 *
+	 * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容。
+	 * Passing an IgnoreFile uses its lines (comments and blank lines included)
+	 * as the content.
+	 *
 	 * @param path - ignore 檔案路徑
-	 * @param content - 檔案內容或行陣列，省略時視為空白檔案
+	 * @param content - 檔案內容、行陣列或另一個 {@link IgnoreFile}，省略時視為空白檔案
 	 * @param options - 實例設定，控管 {@link finalize}
 	 *
 	 * @example
@@ -143,18 +193,37 @@ export class IgnoreFile implements ignore.Ignore
 	 * file.lines // ['# notes', '*.log', '', '!keep.log'] —— 註解與空行原樣保留
 	 * file.patterns // ['*.log', '!keep.log'] —— 只有規則行
 	 * file.content // '# notes\n*.log\n\n!keep.log\n' —— 結尾換行由 endCount 還原
+	 * new IgnoreFile('/path/to/.gitignore', IgnoreFile.from('/path/to/.npmignore')).lines
+	 * // 取另一個 IgnoreFile 的行陣列作為內容
 	 */
-	constructor(path: string, content?: ITSValueOrArrayMaybeReadonly<string>, options?: IIgnoreFileOptions)
+	constructor(path: string, content?: IIgnoreFileInput, options?: IIgnoreFileOptions)
 	{
 		this.path = path
 		this.options = options ?? {}
-		this._lines = processToLines(content ?? '')
+
+		/**
+		 * 字串維持原樣交由 processToLines 切分；IgnoreFile 與陣列輸入先展開為行陣列，
+		 * 兩種輸入語意不同，不能一律先攤平
+		 * A string is passed through so processToLines splits it, while IgnoreFile and
+		 * array inputs are flattened into lines first; the two input shapes carry
+		 * different semantics, so flattening everything up front is not an option
+		 */
+		const _content = content == null || typeof content === 'string'
+			? content ?? ''
+			: _flattenIgnoreFileInput(content, file => file.lines)
+
+		this._lines = processToLines(_content as ITSValueOrArrayMaybeReadonly<string>)
 
 		const { lines, startCount, endCount } = _handleOptionsEndCount(this.options, { lines: this._lines });
 
 		this.options.startCount = startCount;
 		this.options.endCount = endCount;
 		this._lines = lines;
+	}
+
+	clone(): IgnoreFile
+	{
+		return new IgnoreFile(this.path, this._lines, this.options);
 	}
 
 	/**
@@ -209,7 +278,7 @@ export class IgnoreFile implements ignore.Ignore
 	 * 只與插入位置前方最近的一條規則比對，相同即略過；
 	 * 遠處的重複交由 {@link finalize} 在輸出前統一處理。
 	 *
-	 * @param patterns - 一條或多條規則
+	 * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
 	 *
 	 * @example
 	 * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n\n!keep.log\n')
@@ -217,7 +286,7 @@ export class IgnoreFile implements ignore.Ignore
 	 * // ['# notes', '*.log', '', '!keep.log', '*.tmp', '!keep.tmp']
 	 * // 註解與空行原位不動，新規則接在最後
 	 */
-	add(...patterns: string[]): this
+	add(...patterns: (string | IgnoreFile)[]): this
 	{
 		return this.addList(patterns)
 	}
@@ -232,7 +301,10 @@ export class IgnoreFile implements ignore.Ignore
 	 *
 	 * 註解與空行維持原位不動，新規則一律接在行陣列的最後。
 	 *
-	 * @param patterns - 一條或多條規則
+	 * 傳入 {@link IgnoreFile} 時取其規則清單（不含註解與空行）新增。
+	 * Passing an IgnoreFile adds its patterns (comments and blank lines excluded).
+	 *
+	 * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
 	 * @param force - 跳過前方規則比對直接插入
 	 *
 	 * @example
@@ -240,10 +312,16 @@ export class IgnoreFile implements ignore.Ignore
 	 * file.addList(['*.tmp', '*.tmp']).lines // 同批次重複項收斂：['# notes', '*.log', '*.tmp']
 	 * file.addList(['*.tmp']).lines // 最後一列已是 '*.tmp'，略過 → 維持不變
 	 * file.addList(['*.tmp'], true).lines // force 直接插入 → ['# notes', '*.log', '*.tmp', '*.tmp']
+	 * file.addList(IgnoreFile.from('/path/to/.npmignore')).lines // 以另一個 IgnoreFile 的規則清單新增
 	 */
-	addList(patterns: ITSArrayListMaybeReadonly<string>, force?: boolean): this
+	addList(patterns: IIgnoreFileInput, force?: boolean): this
 	{
-		this._lines = addPatterns(this._lines, patterns, force);
+		/**
+		 * IgnoreFile 輸入展開為其規則清單（此處只新增規則行），字串項目原樣保留
+		 */
+		const _patterns = _flattenIgnoreFileInput(patterns, file => file.patterns)
+
+		this._lines = addPatterns(this._lines, _patterns, force);
 
 		/**
 		 * 內部快取：新增只會加入規則，而 ignore 實例只能 add、不能刪除，
@@ -252,7 +330,7 @@ export class IgnoreFile implements ignore.Ignore
 		 * but never remove, so it is merged into the cache directly instead of
 		 * being cleared and rebuilt as in remove / finalize
 		 */
-		this._ignore?.add(patterns);
+		this._ignore?.add(_patterns);
 
 		return this
 	}
