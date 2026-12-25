@@ -79,8 +79,8 @@ export function _readIgnoreFilesSnapshot(cwd: string): IIgnoreFilesSnapshot
  *
  * 合併方向 (Merge Direction) 由 mergeIgnoreFilesDirection 決定，兩種方向都同時保留樣板規則與既有規則，
  * 差別在重複規則由哪一方優先：
- * - EnumMergeIgnoreFilesDirection.TEMPLATE_FIRST（預設）：樣板規則在前、既有規則在後，既有規則優先
- * - EnumMergeIgnoreFilesDirection.SNAPSHOT_FIRST：既有規則在前、樣板規則在後，樣板規則優先
+ * - EnumMergeIgnoreFilesDirection.PREFER_SNAPSHOT（預設）：重複規則由既有規則勝出
+ * - EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE：重複規則由樣板規則勝出
  *
  * ignore 規則以排在後方者優先，且輸出前的去重對重複規則只保留最後一筆，因此排在後方的來源即為勝出方。
  */
@@ -136,16 +136,14 @@ export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndP
 		});
 
 		/**
-		 * 依合併方向 (Merge Direction) 決定基底與併入來源：
+		 * 依合併方向 (Merge Direction) 決定基底與併入來源——勝出方必為接在後方者：
 		 *
-		 * 快照在前 (SNAPSHOT_FIRST) 以既有規則為基底、樣板行接在後方，讓後方的樣板規則勝出；
-		 * 未指定或指定為樣板在前 (TEMPLATE_FIRST) 時維持既有行為——樣板為基底、既有規則接在後方，既有規則勝出。
+		 * 樣板規則勝出 (PREFER_TEMPLATE) 時以既有規則為基底、樣板規則接在後方；
+		 * 既有規則勝出 (PREFER_SNAPSHOT，預設) 時以樣板為基底、既有規則接在後方。
 		 */
-		const mergedIgnoreFile = mergeIgnoreFilesDirection === EnumMergeIgnoreFilesDirection.SNAPSHOT_FIRST
-			? new IgnoreFile(targetFileFull, oldIgnoreFile.lines, {
-				endCount: true,
-			}).addList(copiedIgnoreFile.lines, true)
-			: copiedIgnoreFile.addList(oldIgnoreFile.lines, true)
+		const mergedIgnoreFile = mergeIgnoreFilesDirection === EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE
+			? oldIgnoreFile.addList(copiedIgnoreFile, true)
+			: copiedIgnoreFile.addList(oldIgnoreFile, true)
 		;
 
 		/**

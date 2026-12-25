@@ -47,7 +47,7 @@ export function setupToYargs<T>(yargs: Argv<T>)
 		.option('mergeIgnoreFilesDirection', {
 			string: true,
 			choices: Object.values(EnumMergeIgnoreFilesDirection) as EnumMergeIgnoreFilesDirection[],
-			describe: 'Merge direction of ignore files: template-first (default) puts template rules first so existing rules win, snapshot-first puts existing rules first so template rules win',
+			describe: 'Merge direction of ignore files: prefer-snapshot (default) lets existing rules win on duplicate rules, prefer-template lets template rules win on duplicate rules',
 		})
 		.option('noFillScripts', {
 			boolean: true,

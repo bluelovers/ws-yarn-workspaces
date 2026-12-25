@@ -66,8 +66,8 @@ export interface INpmAutoFixAll extends Pick<IFillScriptsOptions, 'noFillScripts
 	/**
 	 * ignore 檔案的合併方向 (Merge Direction)
 	 *
-	 * 未設定時為 EnumMergeIgnoreFilesDirection.TEMPLATE_FIRST：樣板規則在前、既有規則在後（既有規則優先）；
-	 * 設為 EnumMergeIgnoreFilesDirection.SNAPSHOT_FIRST 則為既有規則在前、樣板規則在後（樣板規則優先）。
+	 * 未設定時為 EnumMergeIgnoreFilesDirection.PREFER_SNAPSHOT：重複規則由既有規則勝出（預設）；
+	 * 設為 EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE 則重複規則由樣板規則勝出。
 	 *
 	 * @see EnumMergeIgnoreFilesDirection
 	 */

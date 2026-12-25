@@ -15,26 +15,26 @@ export type IIgnoreFilesSnapshot = Map<string, IgnoreFile>;
 /**
  * ignore 檔案的合併方向 (Merge Direction)
  *
- * 決定既有規則 (Snapshot) 與樣板規則 (Template) 在合併結果中的先後順序；
- * ignore 規則以排在後方者優先（輸出前的去重對重複規則只保留最後一筆），
- * 因此方向同時決定重複規則由哪一方勝出。
+ * 決定重複規則由哪一方勝出；ignore 規則以排在後方者優先（輸出前的去重對重複規則只保留最後一筆）。
+ * 成員以「勝出方」命名——名稱即重複規則的優先來源，不以先後位置暗示優先權，
+ * 避免 FIRST 被誤讀為優先（實際上排在前方者會被後方蓋掉）。
  *
  * @see mergeIgnoreFiles
  */
 export enum EnumMergeIgnoreFilesDirection {
 	/**
-	 * 樣板規則在前、既有規則在後（預設）
+	 * 重複規則以既有規則 (Snapshot) 為準（預設）
 	 *
-	 * 重複規則以既有規則為準，維持舊規則優先的行為。
+	 * 既有規則排在後方勝出，維持舊規則優先的行為。
 	 */
-	TEMPLATE_FIRST = 'template-first',
+	PREFER_SNAPSHOT = 'prefer-snapshot',
 
 	/**
-	 * 既有規則在前、樣板規則在後
+	 * 重複規則以樣板規則 (Template) 為準
 	 *
-	 * 重複規則以樣板規則為準。
+	 * 樣板規則排在後方勝出，重複規則由樣板覆寫。
 	 */
-	SNAPSHOT_FIRST = 'snapshot-first',
+	PREFER_TEMPLATE = 'prefer-template',
 }
 
 /**
@@ -145,8 +145,8 @@ export interface ICopyStaticFilesOptions<K extends string = string> extends ICop
 	/**
 	 * ignore 檔案的合併方向 (Merge Direction)
 	 *
-	 * 未提供時為 EnumMergeIgnoreFilesDirection.TEMPLATE_FIRST（樣板規則在前、既有規則在後，既有規則優先）；
-	 * 設為 EnumMergeIgnoreFilesDirection.SNAPSHOT_FIRST 則為既有規則在前、樣板規則在後（樣板規則優先）。
+	 * 未提供時為 EnumMergeIgnoreFilesDirection.PREFER_SNAPSHOT（重複規則由既有規則勝出，預設）；
+	 * 設為 EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE 則重複規則由樣板規則勝出。
 	 *
 	 * @see EnumMergeIgnoreFilesDirection
 	 * @see mergeIgnoreFiles

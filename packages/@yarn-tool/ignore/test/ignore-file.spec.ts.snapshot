@@ -1,7 +1,7 @@
 exports[`IgnoreFile.from 讀取後保留註解與空行 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/fixtures/ignore-files/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/fixtures/ignore-files/.gitignore",
     "options": {
       "startCount": 0,
       "endCount": 1
@@ -34,7 +34,7 @@ exports[`IgnoreFile.from 讀取後保留註解與空行 1`] = `
 exports[`add/remove 編輯後註解與空行仍在 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/fixtures/ignore-files/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/fixtures/ignore-files/.gitignore",
     "options": {
       "startCount": 0,
       "endCount": 1
@@ -67,7 +67,7 @@ exports[`add/remove 編輯後註解與空行仍在 1`] = `
 exports[`addList 批次新增規則，force 可跳過前方規則比對 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/fixtures/ignore-files/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/fixtures/ignore-files/.gitignore",
     "options": {
       "startCount": 0,
       "endCount": 1
@@ -180,7 +180,7 @@ exports[`createFilter 產生可用於 array.filter() 的函式 1`] = `
 exports[`optimizations.disableDedupePatternsComment 保留重複的註解 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
     "options": {
       "optimizations": {
         "disableDedupePatternsComment": true
@@ -211,7 +211,7 @@ exports[`optimizations.disableDedupePatternsComment 保留重複的註解 1`] = 
 exports[`optimizations.disableDedupePatternsComment 保留重複的註解 2`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
     "options": {
       "startCount": 0,
       "endCount": 1
@@ -237,7 +237,7 @@ exports[`optimizations.disableDedupePatternsComment 保留重複的註解 2`] = 
 exports[`options.optimizations 是 stringify() / finalize() 的預設設定 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
     "options": {
       "optimizations": {
         "disableCollapseBlankLines": true
@@ -264,7 +264,7 @@ exports[`options.optimizations 是 stringify() / finalize() 的預設設定 1`] 
 exports[`stringify 可選擇是否在輸出前執行優化 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
     "options": {
       "startCount": 0,
       "endCount": 3
@@ -290,7 +290,7 @@ exports[`stringify 可選擇是否在輸出前執行優化 1`] = `
 exports[`stringify 可選擇是否在輸出前執行優化 2`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
     "options": {
       "startCount": 0,
       "endCount": 3
@@ -319,7 +319,7 @@ exports[`stringify 可選擇是否在輸出前執行優化 2`] = `
 exports[`stringify 可選擇是否在輸出前執行優化 3`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
     "options": {
       "optimizations": {
         "disableCollapseBlankLines": true
@@ -348,7 +348,7 @@ exports[`stringify 可選擇是否在輸出前執行優化 3`] = `
 exports[`stringify 輸出後重新載入，內容一致 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
     "options": {
       "startCount": 0,
       "endCount": 1
@@ -381,7 +381,7 @@ exports[`stringify 輸出後重新載入，內容一致 1`] = `
 exports[`建構時以 IgnoreFile 作為輸入，取其行陣列 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/temp/virtual/.gitignore",
     "options": {
       "startCount": 0,
       "endCount": 0
@@ -414,7 +414,7 @@ exports[`建構時以 IgnoreFile 作為輸入，取其行陣列 1`] = `
 exports[`檔案不存在時視為空白檔案 1`] = `
 {
   "actual": {
-    "path": "D:/Users/WebstormProjects/nodejs-yarn/ws-yarn-workspaces/packages/@yarn-tool/ignore/test/fixtures/ignore-files/.not-exist-ignore-file",
+    "path": "<ws-yarn-workspaces>/packages/@yarn-tool/ignore/test/fixtures/ignore-files/.not-exist-ignore-file",
     "options": {
       "startCount": 0,
       "endCount": 0
