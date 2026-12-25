@@ -1,11 +1,6 @@
 exports[`getWsCopyStaticFiles() 1`] = `
 [
   [
-    "lerna.json",
-    "file/lerna.json.tpl",
-    "lerna.json"
-  ],
-  [
     ".npmignore",
     "file/npmignore"
   ],
@@ -180,6 +175,10 @@ exports[`getWsCopyStaticFiles() 1`] = `
   ],
   [
     "lerna.json.tpl",
+    "file/lerna.json.tpl"
+  ],
+  [
+    "lerna.json",
     "file/lerna.json.tpl"
   ],
   [

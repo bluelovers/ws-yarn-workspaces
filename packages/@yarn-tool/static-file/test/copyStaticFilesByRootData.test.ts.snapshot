@@ -373,11 +373,6 @@ exports[`快照 > <ws-yarn-workspaces> > getCopyStaticFilesOptionsByRootData 1`]
     "cwd": "<ws-yarn-workspaces>",
     "file_map": [
       [
-        "lerna.json",
-        "file/lerna.json.tpl",
-        "lerna.json"
-      ],
-      [
         ".npmignore",
         "file/npmignore"
       ],
@@ -552,6 +547,10 @@ exports[`快照 > <ws-yarn-workspaces> > getCopyStaticFilesOptionsByRootData 1`]
       ],
       [
         "lerna.json.tpl",
+        "file/lerna.json.tpl"
+      ],
+      [
+        "lerna.json",
         "file/lerna.json.tpl"
       ],
       [
