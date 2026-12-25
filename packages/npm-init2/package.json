@@ -1,6 +1,6 @@
 {
   "name": "npm-init2",
-  "version": "3.0.68",
+  "version": "3.0.69",
   "private": false,
   "description": "a lazy npm init for create new package, support yarn workspace. make we without use `mkdir xxx && cd xxx && [npm|yarn] init` with `npx npm-init2 xxx`",
   "keywords": [
@@ -59,7 +59,7 @@
   "dependencies": {
     "@ts-type/package-dts": "^3.0.25",
     "@yarn-tool/find-root": "^2.0.40",
-    "@yarn-tool/fix-all": "^3.0.65",
+    "@yarn-tool/fix-all": "^3.0.66",
     "@yarn-tool/init-path": "^2.0.21",
     "@yarn-tool/is-builtin-module": "^1.0.35",
     "@yarn-tool/node-modules-link": "^3.0.31",
@@ -67,8 +67,8 @@
     "@yarn-tool/pkg-git-info": "^2.0.15",
     "@yarn-tool/pkg-hosted-info": "^3.0.26",
     "@yarn-tool/pkg-readme-tpl": "^1.0.16",
-    "@yarn-tool/setup-module-env": "^3.0.58",
-    "@yarn-tool/static-file": "^3.0.56",
+    "@yarn-tool/setup-module-env": "^3.0.59",
+    "@yarn-tool/static-file": "^3.0.57",
     "@yarn-tool/types": "^1.0.31",
     "@yarn-tool/update-notifier": "^1.0.56",
     "@yarn-tool/workspaces-project": "^3.0.40",

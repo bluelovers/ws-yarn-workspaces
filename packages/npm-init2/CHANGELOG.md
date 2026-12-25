@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.69](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-init2@3.0.68...npm-init2@3.0.69) (2026-12-25)
+
+
+
+### 🛠　Build System
+
+* update build ([7a046f6](https://github.com/bluelovers/ws-yarn-workspaces/commit/7a046f644b43a813eebcad1e19260fed89ef417f))
+
+
 ## [3.0.68](https://github.com/bluelovers/ws-yarn-workspaces/compare/npm-init2@3.0.67...npm-init2@3.0.68) (2026-12-21)
 
 

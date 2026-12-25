@@ -3,6 +3,32 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.66](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fix-all@3.0.65...@yarn-tool/fix-all@3.0.66) (2026-12-25)
+
+
+
+### ✨　Features
+
+* **@yarn-tool:** 新增 ignore 檔案合併方向控制功能 ([40052c1](https://github.com/bluelovers/ws-yarn-workspaces/commit/40052c130742cd1b1debb9fffb8fcead9478695d))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool:** 優化參數傳遞與變數命名清晰度 ([2d7cd2a](https://github.com/bluelovers/ws-yarn-workspaces/commit/2d7cd2ae3c75ea6fe2ef6bbd4ce3f7b3743cc483))
+* **@yarn-tool/fix-all:** 優化程式碼註解與文件格式 ([ca7d871](https://github.com/bluelovers/ws-yarn-workspaces/commit/ca7d871ea261947c0ecdacbe160205088dbe708b))
+* **static-file:** 重構 ignore 檔案合併方向的命名與邏輯 ([90e0dfe](https://github.com/bluelovers/ws-yarn-workspaces/commit/90e0dfee9db340feb866836628c336cd7f22ac33))
+
+
+### 🛠　Build System
+
+* update build ([7a046f6](https://github.com/bluelovers/ws-yarn-workspaces/commit/7a046f644b43a813eebcad1e19260fed89ef417f))
+
+
+### 🔖　Miscellaneous
+
+* . ([5734295](https://github.com/bluelovers/ws-yarn-workspaces/commit/57342955dda6bf0bfefb4470581603897497188e))
+
+
 ## [3.0.65](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fix-all@3.0.64...@yarn-tool/fix-all@3.0.65) (2026-12-21)
 
 

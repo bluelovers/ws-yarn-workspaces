@@ -3,6 +3,41 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.21](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ignore@1.0.20...@yarn-tool/ignore@1.0.21) (2026-12-25)
+
+
+### BREAKING CHANGES
+
+* **@yarn-tool/ignore:** 擴充 IgnoreFile 建構函式支援多種輸入格式
+
+
+
+### ✨　Features
+
+* **@yarn-tool/ignore:** 新增靜態 cloneIgnoreFile 方法 ([28e42e4](https://github.com/bluelovers/ws-yarn-workspaces/commit/28e42e48912bce05151a3fa6ac9323889cbcd47b))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/ignore:** 擴充 IgnoreFile 建構函式支援多種輸入格式 ([8676eb4](https://github.com/bluelovers/ws-yarn-workspaces/commit/8676eb406c1dde4893ec013c879325d892fb6f21))
+* **static-file:** 重構 ignore 檔案合併方向的命名與邏輯 ([90e0dfe](https://github.com/bluelovers/ws-yarn-workspaces/commit/90e0dfee9db340feb866836628c336cd7f22ac33))
+
+
+### 🚨　Tests
+
+* **@yarn-tool/ignore:** 完善測試環境與新增 IgnoreFile 整合測試 ([0fc3b15](https://github.com/bluelovers/ws-yarn-workspaces/commit/0fc3b15415f9a174ab7876a493f390f88142dda8))
+
+
+### 🛠　Build System
+
+* update build ([7a046f6](https://github.com/bluelovers/ws-yarn-workspaces/commit/7a046f644b43a813eebcad1e19260fed89ef417f))
+
+
+### 🔖　Miscellaneous
+
+* . ([932e125](https://github.com/bluelovers/ws-yarn-workspaces/commit/932e125f59b4681f684cbd0e6cdd065ef9c95f35))
+
+
 ## [1.0.20](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ignore@1.0.19...@yarn-tool/ignore@1.0.20) (2026-12-21)
 
 **Note:** Version bump only for package @yarn-tool/ignore

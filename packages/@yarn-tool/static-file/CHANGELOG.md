@@ -3,6 +3,63 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.57](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.56...@yarn-tool/static-file@3.0.57) (2026-12-25)
+
+
+
+### 🐛　Bug Fixes
+
+* **static-file:** 更新 lerna.json 映射邏輯並移除舊版 remap 參數 ([6c738c1](https://github.com/bluelovers/ws-yarn-workspaces/commit/6c738c1e074edec0bdf003d50725fc4690655f41))
+
+
+### ✨　Features
+
+* **@yarn-tool:** 新增 ignore 檔案合併方向控制功能 ([40052c1](https://github.com/bluelovers/ws-yarn-workspaces/commit/40052c130742cd1b1debb9fffb8fcead9478695d))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool:** 優化參數傳遞與變數命名清晰度 ([2d7cd2a](https://github.com/bluelovers/ws-yarn-workspaces/commit/2d7cd2ae3c75ea6fe2ef6bbd4ce3f7b3743cc483))
+* **@yarn-tool/static-file:** 優化常數定義與註解格式 ([cab3d8e](https://github.com/bluelovers/ws-yarn-workspaces/commit/cab3d8e5f923535cf76aef3c3bcc62ea6c83df81))
+* **@yarn-tool/static-file:** 重構 mergeIgnoreFiles 參數傳遞方式 ([4289b0b](https://github.com/bluelovers/ws-yarn-workspaces/commit/4289b0b21fbd0613bce362e16db8c12a708cc5fe))
+* **static-file:** 移除 remap 參數並新增 lerna.json 映射 ([19cde38](https://github.com/bluelovers/ws-yarn-workspaces/commit/19cde388b410613065226b6ecb133f8bb291f84c))
+* **static-file:** 重構 ignore 檔案合併方向的命名與邏輯 ([90e0dfe](https://github.com/bluelovers/ws-yarn-workspaces/commit/90e0dfee9db340feb866836628c336cd7f22ac33))
+
+
+### 📚　Documentation
+
+* **@yarn-tool/static-file:** 移除程式碼中的英文註解與說明 ([ff00a5b](https://github.com/bluelovers/ws-yarn-workspaces/commit/ff00a5b38a6f6b5698820badc51aeb428af184df))
+* **@yarn-tool/static-file:** 統一文件語言為中文 ([b14c36e](https://github.com/bluelovers/ws-yarn-workspaces/commit/b14c36e4a9861c0ee55fc0c5e09dc01ae1014265))
+* **@yarn-tool/static-file:** 移除 JSDoc 中的英文說明以簡化文件 ([7e2e57f](https://github.com/bluelovers/ws-yarn-workspaces/commit/7e2e57f686ff86673c0bedd00c51e584d7e4a63d))
+* **test-scripts:** 移除測試腳本中的英文註解 ([1ced48f](https://github.com/bluelovers/ws-yarn-workspaces/commit/1ced48f3f60e671263f03dd8d83853933d2c46e0))
+
+
+### 💎　Styles
+
+* **@yarn-tool/static-file:** 優化 JSDoc 註解與移除冗餘說明 ([24581b5](https://github.com/bluelovers/ws-yarn-workspaces/commit/24581b576ca4979df7a7b9ecb7d9338af6711082))
+
+
+### 🚨　Tests
+
+* **static-file:** 更新 copyStaticFilesByRootData 單元測試案例 ([dd65399](https://github.com/bluelovers/ws-yarn-workspaces/commit/dd653996ecb30980c4295928a9511cea10b2863b))
+
+
+### 🛠　Build System
+
+* update build ([7a046f6](https://github.com/bluelovers/ws-yarn-workspaces/commit/7a046f644b43a813eebcad1e19260fed89ef417f))
+
+
+### ♻️　Chores
+
+* update ignore files ([c2002f4](https://github.com/bluelovers/ws-yarn-workspaces/commit/c2002f4c6a29716f546c73a4d0cca8afb0776a30))
+
+
+### 🔖　Miscellaneous
+
+* . ([5734295](https://github.com/bluelovers/ws-yarn-workspaces/commit/57342955dda6bf0bfefb4470581603897497188e))
+* . ([932e125](https://github.com/bluelovers/ws-yarn-workspaces/commit/932e125f59b4681f684cbd0e6cdd065ef9c95f35))
+
+
 ## [3.0.56](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.55...@yarn-tool/static-file@3.0.56) (2026-12-21)
 
 
