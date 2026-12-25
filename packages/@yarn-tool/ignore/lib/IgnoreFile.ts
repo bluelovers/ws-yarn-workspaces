@@ -43,7 +43,7 @@ export type IIgnoreFileInput = ITSValueOrArrayMaybeReadonly<string | IgnoreFile>
  * @param expand - IgnoreFile 的展開內容 / The content an IgnoreFile expands into
  */
 function _flattenIgnoreFileInput(
-	input: string | IgnoreFile | readonly (string | IgnoreFile)[],
+	input: IIgnoreFileInput,
 	expand: (file: IgnoreFile) => readonly string[],
 ): string[]
 {
@@ -53,7 +53,7 @@ function _flattenIgnoreFileInput(
 	 * A string is a single item rather than a list of items, so it is wrapped into
 	 * one entry together with a lone IgnoreFile, instead of being split per character
 	 */
-	const _items: readonly (string | IgnoreFile)[] = typeof input === 'string' || input instanceof IgnoreFile
+	const _items: IIgnoreFileInput = typeof input === 'string' || input instanceof IgnoreFile
 		? [input]
 		: input
 
@@ -94,6 +94,18 @@ export class IgnoreFile implements ignore.Ignore
 		const content = pathExistsSync(path) ? readFileSync(path).toString() : ''
 
 		return new this(path, content, options)
+	}
+
+	/**
+	 * 複製 ignore 檔案實例
+	 * Clone an ignore file instance
+	 *
+	 * @param ignoreFile - 要複製的 ignore 檔案實例
+	 * @param options - 實例設定，控管 {@link finalize}
+	 */
+	static cloneIgnoreFile = (ignoreFile: IgnoreFile, options?: IIgnoreFileOptions) =>
+	{
+		return new this(ignoreFile.path, ignoreFile, options ?? ignoreFile.options)
 	}
 
 	/**
