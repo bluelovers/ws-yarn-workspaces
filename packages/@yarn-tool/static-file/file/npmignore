@@ -252,13 +252,12 @@ coverage
 
 test-results/.last-run.json
 
+/test/benchmark/*.tpl
+benchmark/*.tpl
 
 benchmark/.gitkeep
 fixtures/.gitkeep
 test-helper/.gitkeep
-
-/test/benchmark/*.tpl
-benchmark/*.tpl
 
 /test/benchmark/.gitkeep
 /test/fixtures/.gitkeep
