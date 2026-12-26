@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.18](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/npm-package-arg-util@2.0.17...@yarn-tool/npm-package-arg-util@2.0.18) (2026-12-26)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([33f7525](https://github.com/bluelovers/ws-yarn-workspaces/commit/33f75258d215efc7616ad1e60c88ff1dbec861af))
+* . ([932e125](https://github.com/bluelovers/ws-yarn-workspaces/commit/932e125f59b4681f684cbd0e6cdd065ef9c95f35))
+
+
 ## [2.0.17](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/npm-package-arg-util@2.0.16...@yarn-tool/npm-package-arg-util@2.0.17) (2026-12-20)
 
 

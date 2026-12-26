@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.17](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-readme-tpl@1.0.16...@yarn-tool/pkg-readme-tpl@1.0.17) (2026-12-26)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([33f7525](https://github.com/bluelovers/ws-yarn-workspaces/commit/33f75258d215efc7616ad1e60c88ff1dbec861af))
+* . ([932e125](https://github.com/bluelovers/ws-yarn-workspaces/commit/932e125f59b4681f684cbd0e6cdd065ef9c95f35))
+
+
 ## [1.0.16](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/pkg-readme-tpl@1.0.15...@yarn-tool/pkg-readme-tpl@1.0.16) (2026-11-17)
 
 

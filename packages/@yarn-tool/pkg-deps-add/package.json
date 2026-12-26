@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/pkg-deps-add",
-  "version": "3.0.25",
+  "version": "3.0.26",
   "description": "Utilities to add and check dependencies fields (dependencies, devDependencies, peerDependencies, optionalDependencies) in package.json",
   "keywords": [
     "package.json",
@@ -64,7 +64,7 @@
   },
   "dependencies": {
     "@ts-type/package-dts": "^3.0.25",
-    "@yarn-tool/find-root": "^2.0.40",
+    "@yarn-tool/find-root": "^2.0.41",
     "tslib": ">=2.8.1"
   },
   "publishConfig": {

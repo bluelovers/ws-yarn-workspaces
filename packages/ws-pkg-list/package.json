@@ -1,6 +1,6 @@
 {
   "name": "ws-pkg-list",
-  "version": "3.0.30",
+  "version": "3.0.31",
   "description": "get Yarn Workspaces Packages List and can help create `paths` for `tsconfig.json`",
   "keywords": [
     "monorepos",
@@ -61,16 +61,16 @@
   "dependencies": {
     "@bluelovers/fast-glob": "^3.0.4",
     "@ts-type/package-dts": "^3.0.25",
-    "@yarn-tool/find-root": "^2.0.40",
+    "@yarn-tool/find-root": "^2.0.41",
     "array-hyper-unique": "^2.1.10",
     "fast-glob": "^3.3.3",
-    "find-yarn-workspace-root2": "^1.2.62",
+    "find-yarn-workspace-root2": "^1.2.63",
     "fs-extra": "^11.4.1",
     "micromatch": "^4.0.8",
     "ts-type": "^3.0.29",
     "tslib": ">=2.8.1",
     "upath2": "^3.1.29",
-    "workspaces-config": "^2.0.21"
+    "workspaces-config": "^2.0.22"
   },
   "devDependencies": {
     "cross-spawn-extra": "^3.0.3"
