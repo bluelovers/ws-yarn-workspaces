@@ -17,6 +17,5 @@ coverage
 *.spec.ts
 *.test.ts
 bin/**/*
-
 *.tsbuildinfo
 

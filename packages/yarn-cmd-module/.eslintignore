@@ -10,7 +10,6 @@ tests
 .idea
 .nyc_output
 coverage
-
 *.js
 *.d.ts
 

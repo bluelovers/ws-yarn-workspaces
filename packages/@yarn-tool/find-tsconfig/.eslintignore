@@ -16,5 +16,4 @@ coverage
 *.test.js
 *.spec.ts
 *.test.ts
-
 bin/**/*
