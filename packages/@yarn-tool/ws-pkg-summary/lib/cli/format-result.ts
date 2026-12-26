@@ -121,7 +121,7 @@ function formatLangFiles(languages: readonly ILangFileDetectResult[]): string[]
 {
 	const pairs = interleaveLangFiles(languages);
 
-	const lines = formatPairs('languages', pairs.slice(0, WS_PKG_CLI_FILE_DISPLAY_LIMIT));
+	const lines = formatPairs('languages files', pairs.slice(0, WS_PKG_CLI_FILE_DISPLAY_LIMIT));
 
 	const hidden = pairs.slice(WS_PKG_CLI_FILE_DISPLAY_LIMIT);
 
@@ -165,10 +165,10 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 
 	lines.push(
 		...formatPairs('bin', entry.bin),
-		...formatPairs('scripts', entry.scripts),
-		`  test:   ${formatSection(test, test.patterns)}`,
+		...formatPairs('pkg.scripts', entry.scripts),
+		`  test files:   ${formatSection(test, test.patterns)}`,
 		...formatFiles(test.files, testHiddenLabel),
-		`  source: ${formatSection(source)}`,
+		`  source files: ${formatSection(source)}`,
 		...formatFiles(source.files, sourceHiddenLabel),
 		...formatLangFiles(languages),
 	);

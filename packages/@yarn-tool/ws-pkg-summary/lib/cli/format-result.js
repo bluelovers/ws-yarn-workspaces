@@ -82,7 +82,7 @@ function interleaveLangFiles(languages) {
  */
 function formatLangFiles(languages) {
     const pairs = interleaveLangFiles(languages);
-    const lines = formatPairs('languages', pairs.slice(0, WS_PKG_CLI_FILE_DISPLAY_LIMIT));
+    const lines = formatPairs('languages files', pairs.slice(0, WS_PKG_CLI_FILE_DISPLAY_LIMIT));
     const hidden = pairs.slice(WS_PKG_CLI_FILE_DISPLAY_LIMIT);
     if (hidden.length) {
         const exts = [...new Set(hidden.map(([ext]) => ext))].join(', ');
@@ -108,7 +108,7 @@ function formatPkgResult(result) {
     if (name) {
         lines.push(`  root:   ${root}`);
     }
-    lines.push(...formatPairs('bin', entry.bin), ...formatPairs('scripts', entry.scripts), `  test:   ${formatSection(test, test.patterns)}`, ...formatFiles(test.files, testHiddenLabel), `  source: ${formatSection(source)}`, ...formatFiles(source.files, sourceHiddenLabel), ...formatLangFiles(languages));
+    lines.push(...formatPairs('bin', entry.bin), ...formatPairs('pkg.scripts', entry.scripts), `  test files:   ${formatSection(test, test.patterns)}`, ...formatFiles(test.files, testHiddenLabel), `  source files: ${formatSection(source)}`, ...formatFiles(source.files, sourceHiddenLabel), ...formatLangFiles(languages));
     return lines.join('\n');
 }
 /**

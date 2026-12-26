@@ -71,7 +71,7 @@ export function setupToYargs<T>(yargs: Argv<T>)
 			describe: 'limit the directory depth of glob sampling',
 		})
 		.option('maxResults', {
-			alias: 'max-results',
+			alias: ['max-results', 'n'],
 			type: 'number',
 			describe: 'limit the number of packages to report',
 		})
