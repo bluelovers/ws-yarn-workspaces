@@ -75,8 +75,8 @@
     "preversion": "echo preversion && pnpm run test",
     "version": "node --run prepublishOnly:lerna",
     "prepublishOnly:lerna": "echo prepublishOnly:lerna",
-    "bin:self:js": "node ./bin/index.js",
     "bin:self": "tsx ./bin/index.ts",
+    "bin:self:js": "node ./bin/index.js",
     "sort-package-json": "yarn-tool sort",
     "tsc:default": "tsc -p tsconfig.json",
     "tsc:showConfig": "ynpx get-current-tsconfig -p"
