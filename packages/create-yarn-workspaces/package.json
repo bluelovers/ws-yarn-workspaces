@@ -1,6 +1,6 @@
 {
   "name": "create-yarn-workspaces",
-  "version": "3.0.76",
+  "version": "3.0.77",
   "description": "Quickly initialize a Workspaces project structure compatible with both Yarn and pnpm And Lerna",
   "keywords": [
     "create",
@@ -69,10 +69,10 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
     "@yarn-tool/find-root": "^2.0.41",
-    "@yarn-tool/fix-all": "^3.0.67",
+    "@yarn-tool/fix-all": "^3.0.68",
     "@yarn-tool/pkg-entry-util": "^3.0.47",
     "@yarn-tool/require-resolve": "^4.0.22",
-    "@yarn-tool/static-file": "^3.0.58",
+    "@yarn-tool/static-file": "^3.0.59",
     "@yarn-tool/ws-find-up-paths": "^1.0.39",
     "debug-color2": "^3.0.2",
     "fast-glob": "^3.3.3",
