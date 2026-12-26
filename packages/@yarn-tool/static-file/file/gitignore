@@ -164,7 +164,19 @@ coverage
 
 test-results/.last-run.json
 
-test/benchmark/*.tpl
+/test/benchmark/*.tpl
+
+benchmark/.gitkeep
+fixtures/.gitkeep
+test-helper/.gitkeep
+
+benchmark/*.tpl
+
+/test/benchmark/.gitkeep
+/test/fixtures/.gitkeep
+/test/test-helper/.gitkeep
+
+/test/**/temp*.ts
 
 # IDE & editor settings · shared
 .idea
