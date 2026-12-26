@@ -17,6 +17,7 @@ benchmark/.gitkeep
 fixtures/.gitkeep
 test-helper/.gitkeep
 
+/test/benchmark/*.tpl
 benchmark/*.tpl
 
 /test/benchmark/.gitkeep
