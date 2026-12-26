@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.11](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.10...@yarn-tool/ws-pkg-summary@1.0.11) (2026-12-26)
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/ws-pkg-summary:** 優化 CLI 輸出格式與參數設定 ([11a77d6](https://github.com/bluelovers/ws-yarn-workspaces/commit/11a77d6b4a35dec855b5dfe0b6749a2b2fc0c53b))
+
+
 ## [1.0.10](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.9...@yarn-tool/ws-pkg-summary@1.0.10) (2026-12-26)
 
 
