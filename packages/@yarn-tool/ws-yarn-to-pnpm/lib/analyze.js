@@ -7,6 +7,7 @@ exports.analyzeWorkflowText = analyzeWorkflowText;
 const types_1 = require("./types");
 const rewrite_1 = require("./rewrite");
 const rules_1 = require("./rules");
+const package_json_1 = require("@ts-type/package-dts/package-json");
 /**
  * 指向整個檔案而非特定欄位的發現位置
  */
@@ -15,10 +16,6 @@ const FILE_LOCATION = '(file)';
  * JSON 根節點不是物件時的失敗原因
  */
 const UNPARSEABLE_JSON_ROOT = 'unexpected JSON root';
-/**
- * package.json 中宣告依賴的欄位
- */
-const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
 /**
  * 將改寫紀錄轉為發現項目
  *
@@ -124,7 +121,7 @@ function analyzeJsonFile(input, convert) {
  */
 function collectDeclaredDependencyNames(data) {
     const names = new Set();
-    for (const field of DEPENDENCY_FIELDS) {
+    for (const field of package_json_1.packageJsonDependenciesFields) {
         const value = data[field];
         if (isJsonObject(value)) {
             for (const name of Object.keys(value)) {
@@ -133,6 +130,17 @@ function collectDeclaredDependencyNames(data) {
         }
     }
     return names;
+}
+/**
+ * 判斷 script 名稱是否以 yarn 開頭或結尾（如 yarn-、yarn_、:yarn）
+ *
+ * 這類名稱的 script 不參與轉換，兩輪改寫皆跳過以保留原始指令
+ *
+ * @param name - script 名稱
+ * @returns 是否以 yarn 開頭或結尾
+ */
+function isYarnNamedScript(name) {
+    return name.startsWith('yarn') || name.endsWith('yarn');
 }
 /**
  * 改寫 package.json 的 scripts：先逐項改寫指令，再移除對已停用 script 的參照
@@ -152,7 +160,7 @@ function convertPackageJsonScripts(data, dependencies, push) {
      */
     const neutralized = new Set();
     for (const [name, value] of Object.entries(scripts)) {
-        if (typeof value !== 'string') {
+        if (typeof value !== 'string' || isYarnNamedScript(name)) {
             continue;
         }
         const result = (0, rewrite_1.rewriteCommand)(value, { dependencies });
@@ -176,7 +184,7 @@ function convertPackageJsonScripts(data, dependencies, push) {
      */
     const referencesNeutralized = (0, rewrite_1.createScriptReferenceMatcher)(neutralized);
     for (const [name, value] of Object.entries(scripts)) {
-        if (typeof value !== 'string') {
+        if (typeof value !== 'string' || isYarnNamedScript(name)) {
             continue;
         }
         const dropped = (0, rewrite_1.dropCommandSegments)(value, referencesNeutralized);

@@ -4,6 +4,11 @@ exports.isEmptyConfig = isEmptyConfig;
 exports._fixEmptyFieldsCore = _fixEmptyFieldsCore;
 exports.fixEmptyFields = fixEmptyFields;
 /**
+ * 清理 package.json 空欄位的工具模組
+ * Utility module for cleaning empty fields in package.json
+ */
+const package_json_1 = require("@ts-type/package-dts/package-json");
+/**
  * 判斷值是否為空配置
  * Determine if value is an empty configuration
  *
@@ -67,12 +72,9 @@ function fixEmptyFields(pkg, root) {
     return _fixEmptyFieldsCore(pkg, root, [
         'bin',
         'resolutions',
-        'dependencies',
-        'devDependencies',
+        ...package_json_1.packageJsonDependenciesFields,
         'dependenciesMeta',
-        'peerDependencies',
         'peerDependenciesMeta',
-        'optionalDependencies',
         'bundledDependencies',
         'bundleDependencies',
     ]);
