@@ -196,6 +196,19 @@ function collectDeclaredDependencyNames(data: IJsonObject): ReadonlySet<string>
 }
 
 /**
+ * 判斷 script 名稱是否以 yarn 開頭或結尾（如 yarn-、yarn_、:yarn）
+ *
+ * 這類名稱的 script 不參與轉換，兩輪改寫皆跳過以保留原始指令
+ *
+ * @param name - script 名稱
+ * @returns 是否以 yarn 開頭或結尾
+ */
+function isYarnNamedScript(name: string): boolean
+{
+	return name.startsWith('yarn') || name.endsWith('yarn');
+}
+
+/**
  * 改寫 package.json 的 scripts：先逐項改寫指令，再移除對已停用 script 的參照
  *
  * @param data - package.json 內容
@@ -223,7 +236,7 @@ function convertPackageJsonScripts(
 
 	for (const [name, value] of Object.entries(scripts))
 	{
-		if (typeof value !== 'string')
+		if (typeof value !== 'string' || isYarnNamedScript(name))
 		{
 			continue;
 		}
@@ -260,7 +273,7 @@ function convertPackageJsonScripts(
 
 	for (const [name, value] of Object.entries(scripts))
 	{
-		if (typeof value !== 'string')
+		if (typeof value !== 'string' || isYarnNamedScript(name))
 		{
 			continue;
 		}
