@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.10](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-yarn-to-pnpm@1.0.9...@yarn-tool/ws-yarn-to-pnpm@1.0.10) (2026-12-27)
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/ws-yarn-to-pnpm:** 避免轉換包含 yarn 字樣的 script 名稱 ([436fdda](https://github.com/bluelovers/ws-yarn-workspaces/commit/436fddacda4d9882d11e62d8d004597181f17ee3))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/ws-yarn-to-pnpm:** 強化型別安全並使用外部定義的 package.json 結構 ([dbe8755](https://github.com/bluelovers/ws-yarn-workspaces/commit/dbe8755b8219088590f86045ffdbe8e3db5d7069))
+
+
+### 🛠　Build System
+
+* update build ([1900317](https://github.com/bluelovers/ws-yarn-workspaces/commit/1900317f87988a6da7eaa814c85b2029fcbe3ff0))
+
+
 ## [1.0.9](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-yarn-to-pnpm@1.0.8...@yarn-tool/ws-yarn-to-pnpm@1.0.9) (2026-12-26)
 
 

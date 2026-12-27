@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.78](https://github.com/bluelovers/ws-yarn-workspaces/compare/create-yarn-workspaces@3.0.77...create-yarn-workspaces@3.0.78) (2026-12-27)
+
+**Note:** Version bump only for package create-yarn-workspaces
+
+
+
+
+
 ## [3.0.77](https://github.com/bluelovers/ws-yarn-workspaces/compare/create-yarn-workspaces@3.0.76...create-yarn-workspaces@3.0.77) (2026-12-26)
 
 

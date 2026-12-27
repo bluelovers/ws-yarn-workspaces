@@ -1,6 +1,6 @@
 {
   "name": "@yarn-tool/ws-pkg-summary",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Detect test file naming conventions, source extensions and common script languages for a package or a whole workspace, with a human-readable CLI report or JSON output.",
   "keywords": [
     "detect",
@@ -85,7 +85,7 @@
     "@bluelovers/fs-json": "^1.0.22",
     "@clack/prompts": "^1.9.0",
     "@yarn-tool/find-root": "^2.0.41",
-    "@yarn-tool/pkg-entry-util": "^3.0.47",
+    "@yarn-tool/pkg-entry-util": "^3.0.48",
     "@yarn-tool/table": "^2.0.33",
     "@yarn-tool/types": "^1.0.32",
     "cmd-table": "^1.6.0",
