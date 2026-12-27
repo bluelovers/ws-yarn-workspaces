@@ -5,11 +5,12 @@
     "moduleResolution": "Node16",
     "importHelpers": true,
     "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./*"],
-      "#/*": ["./*"]
-    },
+    "noPropertyAccessFromIndexSignature": false,
+    // "baseUrl": ".",
+    // "paths": {
+    //   "@/*": ["./*"],
+    //   "#/*": ["./*"]
+    // },
     "types": [
       "jest",
       "node"

@@ -19,6 +19,8 @@ import {
 	YARN_COMMAND_PATTERN,
 	YARN_LEFTOVER_MESSAGE,
 } from './rules';
+import { IPackageJson, packageJsonDependenciesFields } from '@ts-type/package-dts/package-json';
+import { ILernaJson } from '@ts-type/package-dts/lerna-json';
 
 /**
  * 解析後的 JSON 物件
@@ -39,11 +41,6 @@ const FILE_LOCATION = '(file)';
  * JSON 根節點不是物件時的失敗原因
  */
 const UNPARSEABLE_JSON_ROOT = 'unexpected JSON root';
-
-/**
- * package.json 中宣告依賴的欄位
- */
-const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'] as const;
 
 /**
  * 將改寫紀錄轉為發現項目
@@ -75,7 +72,7 @@ export function toConversionFinding(
  * @param value - 待判斷的值
  * @returns 是否為物件
  */
-function isJsonObject(value: unknown): value is IJsonObject
+function isJsonObject<T = IJsonObject>(value: unknown): value is T
 {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -105,7 +102,7 @@ function createFindingPusher(
  * @param problem - 失敗原因
  * @returns 未變動的轉換結果
  */
-function unparseableJsonFile(input: IConversionJsonInput, problem: string): IConvertedJsonFile
+function unparseableJsonFile<T = IJsonObject>(input: IConversionJsonInput<T>, problem: string): IConvertedJsonFile<T>
 {
 	return {
 		kind: input.kind,
@@ -128,7 +125,7 @@ function unparseableJsonFile(input: IConversionJsonInput, problem: string): ICon
  * @param input - 待轉換的 JSON 設定檔
  * @returns 根節點，失敗時回傳 undefined
  */
-function openJsonObject(input: IConversionJsonInput): IJsonObject | undefined
+function openJsonObject<T = IJsonObject>(input: IConversionJsonInput<T>): T | undefined
 {
 	if (input.parseError !== undefined)
 	{
@@ -145,10 +142,10 @@ function openJsonObject(input: IConversionJsonInput): IJsonObject | undefined
  * @param convert - 各設定檔專屬的轉換步驟
  * @returns 轉換結果
  */
-function analyzeJsonFile(
-	input: IConversionJsonInput,
-	convert: (data: IJsonObject, push: IFindingPusher) => void,
-): IConvertedJsonFile
+function analyzeJsonFile<T = IJsonObject>(
+	input: IConversionJsonInput<T>,
+	convert: (data: T, push: IFindingPusher) => void,
+): IConvertedJsonFile<T>
 {
 	const data = openJsonObject(input);
 
@@ -182,7 +179,7 @@ function collectDeclaredDependencyNames(data: IJsonObject): ReadonlySet<string>
 {
 	const names = new Set<string>();
 
-	for (const field of DEPENDENCY_FIELDS)
+	for (const field of packageJsonDependenciesFields)
 	{
 		const value = data[field];
 
@@ -206,7 +203,7 @@ function collectDeclaredDependencyNames(data: IJsonObject): ReadonlySet<string>
  * @param push - 記錄一條發現
  */
 function convertPackageJsonScripts(
-	data: IJsonObject,
+	data: IPackageJson,
 	dependencies: ReadonlySet<string>,
 	push: IFindingPusher,
 ): void
@@ -294,7 +291,7 @@ function convertPackageJsonScripts(
  * @param push - 記錄一條發現
  */
 function convertPackageManagerField(
-	data: IJsonObject,
+	data: IPackageJson,
 	push: IFindingPusher,
 ): void
 {
@@ -333,7 +330,7 @@ function convertPackageManagerField(
  * @param input - 待轉換的 package.json
  * @returns 轉換結果
  */
-export function analyzePackageJson(input: IConversionJsonInput): IConvertedJsonFile
+export function analyzePackageJson(input: IConversionJsonInput<IPackageJson>): IConvertedJsonFile<IPackageJson>
 {
 	return analyzeJsonFile(input, (data, push) =>
 	{
@@ -348,7 +345,7 @@ export function analyzePackageJson(input: IConversionJsonInput): IConvertedJsonF
  * @param input - 待轉換的 lerna.json
  * @returns 轉換結果
  */
-export function analyzeLernaJson(input: IConversionJsonInput): IConvertedJsonFile
+export function analyzeLernaJson(input: IConversionJsonInput<ILernaJson>): IConvertedJsonFile<ILernaJson>
 {
 	return analyzeJsonFile(input, (data, push) =>
 	{

@@ -2,7 +2,7 @@
  * 清理 package.json 空欄位的工具模組
  * Utility module for cleaning empty fields in package.json
  */
-import { IPackageJson } from '@ts-type/package-dts/package-json';
+import { IPackageJson, packageJsonDependenciesFields } from '@ts-type/package-dts/package-json';
 
 /**
  * 判斷值是否為空配置
@@ -77,12 +77,11 @@ export function fixEmptyFields<T extends IPackageJson>(pkg: T, root: string)
 		'bin',
 		'resolutions',
 
-		'dependencies',
-		'devDependencies',
+		...packageJsonDependenciesFields,
+
 		'dependenciesMeta',
-		'peerDependencies',
 		'peerDependenciesMeta',
-		'optionalDependencies',
+
 		'bundledDependencies',
 		'bundleDependencies',
 	])
