@@ -7,7 +7,7 @@
 
 import { dirname, join, normalize } from "upath2";
 import { ITSMergeBoth, ITSOverwrite, ITSPartialPick, ITSPartialRecord, ITSTypeAndStringLiteral } from 'ts-type';
-import { pathExists, pathExistsSync, realpathSync } from "fs-extra";
+import { pathExists, pathExistsSync, readdirSync, realpathSync } from "fs-extra";
 import { sortObjectKeys } from 'sort-object-keys2';
 
 /**
@@ -40,7 +40,7 @@ export type IEnumDetectFnmBy = ITSTypeAndStringLiteral<EnumDetectFnmBy>
 /**
  * fnm 偵測結果的基礎介面 (Base Interface)：所有 fnm 偵測函數的共同回傳結構
  *
- * @template T - 偵測方法型別 / Detection method type
+ * @template T - 偵測方法型別
  */
 export interface IDetectFnmByResult<T extends EnumDetectFnmBy = EnumDetectFnmBy>
 {
@@ -130,6 +130,16 @@ export interface IDetectFnmByResult<T extends EnumDetectFnmBy = EnumDetectFnmBy>
 	 * 對應 Node.js 版本的安裝目錄路徑（node-versions installation）
 	 */
 	installationPath?: string;
+
+	/**
+	 * aliases 根目錄路徑：{fnmDir}/aliases
+	 */
+	aliasesRootPath?: string;
+
+	/**
+	 * node-versions 根目錄路徑：{fnmDir}/node-versions
+	 */
+	nodeVersionsRootPath?: string;
 }
 
 /**
@@ -162,6 +172,8 @@ export interface IDetectFnmByEnvResult extends IDetectFnmByResult<EnumDetectFnmB
  * 	fnmDir: 'C:/Users/User/AppData/Roaming/fnm',
  * 	aliasesDefaultPath: 'C:/Users/User/AppData/Roaming/fnm/aliases/default',
  * 	aliasesDefaultPathReal: 'C:/Users/User/AppData/Roaming/fnm/node-versions/v24.13.1/installation',
+ * 	aliasesRootPath: 'C:/Users/User/AppData/Roaming/fnm/aliases',
+ * 	nodeVersionsRootPath: 'C:/Users/User/AppData/Roaming/fnm/node-versions',
  * 	installationPath: 'C:/Users/User/AppData/Roaming/fnm/node-versions/v24.13.1/installation',
  * 	multishellDir: 'C:/Users/User/AppData/Local/fnm_multishells',
  * 	multishellKey: '20128_1771488837711',
@@ -195,9 +207,9 @@ export const enum EnumDetectFnmPathType
  * 偵測 fnm 路徑類型的核心函數：依路徑特徵比對，
  * 判斷是否為 fnm_multishells、aliases 或 node-versions 路徑
  *
- * @param normalizedFnmPath - 已正規化的 fnm 路徑 / Normalized fnm path
- * @param inDeep - 是否深入偵測（保留參數） / Reserved parameter
- * @returns 對應的路徑類型資訊；三種模式皆不符時回傳 undefined / Path type information, undefined if none matches
+ * @param normalizedFnmPath - 已正規化的 fnm 路徑
+ * @param inDeep - 是否深入偵測（保留參數）
+ * @returns 對應的路徑類型資訊；三種模式皆不符時回傳 undefined
  *
  * @example
  * ```ts
@@ -269,9 +281,9 @@ export function _detectFnmPathTypeCore(normalizedFnmPath: string, inDeep?: boole
 /**
  * 偵測 fnm 路徑類型的對外介面：先將路徑正規化再呼叫核心函數
  *
- * @param normalizedFnmPath - fnm 路徑（會自動正規化） / fnm path (auto-normalized)
- * @param inDeep - 是否深入偵測（保留參數） / Reserved parameter
- * @returns 路徑類型資訊；非 fnm 路徑時回傳 undefined / Path type information
+ * @param normalizedFnmPath - fnm 路徑（會自動正規化）
+ * @param inDeep - 是否深入偵測（保留參數）
+ * @returns 路徑類型資訊；非 fnm 路徑時回傳 undefined
  */
 export function detectFnmPathType(normalizedFnmPath: string, inDeep?: boolean)
 {
@@ -279,11 +291,28 @@ export function detectFnmPathType(normalizedFnmPath: string, inDeep?: boolean)
 }
 
 /**
+ * 組出 node-versions 根目錄路徑：{fnmDir}/node-versions
+ *
+ * @param fnmDir - fnm 主目錄
+ * @returns node-versions 根目錄路徑
+ *
+ * @example
+ * ```ts
+ * _toFnmPathNodeVersionsRoot('C:/Users/User/AppData/Roaming/fnm')
+ * // 回傳：'C:/Users/User/AppData/Roaming/fnm/node-versions'
+ * ```
+ */
+export function _toFnmPathNodeVersionsRoot(fnmDir: string)
+{
+	return join(fnmDir, EnumDetectFnmPathType.node_versions)
+}
+
+/**
  * 組出特定 Node.js 版本的安裝目錄路徑：{fnmDir}/node-versions/{version}/installation
  *
- * @param fnmDir - fnm 主目錄 / fnm main directory
- * @param nodeVersion - Node.js 版本字串 / Node.js version string
- * @returns 完整的安裝路徑 / Full installation path
+ * @param fnmDir - fnm 主目錄
+ * @param nodeVersion - Node.js 版本字串
+ * @returns 完整的安裝路徑
  *
  * @example
  * ```ts
@@ -293,7 +322,7 @@ export function detectFnmPathType(normalizedFnmPath: string, inDeep?: boolean)
  */
 export function _toFnmPathNodeVersion(fnmDir: string, nodeVersion: string)
 {
-	return join(fnmDir, 'node-versions', nodeVersion, 'installation')
+	return join(_toFnmPathNodeVersionsRoot(fnmDir), nodeVersion, 'installation')
 }
 
 /**
@@ -312,8 +341,8 @@ export const enum EnumDetectFnmPathAliases
 /**
  * 依路徑類型建構對應的 fnm 路徑
  *
- * @param fnmPathType - 路徑類型與相關資訊 / Path type with related info
- * @returns 對應的 fnm 路徑；未知類型回傳 undefined / Constructed fnm path
+ * @param fnmPathType - 路徑類型與相關資訊
+ * @returns 對應的 fnm 路徑；未知類型回傳 undefined
  */
 export function toFnmPath(fnmPathType: ITSPartialPick<ReturnType<typeof detectFnmPathType>, 'fnmPathType' | 'fnmPath' | 'multishellKey' | 'fnmDir' | 'aliasesName' | 'version'>)
 {
@@ -344,9 +373,9 @@ export function toFnmPath(fnmPathType: ITSPartialPick<ReturnType<typeof detectFn
 /**
  * 組出 multishell 路徑：基礎目錄加工作階段鍵值
  *
- * @param fnmDir - multishell 基礎目錄 / Multishell base directory
- * @param name - multishell 鍵值（工作階段識別碼） / Multishell session key
- * @returns 完整的 multishell 路徑 / Full multishell path
+ * @param fnmDir - multishell 基礎目錄
+ * @param name - multishell 鍵值（工作階段識別碼）
+ * @returns 完整的 multishell 路徑
  *
  * @example
  * ```ts
@@ -360,11 +389,28 @@ export function _toFnmPathMultishell(fnmDir: string, name: string)
 }
 
 /**
- * 組出別名路徑：fnm 主目錄加別名
+ * 組出 aliases 根目錄路徑：{fnmDir}/aliases
  *
- * @param fnmDir - fnm 主目錄 / fnm main directory
- * @param name - 別名名稱 / Alias name
- * @returns 完整的別名路徑 / Full alias path
+ * @param fnmDir - fnm 主目錄
+ * @returns aliases 根目錄路徑
+ *
+ * @example
+ * ```ts
+ * _toFnmPathAliasesRoot('C:/Users/User/AppData/Roaming/fnm')
+ * // 回傳：'C:/Users/User/AppData/Roaming/fnm/aliases'
+ * ```
+ */
+export function _toFnmPathAliasesRoot(fnmDir: string)
+{
+	return join(fnmDir, EnumDetectFnmPathType.aliases)
+}
+
+/**
+ * 組出別名路徑：aliases 根目錄加別名
+ *
+ * @param fnmDir - fnm 主目錄
+ * @param name - 別名名稱
+ * @returns 完整的別名路徑
  *
  * @example
  * ```ts
@@ -374,17 +420,17 @@ export function _toFnmPathMultishell(fnmDir: string, name: string)
  */
 export function _toFnmPathAliases(fnmDir: string, name: string | ITSTypeAndStringLiteral<EnumDetectFnmPathAliases>)
 {
-	return join(fnmDir, 'aliases', name)
+	return join(_toFnmPathAliasesRoot(fnmDir), name)
 }
 
 /**
  * 將 fillFrom 的屬性併入 source，僅填補尚未定義的欄位，不覆蓋既有值
  *
- * @template T - 目標物件型別 / Target object type
- * @template R - 提供缺值的物件型別 / Fill object type
- * @param source - 待填補的目標物件 / Target object to fill into
- * @param fillFrom - 提供缺值的來源物件；偵測失敗時可能為 undefined / Source to fill from; may be undefined
- * @returns 併入後的物件 / Merged object
+ * @template T - 目標物件型別
+ * @template R - 提供缺值的物件型別
+ * @param source - 待填補的目標物件
+ * @param fillFrom - 提供缺值的來源物件；偵測失敗時可能為 undefined
+ * @returns 併入後的物件
  */
 export function _fillMergeRecord<T extends Record<string, any>, R extends Record<string, any>>(source: T, fillFrom: R)
 {
@@ -416,9 +462,9 @@ export function _fillMergeRecord<T extends Record<string, any>, R extends Record
  * 經由 process.execPath 偵測 fnm 環境：
  * 執行檔路徑通常包含 "fnm_multishells"，或位於 fnm 目錄下的 node-versions、aliases
  *
- * @param execPath - Node.js 執行檔路徑，預設 process.execPath / Node.js executable path, defaults to process.execPath
- * @param nodeVersion - Node.js 版本，預設 process.version / Node.js version, defaults to process.version
- * @returns 包含路徑資訊的偵測結果 / Detection result with path information
+ * @param execPath - Node.js 執行檔路徑，預設 process.execPath
+ * @param nodeVersion - Node.js 版本，預設 process.version
+ * @returns 包含路徑資訊的偵測結果
  *
  * @example
  * ```ts
@@ -446,11 +492,11 @@ export function detectFnmByExecPath(execPath: string = process.execPath, nodeVer
 /**
  * 處理偵測結果的共通函數：依路徑類型解析相關路徑資訊，並以 realpathSync 取得真實路徑
  *
- * @template T - 偵測方法型別 / Detection method type
- * @param detectedBy - 偵測來源標記 / Detection source marker
- * @param fnmPathType - 偵測到的 fnm 路徑類型資訊 / Detected fnm path type information
- * @param nodeVersion - Node.js 版本 / Node.js version
- * @returns 完整的偵測結果 / Complete detection result
+ * @template T - 偵測方法型別
+ * @param detectedBy - 偵測來源標記
+ * @param fnmPathType - 偵測到的 fnm 路徑類型資訊
+ * @param nodeVersion - Node.js 版本
+ * @returns 完整的偵測結果
  */
 export function _handleDetectFnmByResult<T extends EnumDetectFnmBy>(detectedBy: T, fnmPathType: ReturnType<typeof detectFnmPathType>, nodeVersion?: string): IDetectFnmByResult<T>
 {
@@ -468,6 +514,10 @@ export function _handleDetectFnmByResult<T extends EnumDetectFnmBy>(detectedBy: 
 	let aliasesDefaultPath: string;
 	/** 預設別名的真實路徑 */
 	let aliasesDefaultPathReal: string;
+	/** aliases 根目錄路徑 */
+	let aliasesRootPath: string;
+	/** node-versions 根目錄路徑 */
+	let nodeVersionsRootPath: string;
 
 	/** 真實路徑是否與預設別名相同 */
 	let isSameAsAliasDefault: boolean;
@@ -557,6 +607,13 @@ export function _handleDetectFnmByResult<T extends EnumDetectFnmBy>(detectedBy: 
 		exists = pathExistsSync(fnmPathReal);
 
 		/**
+		 * 由 fnmDir 推導 aliases 與 node-versions 的根目錄路徑；
+		 * 無 fnmDir 時 `&&` 結果為 falsy，兩欄位維持 undefined
+		 */
+		aliasesRootPath = fnmPathType.fnmDir && _toFnmPathAliasesRoot(fnmPathType.fnmDir);
+		nodeVersionsRootPath = fnmPathType.fnmDir && _toFnmPathNodeVersionsRoot(fnmPathType.fnmDir);
+
+		/**
 		 * 計算預設別名路徑；
 		 * 無 fnmDir 時 `&&` 結果為 falsy，不會被採用
 		 */
@@ -584,6 +641,8 @@ export function _handleDetectFnmByResult<T extends EnumDetectFnmBy>(detectedBy: 
 		exists,
 		aliasesDefaultPath,
 		aliasesDefaultPathReal,
+		aliasesRootPath,
+		nodeVersionsRootPath,
 		isSameAsAliasDefault,
 	}, fnmPathType);
 }
@@ -594,9 +653,9 @@ export function _handleDetectFnmByResult<T extends EnumDetectFnmBy>(detectedBy: 
 /**
  * 經由環境變數偵測 fnm 環境：檢查 FNM_DIR 或 FNM_MULTISHELL_PATH 是否存在
  *
- * @param env - 環境變數物件，預設 process.env / Environment variables, defaults to process.env
- * @param nodeVersion - Node.js 版本，預設 process.version / Node.js version, defaults to process.version
- * @returns 包含路徑資訊的偵測結果 / Detection result with path information
+ * @param env - 環境變數物件，預設 process.env
+ * @param nodeVersion - Node.js 版本，預設 process.version
+ * @returns 包含路徑資訊的偵測結果
  *
  * @example
  * ```ts
@@ -630,9 +689,9 @@ export function detectFnmByEnv(env: IDetectFnmByEnv = process.env, nodeVersion: 
 /**
  * 依指定順序重排偵測結果物件的 key，方便閱讀
  *
- * @template T - 結果物件型別 / Result object type
- * @param result - 偵測結果物件 / Detection result object
- * @returns 排序後的結果物件 / Sorted result object
+ * @template T - 結果物件型別
+ * @param result - 偵測結果物件
+ * @returns 排序後的結果物件
  */
 export function sortDetectFnmByResult<T extends Partial<Omit<IDetectFnmByResult, 'detectedBy'>>>(result: T)
 {
@@ -653,7 +712,7 @@ export function sortDetectFnmByResult<T extends Partial<Omit<IDetectFnmByResult,
 /**
  * 快速判斷當前程序是否在 fnm 下執行的便利函數，僅回傳布林值
  *
- * @returns 偵測到 fnm 時為 true，否則 false / True if fnm is detected, otherwise false
+ * @returns 偵測到 fnm 時為 true，否則 false
  *
  * @example
  * ```ts
@@ -683,8 +742,8 @@ export type IDetectFnmByAllInput = {
  * 同時以 execpath 與 env 兩種方式偵測 fnm 環境，
  * 回傳結合結果與實際成功偵測的方式
  *
- * @param pc - 包含 execPath、env、version 的輸入物件，預設 process / Input object, defaults to process
- * @returns 包含偵測來源的結合偵測結果 / Combined detection result with detection sources
+ * @param pc - 包含 execPath、env、version 的輸入物件，預設 process
+ * @returns 包含偵測來源的結合偵測結果
  *
  * @example
  * ```ts
@@ -752,6 +811,104 @@ export function detectFnmByAll(pc: IDetectFnmByAllInput = process)
 		isFnm,
 		detectedBy,
 	}, merged));
+}
+
+/**
+ * fnm 別名
+ */
+const enum EnumDetectFnmAliasesName
+{
+	default = 'default',
+	latest = 'latest',
+	ltsLatest = 'lts-latest',
+}
+
+/**
+ * 別名與已安裝版本的對照表 (Result)：
+ *
+ * - aliases：別名名稱 → 對應版本
+ * - versions：版本 → 安裝目錄路徑
+ */
+export type IDetectFnmAliasesVersionsResult = {
+	/** 別名名稱 → 對應版本 */
+	aliases: ITSPartialRecord<EnumDetectFnmAliasesName | (string & {}), string>,
+	/** 版本 → 安裝目錄路徑 */
+	versions: Record<string, string>,
+}
+
+/**
+ * 偵測 fnm 的別名與已安裝版本：
+ * 讀取 aliases 目錄下各別名（經 realpath 解析指向的版本），
+ * 以及 node-versions 目錄下含 installation 的版本目錄
+ *
+ * @param fnmDir - fnm 主目錄；未傳入時自動由偵測結果取得
+ * @returns 別名與版本兩張對照表；fnmDir 未知時回傳空表
+ *
+ * @example
+ * ```ts
+ * const { aliases, versions } = detectFnmAliasesAndVersions();
+ * // aliases: { default: 'v24.13.1' }
+ * // versions: { 'v24.13.1': 'C:/Users/User/AppData/Roaming/fnm/node-versions/v24.13.1/installation' }
+ * ```
+ */
+export function detectFnmAliasesAndVersions(fnmDir?: string): IDetectFnmAliasesVersionsResult
+{
+	const aliases: Record<string, string> = {};
+	const versions: Record<string, string> = {};
+
+	/**
+	 * 未提供 fnmDir 時自動由偵測系列結果取得；
+	 * 仍未知（非 fnm 環境）時維持空表
+	 */
+	fnmDir ??= detectFnmByAll().fnmDir;
+
+	if (fnmDir)
+	{
+		/**
+		 * 收錄 node-versions 下含 installation 子目錄的版本；
+		 * 非版本目錄（如散落檔案）因無 installation 而被略過
+		 */
+		const nodeVersionsRoot = _toFnmPathNodeVersionsRoot(fnmDir);
+
+		if (pathExistsSync(nodeVersionsRoot))
+		{
+			for (const version of readdirSync(nodeVersionsRoot))
+			{
+				const installationPath = join(nodeVersionsRoot, version, 'installation');
+
+				if (pathExistsSync(installationPath))
+				{
+					versions[version] = normalize(installationPath);
+				}
+			}
+		}
+
+		/**
+		 * 別名經 realpath 解析後比對路徑型別取得所指向的版本；
+		 * 指向 fnm 之外（如系統 node）或已失效的別名略過，
+		 * 失效路徑由 try/catch 接住不中斷整批掃描
+		 */
+		const aliasesRoot = _toFnmPathAliasesRoot(fnmDir);
+
+		if (pathExistsSync(aliasesRoot))
+		{
+			for (const name of readdirSync(aliasesRoot))
+			{
+				try {
+					const fnmPathType = detectFnmPathType(realpathSync(join(aliasesRoot, name)));
+
+					if (fnmPathType?.fnmPathType === EnumDetectFnmPathType.node_versions && fnmPathType.version)
+					{
+						aliases[name] = fnmPathType.version;
+					}
+				} catch { }
+			}
+		}
+	}
+
+	const aliasesVersions: IDetectFnmAliasesVersionsResult = { aliases, versions };
+
+	return aliasesVersions;
 }
 
 export default detectFnmByExecPath
