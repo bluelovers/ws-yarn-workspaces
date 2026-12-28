@@ -2339,6 +2339,48 @@ importers:
         specifier: ^3.1.29
         version: 3.1.29(ts-toolbelt@9.6.0)
 
+  packages/fnm-migration:
+    dependencies:
+      '@clack/prompts':
+        specifier: ^1.9.0
+        version: 1.9.0
+      '@ts-type/package-dts':
+        specifier: ^3.0.25
+        version: 3.0.25(ts-toolbelt@9.6.0)
+      '@yarn-tool/fnm-detect':
+        specifier: ^1.0.21
+        version: link:../@yarn-tool/fnm-detect
+      '@yarn-tool/types':
+        specifier: ^1.0.32
+        version: link:../@yarn-tool/types
+      cmd-table:
+        specifier: ^1.6.0
+        version: 1.6.0
+      debug-color2:
+        specifier: ^3.0.2
+        version: 3.0.2(ts-toolbelt@9.6.0)
+      fast-glob:
+        specifier: ^3.3.3
+        version: 3.3.3
+      jsonc-handler:
+        specifier: ^1.0.4
+        version: 1.0.4(ts-toolbelt@9.6.0)
+      semver:
+        specifier: ^7.8.6
+        version: 7.8.6
+      ts-type:
+        specifier: ^3.0.29
+        version: 3.0.29(ts-toolbelt@9.6.0)
+      tslib:
+        specifier: '>=2.8.1'
+        version: 2.9.1
+      upath2:
+        specifier: ^3.1.29
+        version: 3.1.29(ts-toolbelt@9.6.0)
+      yargs:
+        specifier: <18 >=17.7.2
+        version: 17.7.3
+
   packages/node-package-json-loader:
     dependencies:
       '@bluelovers/fs-json':
