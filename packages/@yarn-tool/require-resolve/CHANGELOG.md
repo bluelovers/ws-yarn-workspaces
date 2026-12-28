@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.0.23](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/require-resolve@4.0.22...@yarn-tool/require-resolve@4.0.23) (2026-12-28)
+
+**Note:** Version bump only for package @yarn-tool/require-resolve
+
+
+
+
+
 ## [4.0.22](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/require-resolve@4.0.21...@yarn-tool/require-resolve@4.0.22) (2026-12-26)
 
 

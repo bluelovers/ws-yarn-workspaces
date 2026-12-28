@@ -1,6 +1,6 @@
 {
   "name": "fnm-migration",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CLI to migrate globally installed packages between fnm-managed Node.js versions",
   "keywords": [
     "fnm",
@@ -82,7 +82,7 @@
   "dependencies": {
     "@clack/prompts": "^1.9.0",
     "@ts-type/package-dts": "^3.0.25",
-    "@yarn-tool/fnm-detect": "^1.0.21",
+    "@yarn-tool/fnm-detect": "^1.0.22",
     "@yarn-tool/types": "^1.0.32",
     "cmd-table": "^1.6.0",
     "debug-color2": "^3.0.2",

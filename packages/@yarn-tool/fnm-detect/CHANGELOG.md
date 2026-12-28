@@ -3,6 +3,35 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.22](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fnm-detect@1.0.21...@yarn-tool/fnm-detect@1.0.22) (2026-12-28)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/fnm-detect:** 新增 fnm 路徑相關屬性與工具函數 ([1826e31](https://github.com/bluelovers/ws-yarn-workspaces/commit/1826e314c3906ace7fe8334ce401fa523067fbd4))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/fnm-detect:** 優化別名類型定義與型別安全性 ([a426538](https://github.com/bluelovers/ws-yarn-workspaces/commit/a426538675623c61e6cebbd228bf82071a2713bd))
+
+
+### 📚　Documentation
+
+* **@yarn-tool/fnm-detect:** 精簡並優化註解內容 ([7f49ad1](https://github.com/bluelovers/ws-yarn-workspaces/commit/7f49ad1991dc807a98845e2fc35cb15c0ae518c6))
+
+
+### ♻️　Chores
+
+* update snapshot ([774e5f8](https://github.com/bluelovers/ws-yarn-workspaces/commit/774e5f8475246b6c4b506e2be265bc236f6167c9))
+
+
+### 🔖　Miscellaneous
+
+* . ([696652e](https://github.com/bluelovers/ws-yarn-workspaces/commit/696652e2be39ad2505d89aeeb7b4eb411377b021))
+
+
 ## [1.0.21](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/fnm-detect@1.0.20...@yarn-tool/fnm-detect@1.0.21) (2026-12-26)
 
 
