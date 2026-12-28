@@ -18,6 +18,8 @@
 # unclassified · npm publish only
 # unclassified · shared
 
+# Static files from const.ts
+# END Static files from const.ts
 /api-extractor.json
 /src/index.ts.tpl
 *.node-spec.d.ts
@@ -243,7 +245,6 @@ openspec/
 !/CHANGELOG.md
 !test/fixtures/out
 !test/fixtures/split
-# Static files from const.ts
 file/playwright.config.d.ts
 file/playwright.config.js
 file/playwright.config.js.map
@@ -322,4 +323,3 @@ file/test/benchmark/benchmark-mitata.js.map
 !test/fixtures/out/**
 !test/fixtures/split/
 !test/fixtures/split/**
-# END Static files from const.ts

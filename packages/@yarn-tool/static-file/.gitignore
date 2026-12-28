@@ -22,6 +22,8 @@
 # vercel
 #jest.config.js
 
+# Static files from const.ts
+# END Static files from const.ts
 node_modules_
 /api-extractor.json
 /src/index.ts.tpl
@@ -235,7 +237,6 @@ test/temp*/
 !__root-core.ts
 !test/fixtures/out
 !test/fixtures/split
-# Static files from const.ts
 file/playwright.config.d.ts
 file/playwright.config.js
 file/playwright.config.js.map
@@ -314,4 +315,3 @@ file/test/benchmark/benchmark-mitata.js.map
 !test/fixtures/out/**
 !test/fixtures/split/
 !test/fixtures/split/**
-# END Static files from const.ts
