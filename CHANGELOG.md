@@ -97,6 +97,7 @@ Please see the individual package changelogs for what's new:
 * 🌏 [`env-run-path`](./packages/env-run-path/CHANGELOG.md "packages/env-run-path") *packages/env-run-path*
 * 🌏 [`find-pkg-ws`](./packages/find-pkg-ws/CHANGELOG.md "packages/find-pkg-ws") *packages/find-pkg-ws*
 * 🌏 [`find-yarn-workspace-root2`](./packages/find-yarn-workspace-root2/CHANGELOG.md "packages/find-yarn-workspace-root2") *packages/find-yarn-workspace-root2*
+* 🌏 [`fnm-migration`](./packages/fnm-migration/CHANGELOG.md "packages/fnm-migration") *packages/fnm-migration*
 * 🌏 [`npm-package-json-loader`](./packages/node-package-json-loader/CHANGELOG.md "packages/node-package-json-loader") *packages/node-package-json-loader*
 * 🌏 [`npm-init2`](./packages/npm-init2/CHANGELOG.md "packages/npm-init2") *packages/npm-init2*
 * 🌏 [`sort-package-json-scripts`](./packages/sort-package-json-scripts/CHANGELOG.md "packages/sort-package-json-scripts") *packages/sort-package-json-scripts*
