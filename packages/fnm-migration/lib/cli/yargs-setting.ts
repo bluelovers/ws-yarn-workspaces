@@ -21,6 +21,11 @@ export function setupToYargs<T>(yargs: Argv<T>)
 			array: true,
 			description: 'package specs name@version to migrate; skips the package list prompt when provided',
 		})
+		.option('dryRun', {
+			type: 'boolean',
+			default: false,
+			description: 'print npm install commands without running them',
+		})
 	;
 
 	return _return as any as IYargsSync<typeof _return>

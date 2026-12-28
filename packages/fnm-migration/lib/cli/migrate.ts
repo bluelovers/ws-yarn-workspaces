@@ -15,6 +15,15 @@ export const enum EnumFnmMigrationPick
 }
 
 /**
+ * 安裝時是否附帶版本號的選項值
+ */
+export const enum EnumFnmMigrationVersionPin
+{
+	without = 'without',
+	with = 'with',
+}
+
+/**
  * 版本安裝目錄內已安裝的全域套件
  */
 export interface IFnmInstalledPackage
@@ -53,7 +62,7 @@ export function _getFnmNodeModulesRoot(installationRoot: string): string
 /**
  * 列出版本安裝目錄內已安裝的全域套件，依名稱排序
  *
- * @param installationRoot - 版本安裝目錄 / Version installation root
+ * @param installationRoot - 版本安裝目錄
  * @returns 已安裝套件清單；目錄不存在時回傳空清單
  */
 export async function _listFnmInstalledPackages(installationRoot: string): Promise<IFnmInstalledPackage[]>
@@ -79,7 +88,10 @@ export async function _listFnmInstalledPackages(installationRoot: string): Promi
 		ignore: ['npm/**'],
 	}))
 	{
-		const pkg = readPackageJson(pkgFile);
+		/**
+		 * globStream 的元素型別含 Buffer，統一轉為字串路徑
+		 */
+		const pkg = readPackageJson(String(pkgFile));
 
 		if (pkg.name && pkg.version)
 		{
@@ -95,18 +107,18 @@ export async function _listFnmInstalledPackages(installationRoot: string): Promi
 }
 
 /**
- * 依勾選結果取出待遷移的套件規格：
+ * 依勾選結果取出待遷移的套件：
  * 選到「全部」即整批，選到 (none) 或未勾選則為空，其餘為勾選的個別套件
  *
- * @param picked - 使用者勾選的值 / Values picked by the user
- * @param packages - 版本A的已安裝套件清單 / Installed packages of version A
- * @returns 待遷移的 name@version 規格清單
+ * @param picked - 使用者勾選的套件名稱
+ * @param packages - 版本A的已安裝套件清單
+ * @returns 勾選命中的套件；查無對應者略過
  */
-export function _resolveFnmMigrateSpecs(picked: readonly string[], packages: readonly IFnmInstalledPackage[]): string[]
+export function _pickFnmInstalledPackages(picked: readonly string[], packages: readonly IFnmInstalledPackage[]): IFnmInstalledPackage[]
 {
 	if (picked.includes(EnumFnmMigrationPick.all))
 	{
-		return packages.map(pkg => pkg.spec);
+		return [...packages];
 	}
 
 	if (picked.includes(EnumFnmMigrationPick.none))
@@ -114,15 +126,32 @@ export function _resolveFnmMigrateSpecs(picked: readonly string[], packages: rea
 		return [];
 	}
 
-	return [...picked];
+	/**
+	 * 勾選值為套件名稱，對回清單取得版本資訊；
+	 * 查無對應者（選項皆來自該清單，理論上不會發生）直接略過
+	 */
+	const byName = new Map<string, IFnmInstalledPackage>(packages.map(pkg => [pkg.name, pkg]));
+	const selected: IFnmInstalledPackage[] = [];
+
+	for (const name of picked)
+	{
+		const pkg = byName.get(name);
+
+		if (pkg)
+		{
+			selected.push(pkg);
+		}
+	}
+
+	return selected;
 }
 
 /**
  * 以 npm install -g 安裝到目標版本：
  * npm_config_prefix 指向版本安裝目錄，使全域套件落在該版本的 node_modules
  *
- * @param prefix - 目標版本安裝目錄 / Target version installation root
- * @param spec - 套件規格 name@version / Package spec
+ * @param prefix - 目標版本安裝目錄
+ * @param spec - 套件規格 name@version
  * @returns 安裝成功為 true
  */
 export function _npmInstallGlobalToPrefix(prefix: string, spec: string): boolean

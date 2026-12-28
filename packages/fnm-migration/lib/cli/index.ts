@@ -6,22 +6,23 @@ import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import {
 	EnumFnmMigrationPick,
+	EnumFnmMigrationVersionPin,
 	_getFnmMigrateVersions,
 	IFnmInstalledPackage,
 	_listFnmInstalledPackages,
 	_npmInstallGlobalToPrefix,
-	_resolveFnmMigrateSpecs,
+	_pickFnmInstalledPackages,
 } from './migrate';
 import { IFnmMigrationArgv, setupToYargs } from './yargs-setting';
 
 /**
- * 以列表選擇版本；指向該版本的別名（如 default）作為提示，
+ * 以列表選擇版本；符合的別名以 `版本號 (別名)` 呈現，
  * 讓使用者可由別名辨識目前使用的版本
  *
- * @param message - 詢問標題 / Prompt message
- * @param versions - 可選的已安裝版本 / Installed versions to pick from
- * @param aliases - 別名對照，用於產生提示 / Alias map used for hints
- * @param exclude - 需排除的版本（如來源版本不可再當目標） / Version to exclude
+ * @param message - 詢問標題
+ * @param versions - 可選的已安裝版本
+ * @param aliases - 別名對照，用於標註於版本號後方
+ * @param exclude - 需排除的版本（如來源版本不可再當目標）
  * @returns 選取的版本；取消時為 cancel symbol
  */
 async function _promptSelectVersion(message: string, versions: readonly string[], aliases: IDetectFnmAliasesVersionsResult['aliases'], exclude?: string): Promise<string | symbol>
@@ -30,15 +31,16 @@ async function _promptSelectVersion(message: string, versions: readonly string[]
 		.filter(version => version !== exclude)
 		.map((version) =>
 		{
-			const hint = Object.entries(aliases)
+			/**
+			 * 只標註指向該版本的別名；無符合別名時維持純版本號
+			 */
+			const matched = Object.entries(aliases)
 				.filter(([, target]) => target === version)
-				.map(([name]) => name)
-				.join(', ');
+				.map(([name]) => name);
 
 			return {
 				value: version,
-				label: version,
-				hint: hint || undefined,
+				label: matched.length ? `${version} (${matched.join(', ')})` : version,
 			};
 		});
 
@@ -47,10 +49,10 @@ async function _promptSelectVersion(message: string, versions: readonly string[]
 
 /**
  * 以複選列表選擇要遷移的套件：
- * (none) 與「全部」置於清單最前，其餘為版本A已安裝的套件
+ * (none) 與「全部」置於清單最前，其餘為版本A已安裝的套件（標籤附安裝版本）
  *
- * @param packages - 版本A的已安裝套件清單 / Installed packages of version A
- * @returns 勾選的值；取消時為 cancel symbol
+ * @param packages - 版本A的已安裝套件清單
+ * @returns 勾選的套件名稱；取消時為 cancel symbol
  */
 async function _promptSelectPackages(packages: readonly IFnmInstalledPackage[]): Promise<string[] | symbol>
 {
@@ -60,9 +62,35 @@ async function _promptSelectPackages(packages: readonly IFnmInstalledPackage[]):
 		options: [
 			{ value: EnumFnmMigrationPick.none, label: EnumFnmMigrationPick.none },
 			{ value: EnumFnmMigrationPick.all, label: '全部' },
-			...packages.map(pkg => ({ value: pkg.spec, label: pkg.spec })),
+			...packages.map(pkg => ({ value: pkg.name, label: pkg.spec })),
 		],
 	});
+}
+
+/**
+ * 詢問安裝時是否附帶版本號；
+ * 不帶版本號（安裝最新版）置於首位作為預設
+ *
+ * @returns 選取的選項；取消時為 cancel symbol
+ */
+async function _promptSelectVersionPin(): Promise<string | symbol>
+{
+	return p.select({
+		message: 'Include package version when installing?',
+		options: [
+			{ value: EnumFnmMigrationVersionPin.without, label: 'without version (install latest)' },
+			{ value: EnumFnmMigrationVersionPin.with, label: 'with version (pinned as installed)' },
+		],
+	});
+}
+
+/**
+ * 判斷互動是否被取消：
+ * 以型別守衛包覆 p.isCancel，讓後續流程能把選取結果收窄為字串
+ */
+function _isFnmMigrationCancelled(value: unknown): value is symbol
+{
+	return p.isCancel(value);
 }
 
 /**
@@ -77,9 +105,9 @@ function _cancelFnmMigrationCli(): number
 
 /**
  * fnm 套件遷移 CLI：詢問版本A → 版本B 與要遷移的套件，
- * 再逐套件安裝到目標版本
+ * 再逐套件安裝到目標版本；--dry-run 只列印安裝指令
  *
- * @param argv - CLI 參數，已提供者略過對應詢問 / CLI args; provided ones skip their prompt
+ * @param argv - CLI 參數，已提供者略過對應詢問
  * @returns 結束碼：全部成功或未選擇為 0，偵測失敗或有安裝失敗為 1
  */
 export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<number>
@@ -99,7 +127,7 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 
 	const from = argv.from ?? await _promptSelectVersion('Select source version (A)', versions, detectMap.aliases);
 
-	if (p.isCancel(from))
+	if (_isFnmMigrationCancelled(from))
 	{
 		return _cancelFnmMigrationCli();
 	}
@@ -115,9 +143,19 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 
 	const to = argv.to ?? await _promptSelectVersion('Select target version (B)', versions, detectMap.aliases, from);
 
-	if (p.isCancel(to))
+	if (_isFnmMigrationCancelled(to))
 	{
 		return _cancelFnmMigrationCli();
+	}
+
+	/**
+	 * 互動選單已排除版本A，此處防範 --to 直接指定為相同版本
+	 */
+	if (to === from)
+	{
+		p.log.error('Target version must be different from source version');
+
+		return 1;
 	}
 
 	const targetRoot = detectMap.versions[to];
@@ -151,12 +189,32 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 		{
 			const picked = await _promptSelectPackages(packages);
 
-			if (p.isCancel(picked))
+			if (_isFnmMigrationCancelled(picked))
 			{
 				return _cancelFnmMigrationCli();
 			}
 
-			specs = _resolveFnmMigrateSpecs(picked, packages);
+			const selected = _pickFnmInstalledPackages(picked, packages);
+
+			if (selected.length)
+			{
+				const pin = await _promptSelectVersionPin();
+
+				if (_isFnmMigrationCancelled(pin))
+				{
+					return _cancelFnmMigrationCli();
+				}
+
+				/**
+				 * 帶版本號時沿用版本A安裝的版本，
+				 * 否則只給名稱讓 npm 安裝最新版
+				 */
+				specs = selected.map(pkg => pin === EnumFnmMigrationVersionPin.with ? pkg.spec : pkg.name);
+			}
+			else
+			{
+				specs = [];
+			}
 		}
 	}
 
@@ -177,6 +235,15 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 	 */
 	for (const spec of specs)
 	{
+		/**
+		 * dry-run 只列印將執行的指令，不實際安裝
+		 */
+		if (argv.dryRun)
+		{
+			p.log.step(`[dry-run] npm install -g ${spec} (prefix: ${targetRoot})`);
+			continue;
+		}
+
 		p.log.step(`npm install -g ${spec}`);
 
 		if (!_npmInstallGlobalToPrefix(targetRoot, spec))
@@ -186,7 +253,7 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 		}
 	}
 
-	p.outro(failed ? `${failed} package(s) failed` : 'Migration completed');
+	p.outro(failed ? `${failed} package(s) failed` : argv.dryRun ? 'Dry run completed' : 'Migration completed');
 
 	return failed ? 1 : 0;
 }
@@ -194,7 +261,7 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 /**
  * 解析 CLI 參數並執行遷移流程
  *
- * @returns 結束碼 / Exit code
+ * @returns 結束碼
  */
 export async function _mainFnmMigrationCli(): Promise<number>
 {
