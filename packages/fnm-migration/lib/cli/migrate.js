@@ -7,6 +7,7 @@ exports._getFnmNodeModulesRoot = _getFnmNodeModulesRoot;
 exports._listFnmInstalledPackages = _listFnmInstalledPackages;
 exports._pickFnmInstalledPackages = _pickFnmInstalledPackages;
 exports._npmInstallGlobalToPrefix = _npmInstallGlobalToPrefix;
+exports._verifyFnmMigrateSpecs = _verifyFnmMigrateSpecs;
 const fnm_detect_1 = require("@yarn-tool/fnm-detect");
 const package_dts_1 = require("@ts-type/package-dts");
 const node_child_process_1 = require("node:child_process");
@@ -164,5 +165,36 @@ function _npmInstallGlobalToPrefix(prefix, spec) {
         stdio: 'inherit',
     });
     return !result.error && result.status === 0;
+}
+/**
+ * 取出套件規格中的名稱：
+ * 尾段 @ 之後為版本，scoped 套件開頭的 @ 不屬於分隔
+ */
+function _parseFnmPackageSpec(spec) {
+    const index = spec.lastIndexOf('@');
+    return index > 0 ? spec.slice(0, index) : spec;
+}
+/**
+ * 查核待遷移套件是否已存在於目標版本，並取得其版本編號
+ *
+ * @param specs - 待遷移的套件規格（name 或 name@version）
+ * @param installationRoot - 目標版本安裝目錄
+ * @returns 逐套件的查核結果
+ */
+async function _verifyFnmMigrateSpecs(specs, installationRoot) {
+    /**
+     * 以目標版本的安裝清單為準比對名稱；
+     * 查核在安裝後執行，取得的即為最新狀態
+     */
+    const installed = new Map((await _listFnmInstalledPackages(installationRoot)).map(pkg => [pkg.name, pkg.version]));
+    return specs.map((spec) => {
+        const name = _parseFnmPackageSpec(spec);
+        const version = installed.get(name);
+        return {
+            name,
+            exists: version !== undefined,
+            version,
+        };
+    });
 }
 //# sourceMappingURL=migrate.js.map

@@ -49,8 +49,8 @@ async function _promptSelectPackages(packages) {
         message: 'Select packages to migrate',
         required: false,
         options: [
-            { value: "(none)" /* EnumFnmMigrationPick.none */, label: "(none)" /* EnumFnmMigrationPick.none */ },
-            { value: "all" /* EnumFnmMigrationPick.all */, label: '全部' },
+            { value: migrate_1.EnumFnmMigrationPick.none, label: migrate_1.EnumFnmMigrationPick.none },
+            { value: migrate_1.EnumFnmMigrationPick.all, label: '全部' },
             ...packages.map(pkg => ({ value: pkg.name, label: pkg.spec })),
         ],
     });
@@ -65,8 +65,8 @@ async function _promptSelectVersionPin() {
     return p.select({
         message: 'Include package version when installing?',
         options: [
-            { value: "without" /* EnumFnmMigrationVersionPin.without */, label: 'without version (install latest)' },
-            { value: "with" /* EnumFnmMigrationVersionPin.with */, label: 'with version (pinned as installed)' },
+            { value: migrate_1.EnumFnmMigrationVersionPin.without, label: 'without version (install latest)' },
+            { value: migrate_1.EnumFnmMigrationVersionPin.with, label: 'with version (pinned as installed)' },
         ],
     });
 }
@@ -105,8 +105,9 @@ function _assertFnmMigrationNoPromptArgs(argv) {
 }
 /**
  * fnm 套件遷移 CLI：詢問版本A → 版本B 與要遷移的套件，
- * 再逐套件安裝到目標版本；--dry-run 只列印安裝指令、
- * --no-prompt 不詢問（缺必要參數即拋錯）、--all 整批安裝
+ * 再逐套件安裝到目標版本，結束前查核存在性與版本編號；
+ * --dry-run 只列印安裝指令、--no-prompt 不詢問（缺必要參數即拋錯）、
+ * --all 整批安裝
  *
  * @param argv - CLI 參數，已提供者略過對應詢問
  * @returns 結束碼：全部成功或未選擇為 0，偵測失敗或有安裝失敗為 1
@@ -191,11 +192,11 @@ async function runFnmMigrationCli(argv) {
                  */
                 const pin = argv.prompt
                     ? await _promptSelectVersionPin()
-                    : "without" /* EnumFnmMigrationVersionPin.without */;
+                    : migrate_1.EnumFnmMigrationVersionPin.without;
                 if (_isFnmMigrationCancelled(pin)) {
                     return _cancelFnmMigrationCli();
                 }
-                specs = selected.map(pkg => pin === "with" /* EnumFnmMigrationVersionPin.with */ ? pkg.spec : pkg.name);
+                specs = selected.map(pkg => pin === migrate_1.EnumFnmMigrationVersionPin.with ? pkg.spec : pkg.name);
             }
             else {
                 specs = [];
@@ -224,6 +225,21 @@ async function runFnmMigrationCli(argv) {
         if (!(0, migrate_1._npmInstallGlobalToPrefix)(targetRoot, spec)) {
             failed += 1;
             p.log.error(`Install failed: ${spec}`);
+        }
+    }
+    /**
+     * dry-run 未實際安裝，跳過查核；
+     * 其餘情況逐套件確認是否已存在於目標版本及其版本編號
+     */
+    if (!argv.dryRun) {
+        const verified = await (0, migrate_1._verifyFnmMigrateSpecs)(specs, targetRoot);
+        for (const result of verified) {
+            if (result.exists) {
+                p.log.step(`Found in ${to}: ${result.name}@${result.version}`);
+            }
+            else {
+                p.log.error(`Not found in ${to}: ${result.name}`);
+            }
         }
     }
     p.outro(failed ? `${failed} package(s) failed` : argv.dryRun ? 'Dry run completed' : 'Migration completed');

@@ -60,6 +60,17 @@ export declare function _listFnmInstalledPackages(installationRoot: string): Pro
  */
 export declare function _pickFnmInstalledPackages(picked: readonly string[], packages: readonly IFnmInstalledPackage[]): IFnmInstalledPackage[];
 /**
+ * 結束查核結果：套件在目標版本的存在性與版本編號
+ */
+export interface IFnmMigrateVerifyResult {
+    /** 套件名稱 */
+    name: string;
+    /** 是否存在於目標版本 */
+    exists: boolean;
+    /** 目標版本內的套件版本；不存在時為 undefined */
+    version?: string;
+}
+/**
  * 以 npm install -g 安裝到目標版本：
  * npm_config_prefix 指向版本安裝目錄，使全域套件落在該版本的 node_modules
  *
@@ -68,3 +79,11 @@ export declare function _pickFnmInstalledPackages(picked: readonly string[], pac
  * @returns 安裝成功為 true
  */
 export declare function _npmInstallGlobalToPrefix(prefix: string, spec: string): boolean;
+/**
+ * 查核待遷移套件是否已存在於目標版本，並取得其版本編號
+ *
+ * @param specs - 待遷移的套件規格（name 或 name@version）
+ * @param installationRoot - 目標版本安裝目錄
+ * @returns 逐套件的查核結果
+ */
+export declare function _verifyFnmMigrateSpecs(specs: readonly string[], installationRoot: string): Promise<IFnmMigrateVerifyResult[]>;
