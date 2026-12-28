@@ -823,6 +823,8 @@ const enum EnumDetectFnmAliasesName
 	ltsLatest = 'lts-latest',
 }
 
+export type IDetectFnmAliasesName = EnumDetectFnmAliasesName | (string & {});
+
 /**
  * 別名與已安裝版本的對照表 (Result)：
  *
@@ -831,9 +833,9 @@ const enum EnumDetectFnmAliasesName
  */
 export type IDetectFnmAliasesVersionsResult = {
 	/** 別名名稱 → 對應版本 */
-	aliases: ITSPartialRecord<EnumDetectFnmAliasesName | (string & {}), string>,
+	aliases: ITSPartialRecord<IDetectFnmAliasesName, string & {}>,
 	/** 版本 → 安裝目錄路徑 */
-	versions: Record<string, string>,
+	versions: Record<string & {}, string>,
 }
 
 /**
