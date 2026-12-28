@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { _runFnmMigrationCliMain } from '../lib/cli/index';
+import { _runFnmMigrationCliMain } from '../lib/index';
 
 _runFnmMigrationCliMain();

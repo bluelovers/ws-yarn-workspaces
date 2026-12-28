@@ -33,7 +33,7 @@
   "author": "",
   "sideEffects": false,
   "type": "commonjs",
-  "main": "index.js",
+  "main": "lib/index.js",
   "bin": {
     "fnm-migration": "./bin/index.js"
   },
