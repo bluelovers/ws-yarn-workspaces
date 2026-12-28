@@ -26,6 +26,16 @@ export function setupToYargs<T>(yargs: Argv<T>)
 			default: false,
 			description: 'print npm install commands without running them',
 		})
+		.option('prompt', {
+			type: 'boolean',
+			default: true,
+			description: 'interactive prompts; disable with --no-prompt, which throws when a required argument is missing',
+		})
+		.option('all', {
+			type: 'boolean',
+			default: false,
+			description: 'migrate all packages installed in version A',
+		})
 	;
 
 	return _return as any as IYargsSync<typeof _return>

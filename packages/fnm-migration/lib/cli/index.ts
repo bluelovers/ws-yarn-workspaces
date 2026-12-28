@@ -105,14 +105,48 @@ function _cancelFnmMigrationCli(): number
 }
 
 /**
+ * 不詢問模式的必要參數檢查：
+ * 缺少來源、目標或套件範圍（--packages / --all）任一即拋錯，不退回互動詢問
+ *
+ * @param argv - CLI 參數
+ * @throws 缺少必要參數時拋出 Error
+ */
+function _assertFnmMigrationNoPromptArgs(argv: IFnmMigrationArgv): void
+{
+	if (!argv.from)
+	{
+		throw new Error('Missing required argument: --from');
+	}
+
+	if (!argv.to)
+	{
+		throw new Error('Missing required argument: --to');
+	}
+
+	if (!argv.packages?.length && !argv.all)
+	{
+		throw new Error('Missing required argument: --packages or --all');
+	}
+}
+
+/**
  * fnm 套件遷移 CLI：詢問版本A → 版本B 與要遷移的套件，
- * 再逐套件安裝到目標版本；--dry-run 只列印安裝指令
+ * 再逐套件安裝到目標版本；--dry-run 只列印安裝指令、
+ * --no-prompt 不詢問（缺必要參數即拋錯）、--all 整批安裝
  *
  * @param argv - CLI 參數，已提供者略過對應詢問
  * @returns 結束碼：全部成功或未選擇為 0，偵測失敗或有安裝失敗為 1
  */
 export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<number>
 {
+	/**
+	 * 不詢問模式先驗證必要參數，缺少任一即拋錯
+	 */
+	if (!argv.prompt)
+	{
+		_assertFnmMigrationNoPromptArgs(argv);
+	}
+
 	p.intro('fnm package migration');
 
 	const detectMap = _getFnmMigrateVersions();
@@ -172,7 +206,8 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 	}
 
 	/**
-	 * 待遷移規格：CLI 參數優先，否則從版本A的安裝目錄列舉後以列表選擇
+	 * 待遷移規格的來源優先序：--packages 明確指定、--all 整批，
+	 * 否則從版本A的安裝目錄列舉後以列表選擇
 	 */
 	let specs: string[];
 
@@ -191,28 +226,43 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 		}
 		else
 		{
-			const picked = await _promptSelectPackages(packages);
+			/**
+			 * --all 整批取用清單，不進入列表選擇
+			 */
+			let selected: IFnmInstalledPackage[];
 
-			if (_isFnmMigrationCancelled(picked))
+			if (argv.all)
 			{
-				return _cancelFnmMigrationCli();
+				selected = packages;
 			}
+			else
+			{
+				const picked = await _promptSelectPackages(packages);
 
-			const selected = _pickFnmInstalledPackages(picked, packages);
+				if (_isFnmMigrationCancelled(picked))
+				{
+					return _cancelFnmMigrationCli();
+				}
+
+				selected = _pickFnmInstalledPackages(picked, packages);
+			}
 
 			if (selected.length)
 			{
-				const pin = await _promptSelectVersionPin();
+				/**
+				 * 不詢問模式沿用預設（不帶版本號），其餘情況詢問；
+				 * 帶版本號時沿用版本A安裝的版本，
+				 * 否則只給名稱讓 npm 安裝最新版
+				 */
+				const pin = argv.prompt
+					? await _promptSelectVersionPin()
+					: EnumFnmMigrationVersionPin.without;
 
 				if (_isFnmMigrationCancelled(pin))
 				{
 					return _cancelFnmMigrationCli();
 				}
 
-				/**
-				 * 帶版本號時沿用版本A安裝的版本，
-				 * 否則只給名稱讓 npm 安裝最新版
-				 */
 				specs = selected.map(pkg => pin === EnumFnmMigrationVersionPin.with ? pkg.spec : pkg.name);
 			}
 			else
