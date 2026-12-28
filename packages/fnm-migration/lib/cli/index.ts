@@ -12,6 +12,7 @@ import {
 	_listFnmInstalledPackages,
 	_npmInstallGlobalToPrefix,
 	_pickFnmInstalledPackages,
+	_sortFnmMigrateVersions,
 } from './migrate';
 import { IFnmMigrationArgv, setupToYargs } from './yargs-setting';
 
@@ -123,7 +124,10 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 		return 1;
 	}
 
-	const versions = Object.keys(detectMap.versions);
+	/**
+	 * 版本清單：default 優先，其餘由新至舊
+	 */
+	const versions = _sortFnmMigrateVersions(Object.keys(detectMap.versions), detectMap.aliases);
 
 	const from = argv.from ?? await _promptSelectVersion('Select source version (A)', versions, detectMap.aliases);
 

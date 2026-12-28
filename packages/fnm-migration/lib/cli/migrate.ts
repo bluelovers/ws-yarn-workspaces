@@ -1,8 +1,9 @@
-import { detectFnmAliasesAndVersions, detectFnmByExecPath, IDetectFnmAliasesVersionsResult } from '@yarn-tool/fnm-detect';
+import { detectFnmAliasesAndVersions, detectFnmByExecPath, EnumDetectFnmPathAliases, IDetectFnmAliasesVersionsResult } from '@yarn-tool/fnm-detect';
 import { readPackageJson } from '@ts-type/package-dts';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { globStream } from 'fast-glob';
+import { rcompare } from 'semver';
 import { join } from 'upath2';
 
 /**
@@ -46,6 +47,41 @@ export function _getFnmMigrateVersions(): IDetectFnmAliasesVersionsResult | unde
 	const detectMap = detectFnmAliasesAndVersions(fnmData.fnmDir);
 
 	return Object.keys(detectMap.versions).length ? detectMap : undefined;
+}
+
+/**
+ * 排序版本清單：default 別名指向的版本優先，
+ * 其餘依 semver 由新至舊
+ *
+ * @param versions - 已安裝版本
+ * @param aliases - 別名對照，用於找出 default 指向的版本
+ * @returns 排序後的版本清單
+ */
+export function _sortFnmMigrateVersions(versions: readonly string[], aliases: IDetectFnmAliasesVersionsResult['aliases']): string[]
+{
+	const defaultVersion = aliases[EnumDetectFnmPathAliases.default];
+
+	return [...versions].sort((a, b) =>
+	{
+		/**
+		 * default 指向的版本固定排最前，優先於版本號比較
+		 */
+		if (a === defaultVersion)
+		{
+			return -1;
+		}
+
+		if (b === defaultVersion)
+		{
+			return 1;
+		}
+
+		/**
+		 * semver rcompare 由大到小；release 先於 pre-release，
+		 * 版本相同時回傳 0，由穩定排序維持原有順序
+		 */
+		return rcompare(a, b);
+	});
 }
 
 /**
