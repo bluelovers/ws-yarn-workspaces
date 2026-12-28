@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EnumFnmMigrationVersionPin = exports.EnumFnmMigrationPick = void 0;
 exports._getFnmMigrateVersions = _getFnmMigrateVersions;
+exports._resolveFnmMigrateVersion = _resolveFnmMigrateVersion;
+exports._resolveFnmMigratePath = _resolveFnmMigratePath;
 exports._sortFnmMigrateVersions = _sortFnmMigrateVersions;
 exports._getFnmNodeModulesRoot = _getFnmNodeModulesRoot;
 exports._listFnmInstalledPackages = _listFnmInstalledPackages;
@@ -39,6 +41,31 @@ function _getFnmMigrateVersions() {
     const fnmData = (0, fnm_detect_1.detectFnmByExecPath)();
     const detectMap = (0, fnm_detect_1.detectFnmAliasesAndVersions)(fnmData.fnmDir);
     return Object.keys(detectMap.versions).length ? detectMap : undefined;
+}
+/**
+ * 以別名或版本號解析版本：
+ * 先把輸入當作別名查 aliases，查無則視為版本號本身；
+ * 未指定時以 default 別名解析
+ *
+ * @param detectMap - 別名與已安裝版本對照表
+ * @param name - 別名名稱或版本號；省略時為 default
+ * @returns 解析出的版本；非別名時為輸入值本身
+ */
+function _resolveFnmMigrateVersion(detectMap, name) {
+    var _a;
+    const aliasOrName = name !== null && name !== void 0 ? name : "default" /* EnumDetectFnmPathAliases.default */;
+    return (_a = detectMap.aliases[aliasOrName]) !== null && _a !== void 0 ? _a : aliasOrName;
+}
+/**
+ * 以別名或版本號解析安裝目錄路徑
+ *
+ * @param detectMap - 別名與已安裝版本對照表
+ * @param name - 別名名稱或版本號；省略時為 default
+ * @returns 安裝目錄路徑；查無對應版本時為 undefined
+ */
+function _resolveFnmMigratePath(detectMap, name) {
+    const version = _resolveFnmMigrateVersion(detectMap, name);
+    return detectMap.versions[version];
 }
 /**
  * 排序版本清單：default 別名指向的版本優先，

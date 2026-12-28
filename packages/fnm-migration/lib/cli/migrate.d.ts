@@ -1,4 +1,4 @@
-import { IDetectFnmAliasesVersionsResult } from '@yarn-tool/fnm-detect';
+import { IDetectFnmAliasesName, IDetectFnmAliasesVersionsResult } from '@yarn-tool/fnm-detect';
 /**
  * 套件列表的特殊選項值：(none) 表示不遷移，all 表示清單內全部套件
  */
@@ -29,6 +29,24 @@ export interface IFnmInstalledPackage {
  * 未偵測到 fnm 或無已安裝版本時回傳 undefined
  */
 export declare function _getFnmMigrateVersions(): IDetectFnmAliasesVersionsResult | undefined;
+/**
+ * 以別名或版本號解析版本：
+ * 先把輸入當作別名查 aliases，查無則視為版本號本身；
+ * 未指定時以 default 別名解析
+ *
+ * @param detectMap - 別名與已安裝版本對照表
+ * @param name - 別名名稱或版本號；省略時為 default
+ * @returns 解析出的版本；非別名時為輸入值本身
+ */
+export declare function _resolveFnmMigrateVersion(detectMap: IDetectFnmAliasesVersionsResult, name?: IDetectFnmAliasesName): string;
+/**
+ * 以別名或版本號解析安裝目錄路徑
+ *
+ * @param detectMap - 別名與已安裝版本對照表
+ * @param name - 別名名稱或版本號；省略時為 default
+ * @returns 安裝目錄路徑；查無對應版本時為 undefined
+ */
+export declare function _resolveFnmMigratePath(detectMap: IDetectFnmAliasesVersionsResult, name?: IDetectFnmAliasesName): string | undefined;
 /**
  * 排序版本清單：default 別名指向的版本優先，
  * 其餘依 semver 由新至舊

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { IFnmMigrationArgv } from './yargs-setting';
+import { IFnmMigrationArgv } from './cli/yargs-setting';
 /**
  * fnm 套件遷移 CLI：詢問版本A → 版本B 與要遷移的套件，
  * 再逐套件安裝到目標版本，結束前查核存在性與版本編號；
@@ -21,3 +21,4 @@ export declare function _mainFnmMigrationCli(): Promise<number>;
  * 供入口檔與 bin 直接呼叫
  */
 export declare function _runFnmMigrationCliMain(): void;
+export default _runFnmMigrationCliMain;

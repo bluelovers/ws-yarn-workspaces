@@ -8,8 +8,8 @@ const tslib_1 = require("tslib");
 const p = tslib_1.__importStar(require("@clack/prompts"));
 const yargs_1 = tslib_1.__importDefault(require("yargs"));
 const helpers_1 = require("yargs/helpers");
-const migrate_1 = require("./migrate");
-const yargs_setting_1 = require("./yargs-setting");
+const migrate_1 = require("./cli/migrate");
+const yargs_setting_1 = require("./cli/yargs-setting");
 /**
  * 以列表選擇版本；符合的別名以 `版本號 (別名)` 呈現，
  * 讓使用者可由別名辨識目前使用的版本
@@ -49,8 +49,8 @@ async function _promptSelectPackages(packages) {
         message: 'Select packages to migrate',
         required: false,
         options: [
-            { value: migrate_1.EnumFnmMigrationPick.none, label: migrate_1.EnumFnmMigrationPick.none },
-            { value: migrate_1.EnumFnmMigrationPick.all, label: '全部' },
+            { value: "(none)" /* EnumFnmMigrationPick.none */, label: "(none)" /* EnumFnmMigrationPick.none */ },
+            { value: "all" /* EnumFnmMigrationPick.all */, label: '全部' },
             ...packages.map(pkg => ({ value: pkg.name, label: pkg.spec })),
         ],
     });
@@ -65,8 +65,8 @@ async function _promptSelectVersionPin() {
     return p.select({
         message: 'Include package version when installing?',
         options: [
-            { value: migrate_1.EnumFnmMigrationVersionPin.without, label: 'without version (install latest)' },
-            { value: migrate_1.EnumFnmMigrationVersionPin.with, label: 'with version (pinned as installed)' },
+            { value: "without" /* EnumFnmMigrationVersionPin.without */, label: 'without version (install latest)' },
+            { value: "with" /* EnumFnmMigrationVersionPin.with */, label: 'with version (pinned as installed)' },
         ],
     });
 }
@@ -134,25 +134,34 @@ async function runFnmMigrationCli(argv) {
     if (_isFnmMigrationCancelled(from)) {
         return _cancelFnmMigrationCli();
     }
-    const sourceRoot = detectMap.versions[from];
+    /**
+     * 以別名或版本號解析安裝目錄，--from 可直接指定 default 等別名
+     */
+    const sourceRoot = (0, migrate_1._resolveFnmMigratePath)(detectMap, from);
     if (!sourceRoot) {
-        p.log.error(`Unknown version: ${from}`);
+        p.log.error(`Unknown version or alias: ${from}`);
         return 1;
     }
-    const to = (_b = argv.to) !== null && _b !== void 0 ? _b : await _promptSelectVersion('Select target version (B)', versions, detectMap.aliases, from);
+    /**
+     * 選單排除以解析後的版本為準，
+     * 否則 --from 傳別名時排除不到對應版本
+     */
+    const fromVersion = (0, migrate_1._resolveFnmMigrateVersion)(detectMap, from);
+    const to = (_b = argv.to) !== null && _b !== void 0 ? _b : await _promptSelectVersion('Select target version (B)', versions, detectMap.aliases, fromVersion);
     if (_isFnmMigrationCancelled(to)) {
         return _cancelFnmMigrationCli();
     }
-    /**
-     * 互動選單已排除版本A，此處防範 --to 直接指定為相同版本
-     */
-    if (to === from) {
-        p.log.error('Target version must be different from source version');
+    const targetRoot = (0, migrate_1._resolveFnmMigratePath)(detectMap, to);
+    if (!targetRoot) {
+        p.log.error(`Unknown version or alias: ${to}`);
         return 1;
     }
-    const targetRoot = detectMap.versions[to];
-    if (!targetRoot) {
-        p.log.error(`Unknown version: ${to}`);
+    /**
+     * 以解析後的路徑比較：互動選單已排除版本A，
+     * 此處防範 --to 以別名與版本號混用指定為同一版本
+     */
+    if (sourceRoot === targetRoot) {
+        p.log.error('Target version must be different from source version');
         return 1;
     }
     /**
@@ -192,11 +201,11 @@ async function runFnmMigrationCli(argv) {
                  */
                 const pin = argv.prompt
                     ? await _promptSelectVersionPin()
-                    : migrate_1.EnumFnmMigrationVersionPin.without;
+                    : "without" /* EnumFnmMigrationVersionPin.without */;
                 if (_isFnmMigrationCancelled(pin)) {
                     return _cancelFnmMigrationCli();
                 }
-                specs = selected.map(pkg => pin === migrate_1.EnumFnmMigrationVersionPin.with ? pkg.spec : pkg.name);
+                specs = selected.map(pkg => pin === "with" /* EnumFnmMigrationVersionPin.with */ ? pkg.spec : pkg.name);
             }
             else {
                 specs = [];
@@ -251,7 +260,7 @@ async function runFnmMigrationCli(argv) {
  * @returns 結束碼
  */
 async function _mainFnmMigrationCli() {
-    const argv = (0, yargs_setting_1.setupToYargs)((0, yargs_1.default)((0, helpers_1.hideBin)(process.argv))).argv;
+    const argv = (0, yargs_setting_1.setupToYargs)((0, yargs_1.default)((0, helpers_1.hideBin)(process.argv)).help()).argv;
     return runFnmMigrationCli(argv);
 }
 /**
@@ -266,7 +275,5 @@ function _runFnmMigrationCliMain() {
         process.exitCode = 1;
     });
 }
-if (require.main === module) {
-    _runFnmMigrationCliMain();
-}
+exports.default = _runFnmMigrationCliMain;
 //# sourceMappingURL=index.js.map
