@@ -14,7 +14,7 @@
 pnpm dlx fnm-migration
 
 # 預演：只列印將執行的安裝指令
-ynpx fnm-migration -- --dry-run --from v20.11.0 --to v22.14.0 --all
+ynpx fnm-migration --dry-run --from v20.11.0 --to v22.14.0 --all
 
 # 不詢問 + 全部安裝
 bunx fnm-migration --no-prompt --from v20.11.0 --to v22.14.0 --all
