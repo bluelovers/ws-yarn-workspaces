@@ -13,6 +13,7 @@ import {
 	_npmInstallGlobalToPrefix,
 	_pickFnmInstalledPackages,
 	_sortFnmMigrateVersions,
+	_verifyFnmMigrateSpecs,
 } from './migrate';
 import { IFnmMigrationArgv, setupToYargs } from './yargs-setting';
 
@@ -131,8 +132,9 @@ function _assertFnmMigrationNoPromptArgs(argv: IFnmMigrationArgv): void
 
 /**
  * fnm 套件遷移 CLI：詢問版本A → 版本B 與要遷移的套件，
- * 再逐套件安裝到目標版本；--dry-run 只列印安裝指令、
- * --no-prompt 不詢問（缺必要參數即拋錯）、--all 整批安裝
+ * 再逐套件安裝到目標版本，結束前查核存在性與版本編號；
+ * --dry-run 只列印安裝指令、--no-prompt 不詢問（缺必要參數即拋錯）、
+ * --all 整批安裝
  *
  * @param argv - CLI 參數，已提供者略過對應詢問
  * @returns 結束碼：全部成功或未選擇為 0，偵測失敗或有安裝失敗為 1
@@ -304,6 +306,27 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 		{
 			failed += 1;
 			p.log.error(`Install failed: ${spec}`);
+		}
+	}
+
+	/**
+	 * dry-run 未實際安裝，跳過查核；
+	 * 其餘情況逐套件確認是否已存在於目標版本及其版本編號
+	 */
+	if (!argv.dryRun)
+	{
+		const verified = await _verifyFnmMigrateSpecs(specs, targetRoot);
+
+		for (const result of verified)
+		{
+			if (result.exists)
+			{
+				p.log.step(`Found in ${to}: ${result.name}@${result.version}`);
+			}
+			else
+			{
+				p.log.error(`Not found in ${to}: ${result.name}`);
+			}
 		}
 	}
 

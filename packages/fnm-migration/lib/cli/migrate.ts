@@ -183,6 +183,19 @@ export function _pickFnmInstalledPackages(picked: readonly string[], packages: r
 }
 
 /**
+ * 結束查核結果：套件在目標版本的存在性與版本編號
+ */
+export interface IFnmMigrateVerifyResult
+{
+	/** 套件名稱 */
+	name: string;
+	/** 是否存在於目標版本 */
+	exists: boolean;
+	/** 目標版本內的套件版本；不存在時為 undefined */
+	version?: string;
+}
+
+/**
  * 以 npm install -g 安裝到目標版本：
  * npm_config_prefix 指向版本安裝目錄，使全域套件落在該版本的 node_modules
  *
@@ -207,4 +220,45 @@ export function _npmInstallGlobalToPrefix(prefix: string, spec: string): boolean
 	});
 
 	return !result.error && result.status === 0;
+}
+
+/**
+ * 取出套件規格中的名稱：
+ * 尾段 @ 之後為版本，scoped 套件開頭的 @ 不屬於分隔
+ */
+function _parseFnmPackageSpec(spec: string): string
+{
+	const index = spec.lastIndexOf('@');
+
+	return index > 0 ? spec.slice(0, index) : spec;
+}
+
+/**
+ * 查核待遷移套件是否已存在於目標版本，並取得其版本編號
+ *
+ * @param specs - 待遷移的套件規格（name 或 name@version）
+ * @param installationRoot - 目標版本安裝目錄
+ * @returns 逐套件的查核結果
+ */
+export async function _verifyFnmMigrateSpecs(specs: readonly string[], installationRoot: string): Promise<IFnmMigrateVerifyResult[]>
+{
+	/**
+	 * 以目標版本的安裝清單為準比對名稱；
+	 * 查核在安裝後執行，取得的即為最新狀態
+	 */
+	const installed = new Map<string, string>(
+		(await _listFnmInstalledPackages(installationRoot)).map(pkg => [pkg.name, pkg.version]),
+	);
+
+	return specs.map((spec) =>
+	{
+		const name = _parseFnmPackageSpec(spec);
+		const version = installed.get(name);
+
+		return {
+			name,
+			exists: version !== undefined,
+			version,
+		};
+	});
 }
