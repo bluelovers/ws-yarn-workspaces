@@ -10,11 +10,11 @@ export function setupToYargs<T>(yargs: Argv<T>)
 	const _return = yargs
 		.option('from', {
 			type: 'string',
-			description: 'source version (A); skips its prompt when provided',
+			description: 'source version or alias (A); skips its prompt when provided',
 		})
 		.option('to', {
 			type: 'string',
-			description: 'target version (B); skips its prompt when provided',
+			description: 'target version or alias (B); skips its prompt when provided',
 		})
 		.option('packages', {
 			type: 'string',

@@ -12,10 +12,12 @@ import {
 	_listFnmInstalledPackages,
 	_npmInstallGlobalToPrefix,
 	_pickFnmInstalledPackages,
+	_resolveFnmMigratePath,
+	_resolveFnmMigrateVersion,
 	_sortFnmMigrateVersions,
 	_verifyFnmMigrateSpecs,
-} from './migrate';
-import { IFnmMigrationArgv, setupToYargs } from './yargs-setting';
+} from './cli/migrate';
+import { IFnmMigrationArgv, setupToYargs } from './cli/yargs-setting';
 
 /**
  * 以列表選擇版本；符合的別名以 `版本號 (別名)` 呈現，
@@ -172,37 +174,47 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
 		return _cancelFnmMigrationCli();
 	}
 
-	const sourceRoot = detectMap.versions[from];
+	/**
+	 * 以別名或版本號解析安裝目錄，--from 可直接指定 default 等別名
+	 */
+	const sourceRoot = _resolveFnmMigratePath(detectMap, from);
 
 	if (!sourceRoot)
 	{
-		p.log.error(`Unknown version: ${from}`);
+		p.log.error(`Unknown version or alias: ${from}`);
 
 		return 1;
 	}
 
-	const to = argv.to ?? await _promptSelectVersion('Select target version (B)', versions, detectMap.aliases, from);
+	/**
+	 * 選單排除以解析後的版本為準，
+	 * 否則 --from 傳別名時排除不到對應版本
+	 */
+	const fromVersion = _resolveFnmMigrateVersion(detectMap, from);
+
+	const to = argv.to ?? await _promptSelectVersion('Select target version (B)', versions, detectMap.aliases, fromVersion);
 
 	if (_isFnmMigrationCancelled(to))
 	{
 		return _cancelFnmMigrationCli();
 	}
 
-	/**
-	 * 互動選單已排除版本A，此處防範 --to 直接指定為相同版本
-	 */
-	if (to === from)
+	const targetRoot = _resolveFnmMigratePath(detectMap, to);
+
+	if (!targetRoot)
 	{
-		p.log.error('Target version must be different from source version');
+		p.log.error(`Unknown version or alias: ${to}`);
 
 		return 1;
 	}
 
-	const targetRoot = detectMap.versions[to];
-
-	if (!targetRoot)
+	/**
+	 * 以解析後的路徑比較：互動選單已排除版本A，
+	 * 此處防範 --to 以別名與版本號混用指定為同一版本
+	 */
+	if (sourceRoot === targetRoot)
 	{
-		p.log.error(`Unknown version: ${to}`);
+		p.log.error('Target version must be different from source version');
 
 		return 1;
 	}
@@ -342,7 +354,7 @@ export async function runFnmMigrationCli(argv: IFnmMigrationArgv): Promise<numbe
  */
 export async function _mainFnmMigrationCli(): Promise<number>
 {
-	const argv = setupToYargs(yargs(hideBin(process.argv))).argv;
+	const argv = setupToYargs(yargs(hideBin(process.argv)).help()).argv;
 
 	return runFnmMigrationCli(argv);
 }
@@ -363,7 +375,4 @@ export function _runFnmMigrationCliMain(): void
 	});
 }
 
-if (require.main === module)
-{
-	_runFnmMigrationCliMain();
-}
+export default _runFnmMigrationCliMain;

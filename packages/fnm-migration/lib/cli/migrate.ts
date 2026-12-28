@@ -1,4 +1,4 @@
-import { detectFnmAliasesAndVersions, detectFnmByExecPath, EnumDetectFnmPathAliases, IDetectFnmAliasesVersionsResult } from '@yarn-tool/fnm-detect';
+import { detectFnmAliasesAndVersions, detectFnmByExecPath, EnumDetectFnmPathAliases, IDetectFnmAliasesName, IDetectFnmAliasesVersionsResult } from '@yarn-tool/fnm-detect';
 import { readPackageJson } from '@ts-type/package-dts';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -47,6 +47,36 @@ export function _getFnmMigrateVersions(): IDetectFnmAliasesVersionsResult | unde
 	const detectMap = detectFnmAliasesAndVersions(fnmData.fnmDir);
 
 	return Object.keys(detectMap.versions).length ? detectMap : undefined;
+}
+
+/**
+ * 以別名或版本號解析版本：
+ * 先把輸入當作別名查 aliases，查無則視為版本號本身；
+ * 未指定時以 default 別名解析
+ *
+ * @param detectMap - 別名與已安裝版本對照表
+ * @param name - 別名名稱或版本號；省略時為 default
+ * @returns 解析出的版本；非別名時為輸入值本身
+ */
+export function _resolveFnmMigrateVersion(detectMap: IDetectFnmAliasesVersionsResult, name?: IDetectFnmAliasesName): string
+{
+	const aliasOrName = name ?? EnumDetectFnmPathAliases.default;
+
+	return detectMap.aliases[aliasOrName] ?? aliasOrName;
+}
+
+/**
+ * 以別名或版本號解析安裝目錄路徑
+ *
+ * @param detectMap - 別名與已安裝版本對照表
+ * @param name - 別名名稱或版本號；省略時為 default
+ * @returns 安裝目錄路徑；查無對應版本時為 undefined
+ */
+export function _resolveFnmMigratePath(detectMap: IDetectFnmAliasesVersionsResult, name?: IDetectFnmAliasesName): string | undefined
+{
+	const version = _resolveFnmMigrateVersion(detectMap, name);
+
+	return detectMap.versions[version];
 }
 
 /**
