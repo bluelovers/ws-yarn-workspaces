@@ -1,0 +1,145 @@
+import { detectFnmAliasesAndVersions, detectFnmByExecPath, IDetectFnmAliasesVersionsResult } from '@yarn-tool/fnm-detect';
+import { readPackageJson } from '@ts-type/package-dts';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { globStream } from 'fast-glob';
+import { join } from 'upath2';
+
+/**
+ * 套件列表的特殊選項值：(none) 表示不遷移，all 表示清單內全部套件
+ */
+export const enum EnumFnmMigrationPick
+{
+	none = '(none)',
+	all = 'all',
+}
+
+/**
+ * 版本安裝目錄內已安裝的全域套件
+ */
+export interface IFnmInstalledPackage
+{
+	/** 套件名稱 */
+	name: string;
+	/** 該版本內安裝的套件版本 */
+	version: string;
+	/** npm 安裝規格 name@version */
+	spec: string;
+}
+
+/**
+ * 取得 fnm 別名與已安裝版本對照表；
+ * 未偵測到 fnm 或無已安裝版本時回傳 undefined
+ */
+export function _getFnmMigrateVersions(): IDetectFnmAliasesVersionsResult | undefined
+{
+	const fnmData = detectFnmByExecPath();
+	const detectMap = detectFnmAliasesAndVersions(fnmData.fnmDir);
+
+	return Object.keys(detectMap.versions).length ? detectMap : undefined;
+}
+
+/**
+ * 版本安裝目錄下的全域 node_modules：
+ * Windows 的 npm prefix 直接放在安裝目錄下，POSIX 則位於 lib/node_modules
+ */
+export function _getFnmNodeModulesRoot(installationRoot: string): string
+{
+	const windowsStyleRoot = join(installationRoot, 'node_modules');
+
+	return existsSync(windowsStyleRoot) ? windowsStyleRoot : join(installationRoot, 'lib/node_modules');
+}
+
+/**
+ * 列出版本安裝目錄內已安裝的全域套件，依名稱排序
+ *
+ * @param installationRoot - 版本安裝目錄 / Version installation root
+ * @returns 已安裝套件清單；目錄不存在時回傳空清單
+ */
+export async function _listFnmInstalledPackages(installationRoot: string): Promise<IFnmInstalledPackage[]>
+{
+	const nodeModulesRoot = _getFnmNodeModulesRoot(installationRoot);
+	const list: IFnmInstalledPackage[] = [];
+
+	if (!existsSync(nodeModulesRoot))
+	{
+		return list;
+	}
+
+	/**
+	 * 只比對單層與 scoped 雙層的 package.json，避免深入遞迴子依賴；
+	 * npm 本體隨 Node 附帶、非使用者安裝，予以排除
+	 */
+	for await (const pkgFile of globStream([
+		'@*/*/package.json',
+		'*/package.json',
+	], {
+		cwd: nodeModulesRoot,
+		absolute: true,
+		ignore: ['npm/**'],
+	}))
+	{
+		const pkg = readPackageJson(pkgFile);
+
+		if (pkg.name && pkg.version)
+		{
+			list.push({
+				name: pkg.name,
+				version: pkg.version,
+				spec: `${pkg.name}@${pkg.version}`,
+			});
+		}
+	}
+
+	return list.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * 依勾選結果取出待遷移的套件規格：
+ * 選到「全部」即整批，選到 (none) 或未勾選則為空，其餘為勾選的個別套件
+ *
+ * @param picked - 使用者勾選的值 / Values picked by the user
+ * @param packages - 版本A的已安裝套件清單 / Installed packages of version A
+ * @returns 待遷移的 name@version 規格清單
+ */
+export function _resolveFnmMigrateSpecs(picked: readonly string[], packages: readonly IFnmInstalledPackage[]): string[]
+{
+	if (picked.includes(EnumFnmMigrationPick.all))
+	{
+		return packages.map(pkg => pkg.spec);
+	}
+
+	if (picked.includes(EnumFnmMigrationPick.none))
+	{
+		return [];
+	}
+
+	return [...picked];
+}
+
+/**
+ * 以 npm install -g 安裝到目標版本：
+ * npm_config_prefix 指向版本安裝目錄，使全域套件落在該版本的 node_modules
+ *
+ * @param prefix - 目標版本安裝目錄 / Target version installation root
+ * @param spec - 套件規格 name@version / Package spec
+ * @returns 安裝成功為 true
+ */
+export function _npmInstallGlobalToPrefix(prefix: string, spec: string): boolean
+{
+	const result = spawnSync('npm', ['install', '-g', spec], {
+		cwd: prefix,
+		env: {
+			...process.env,
+			npm_config_prefix: prefix,
+		},
+		/**
+		 * Windows 的 npm 為 .cmd，需經 shell 才能啟動；
+		 * spec 不含空白，交給 shell 串接無注入風險
+		 */
+		shell: process.platform === 'win32',
+		stdio: 'inherit',
+	});
+
+	return !result.error && result.status === 0;
+}

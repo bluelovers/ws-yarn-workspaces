@@ -1,0 +1,27 @@
+import { Argv } from 'yargs';
+import { IYargsSync, IUnpackYargsSync } from '@yarn-tool/types';
+import { ITSOmitIndexSignatures } from 'ts-type';
+
+export type IFnmMigrationArgv = ITSOmitIndexSignatures<IUnpackYargsSync<ReturnType<typeof setupToYargs>>>;
+export type IFnmMigrationArgvPartial = Partial<IFnmMigrationArgv>;
+
+export function setupToYargs<T>(yargs: Argv<T>)
+{
+	const _return = yargs
+		.option('from', {
+			type: 'string',
+			description: 'source version (A); skips its prompt when provided',
+		})
+		.option('to', {
+			type: 'string',
+			description: 'target version (B); skips its prompt when provided',
+		})
+		.option('packages', {
+			type: 'string',
+			array: true,
+			description: 'package specs name@version to migrate; skips the package list prompt when provided',
+		})
+	;
+
+	return _return as any as IYargsSync<typeof _return>
+}
