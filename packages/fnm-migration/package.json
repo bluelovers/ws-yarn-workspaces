@@ -1,8 +1,12 @@
 {
   "name": "fnm-migration",
   "version": "1.0.0",
-  "description": "",
+  "description": "CLI to migrate globally installed packages between fnm-managed Node.js versions",
   "keywords": [
+    "fnm",
+    "fnm-migration",
+    "nodejs",
+    "migration",
     "monorepo",
     "workspaces",
     "packages",
