@@ -3,8 +3,9 @@ import { IgnoreFile } from "../../lib/IgnoreFile";
 import { _normalizePathForSnapshot2 } from "../../../../../test/lib/normalizePathForSnapshot";
 
 /**
- * 只有這三個欄位是 prototype 上的 accessor
- *（`get lines()` / `get patterns()` / `get content()`），並非實例的自有屬性
+ * 這三個欄位是 prototype 上的 accessor *（`get lines()` / `get patterns()` / `get content()`），並非實例的自有屬性，
+ * 故快照必須在呼叫當下手動展開；
+ * `get header()` 同為 prototype accessor，但期望值走 `actual` 半邊直接讀取，不需列入
  */
 const __GETTER_KEYS = ['lines', 'patterns', 'content'] as const;
 

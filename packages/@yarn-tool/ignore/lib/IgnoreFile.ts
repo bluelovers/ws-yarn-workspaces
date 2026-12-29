@@ -7,6 +7,7 @@ import {
 	listPatternsOnly,
 	processToLines,
 	removePatterns,
+	serializeHeaderLines,
 	serializeLines,
 } from './lines';
 import { hasPattern } from './filter';
@@ -17,6 +18,8 @@ import { _handleOptionsEndCount, _normalizeAddOptions } from './options';
 import {
 	ICheckIgnoreResult,
 	ICwdOrFindIgnoreFilesOptions, IFinalizeIgnoreLinesOptions, IFindIgnoreFileOptions, IIgnoreFileAddOptions,
+	IIgnoreFileHeaderDetector,
+	IIgnoreFileHeaderDetectorResult,
 	IIgnoreFileOptions,
 } from './types';
 
@@ -63,6 +66,68 @@ function _flattenIgnoreFileInput(
 	}
 
 	return _result
+}
+
+/**
+ * 檢查偵測函式的回傳欄位必須是字串陣列
+ *
+ * 回傳值由外部程式提供，型別在執行期不保證成立——
+ * `lines` 與（有提供時的）`header` 非字串陣列即中斷建立
+ *
+ * @param value - 待檢查的回傳欄位
+ * @param key - 欄位名稱，用於錯誤訊息
+ * @throws TypeError - value 不是字串陣列
+ */
+function _assertHeaderDetectorArray(value: unknown, key: string): asserts value is readonly string[]
+{
+	if (!Array.isArray(value) || value.some(line => typeof line !== 'string'))
+	{
+		throw new TypeError(`IIgnoreFileHeaderDetector 回傳的 ${key} 必須是字串陣列`)
+	}
+}
+
+/**
+ * 交由偵測函式取得檔案抬頭 (file header) 與修剪後的內文
+ *
+ * `detectHeader` 收到整份行陣列與目前實例，回傳的 `header` 即為抬頭、
+ * `lines` 取代原行陣列；不回傳時維持原行陣列、無抬頭。
+ * 抬頭改由 {@link IgnoreFile.header} 獨立保存，
+ * 之後的行陣列操作與輸出整理都不再觸及它。
+ *
+ * @param lines - 行陣列
+ * @param detectHeader - 抬頭偵測，省略時不偵測
+ * @param self - 目前建立中的 IgnoreFile 實例
+ * @returns 抬頭行與套用後的行陣列
+ * @throws TypeError - 有回傳但 `lines` 或（有提供時的）`header` 不是字串陣列
+ */
+function _detectHeaderLines(
+	lines: string[],
+	detectHeader: IIgnoreFileHeaderDetector | undefined,
+	self: IgnoreFile,
+): { header: string[], lines: string[] }
+{
+	if (!detectHeader)
+	{
+		return { header: [], lines }
+	}
+
+	const _result = detectHeader(lines, self) as IIgnoreFileHeaderDetectorResult | null | undefined;
+
+	if (_result == null)
+	{
+		return { header: [], lines }
+	}
+
+	_assertHeaderDetectorArray(_result.lines, 'lines')
+
+	if (_result.header === undefined)
+	{
+		return { header: [], lines: [..._result.lines] }
+	}
+
+	_assertHeaderDetectorArray(_result.header, 'header')
+
+	return { header: [..._result.header], lines: [..._result.lines] }
 }
 
 /**
@@ -163,6 +228,14 @@ export class IgnoreFile implements ignore.Ignore
 	protected _lines: string[]
 
 	/**
+	 * 檔案抬頭 (file header) 行；未偵測且未設定時不建立此屬性，讀取回空陣列
+	 *
+	 * 獨立於 {@link _lines} 之外：輸出固定置於最上方，
+	 * 新增、整理等行陣列操作不會搬移或改寫它
+	 */
+	protected _header?: string[]
+
+	/**
 	 * ignore 比對實例的快取，由 {@link toIgnore} 建立；
 	 * 行陣列變動後的處置見各操作方法內部的說明
 	 */
@@ -176,11 +249,16 @@ export class IgnoreFile implements ignore.Ignore
 	 * 之後由 {@link content} / {@link stringify} 依數量還原結尾換行；
 	 * 傳入 `false` 的一項表示該側不自動記錄。
 	 *
-	 * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容。
+	 * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容，
+	 * 並原樣承接其檔案抬頭 (file header) 狀態、不重跑偵測。
+	 *
+	 * 其他輸入在 `options.detectHeader` 提供時交其偵測（見 {@link header}）：
+	 * 回傳的 `header` 抽出為抬頭、`lines` 取代行陣列，
+	 * 再剝除首尾空行——抬頭與內文之間的空行因此記入 `startCount`，輸出時原樣還原。
 	 *
 	 * @param path - ignore 檔案路徑
 	 * @param content - 檔案內容、行陣列或另一個 {@link IgnoreFile}，省略時視為空白檔案
-	 * @param options - 實例設定，控管 {@link finalize}
+	 * @param options - 實例設定，控管 {@link finalize} 與抬頭偵測
 	 *
 	 * @example
 	 * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n\n!keep.log\n')
@@ -196,14 +274,55 @@ export class IgnoreFile implements ignore.Ignore
 		this.options = options ?? {}
 
 		/**
+		 * 單一 IgnoreFile 輸入原樣承接其抬頭狀態（含無抬頭）、不重跑偵測——
+		 * 抬頭已在來源實例處理過，重跑會重複轉換；
+		 * 陣列中的 IgnoreFile 則隨其位置連同抬頭一起展開
+		 */
+		const _sourceHeader = content instanceof IgnoreFile ? content.header : null
+
+		/**
 		 * 字串維持原樣交由 processToLines 切分；IgnoreFile 與陣列輸入先展開為行陣列，
 		 * 兩種輸入語意不同，不能一律先攤平
 		 */
-		const _content = content == null || typeof content === 'string'
-			? content ?? ''
-			: _flattenIgnoreFileInput(content, file => file.lines)
+		let _content: IIgnoreFileInput;
+
+		if (content == null || typeof content === 'string')
+		{
+			_content = content ?? '';
+		}
+		else if (content instanceof IgnoreFile)
+		{
+			_content = content.lines;
+		}
+		else
+		{
+			_content = _flattenIgnoreFileInput(content, file => [...file.header, ...file.lines]);
+		}
 
 		this._lines = processToLines(_content as ITSValueOrArrayMaybeReadonly<string>)
+
+		/**
+		 * 抬頭須在首尾空行剝除前抽出：抬頭與內文之間的空行
+		 * 才會記入 startCount、於輸出時原樣還原
+		 */
+		if (_sourceHeader)
+		{
+			if (_sourceHeader.length)
+			{
+				this._header = [..._sourceHeader];
+			}
+		}
+		else
+		{
+			const _detected = _detectHeaderLines(this._lines, this.options.detectHeader, this);
+
+			this._lines = _detected.lines;
+
+			if (_detected.header.length)
+			{
+				this._header = _detected.header;
+			}
+		}
 
 		const { lines, startCount, endCount } = _handleOptionsEndCount(this.options, { lines: this._lines });
 
@@ -213,15 +332,19 @@ export class IgnoreFile implements ignore.Ignore
 	}
 
 	/**
-	 * 以目前內容與路徑複製一份實例
+	 * 以目前內容與路徑複製一份實例（含檔案抬頭）
+	 *
+	 * 以自身作為內容輸入：行陣列與抬頭狀態原樣承接，不重跑偵測
 	 */
 	clone(): IgnoreFile
 	{
-		return new IgnoreFile(this.path, this._lines, this.options);
+		return new IgnoreFile(this.path, this, this.options);
 	}
 
 	/**
 	 * 目前的行陣列
+	 *
+	 * 已抽出的檔案抬頭不在其中（見 {@link header}）
 	 */
 	get lines(): readonly string[]
 	{
@@ -229,14 +352,53 @@ export class IgnoreFile implements ignore.Ignore
 	}
 
 	/**
-	 * 目前的內容（LF 行尾）
+	 * 檔案抬頭 (file header) 的行
+	 *
+	 * 由建構時的 {@link IIgnoreFileOptions.detectHeader} 偵測抽出，或以 {@link header} 設定；
+	 * 獨立於 {@link lines} 之外，輸出時固定置於最上方，
+	 * 新增、整理等行陣列操作不會搬移或改寫它。
+	 *
+	 * 未偵測且未設定時回空陣列。
+	 *
+	 * @example
+	 * const file = new IgnoreFile('/path/to/.gitignore', '# header\n\n*.log\n', {
+	 * 	detectHeader: lines => lines[0]?.startsWith('#')
+	 * 		? { header: lines.slice(0, 1), lines: lines.slice(1) }
+	 * 		: undefined,
+	 * })
+	 * file.header // ['# header'] —— 抬頭已抽出
+	 * file.lines // ['*.log']
+	 */
+	get header(): readonly string[]
+	{
+		return this._header ?? []
+	}
+
+	/**
+	 * 設定檔案抬頭
+	 *
+	 * 新抬頭一律輸出於最上方；{@link lines} 不受影響——
+	 * 既有的抬頭不併入其中，也不會因此從中移除任何行。
+	 *
+	 * @param content - 抬頭內容（字串或行陣列）；空字串或空陣列清除抬頭
+	 */
+	set header(content: ITSValueOrArrayMaybeReadonly<string>)
+	{
+		this._header = processToLines(content)
+	}
+
+	/**
+	 * 目前的內容（LF 行尾），檔案抬頭固定輸出於最上方
 	 *
 	 * 兩側刻意不同：`startCount` 收斂（超出範圍的數字夾進範圍），
 	 * `endCount` 維持回歸預設值（`_normalizeEndCount` 內建的上限）
 	 */
 	get content(): string
 	{
-		return _stringifyEndOfLine(this.options.startCount, void 0, true) + serializeLines(this._lines) + _stringifyEndOfLine(this.options.endCount)
+		return serializeHeaderLines(this.header)
+			+ _stringifyEndOfLine(this.options.startCount, void 0, true)
+			+ serializeLines(this._lines)
+			+ _stringifyEndOfLine(this.options.endCount)
 	}
 
 	/**
