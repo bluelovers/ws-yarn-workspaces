@@ -13,7 +13,6 @@
     "package",
     "yarn-workspaces",
     "yarn-tool",
-    "nodejs",
     "yarn",
     "pnpm",
     "npm",
