@@ -649,6 +649,29 @@ test(`addList 字串批次的空行不隨 patternsOnly 改變`, (t: TestContext)
 	t.assert.deepStrictEqual([...fileTrue.lines], ['*.tmp', '', '*.log'])
 })
 
+test(`addList 混合 string 與 IgnoreFile 輸入`, (t: TestContext) =>
+{
+	const source = IgnoreFile.from(__FIXTURE_GITIGNORE)
+
+	/**
+	 * 省略選項時 IgnoreFile 展開為行陣列（保留註解與空行），
+	 * 字串項目維持相對位置、夾在展開內容的前後
+	 */
+	const fileOmitted = new IgnoreFile(__VIRTUAL_GITIGNORE, '*.tmp')
+	fileOmitted.addList(['*.css', source, '*.png'])
+
+	t.assert.deepStrictEqual([...fileOmitted.lines], ['*.tmp', '*.css', ...FIXTURE_LINES, '*.png'])
+
+	/**
+	 * 傳 `patternsOnly: true` 時 IgnoreFile 只展開規則清單，
+	 * 字串項目不受影響、仍維持相對位置
+	 */
+	const fileTrue = new IgnoreFile(__VIRTUAL_GITIGNORE, '*.tmp')
+	fileTrue.addList(['*.css', source, '*.png'], { patternsOnly: true })
+
+	t.assert.deepStrictEqual([...fileTrue.lines], ['*.tmp', '*.css', '*.log', '!keep.log', '*.png'])
+})
+
 test(`add 的變數參數可混入 IgnoreFile`, (t: TestContext) =>
 {
 	const source = IgnoreFile.from(__FIXTURE_GITIGNORE)
