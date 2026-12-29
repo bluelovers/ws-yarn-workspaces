@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.61](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.60...@yarn-tool/static-file@3.0.61) (2026-12-29)
+
+
+### BREAKING CHANGES
+
+* **@yarn-tool/static-file:** 整合進階檔案抬頭偵測與合併策略
+
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/static-file:** 整合進階檔案抬頭偵測與合併策略 ([3a68ab9](https://github.com/bluelovers/ws-yarn-workspaces/commit/3a68ab99635e52ac58e1c43650ca76c44601152f))
+
+
+### 📚　Documentation
+
+* **@yarn-tool/static-file:** 更新測試目錄結構說明並新增快取與基準測試路徑 ([86aeaa0](https://github.com/bluelovers/ws-yarn-workspaces/commit/86aeaa00d9814acdf786020b7609d4fd9927634d))
+* **@yarn-tool/static-file:** 更新測試目錄結構說明與路徑常數 ([e87a537](https://github.com/bluelovers/ws-yarn-workspaces/commit/e87a5378b3a56e4f63bea8912182fa1a6004d834))
+
+
+### 🛠　Build System
+
+* update build ([17eabaa](https://github.com/bluelovers/ws-yarn-workspaces/commit/17eabaa0c0eb51bb8c6b7fcbf879671224f3dc57))
+
+
 ## [3.0.60](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/static-file@3.0.59...@yarn-tool/static-file@3.0.60) (2026-12-28)
 
 

@@ -3,6 +3,55 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.23](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ignore@1.0.22...@yarn-tool/ignore@1.0.23) (2026-12-29)
+
+
+### BREAKING CHANGES
+
+* **@yarn-tool/ignore:** 新增檔案抬頭 (file header) 偵測功能
+
+
+
+### 🐛　Bug Fixes
+
+* **@yarn-tool/ignore:** 在測試腳本中整合檔案抬頭偵測邏輯 ([b5726c7](https://github.com/bluelovers/ws-yarn-workspaces/commit/b5726c78b7ccc8bfaf77214bfb8e0ba4b7089444))
+* **@yarn-tool/ignore:** 擴充 &#x60;addList&#x60; 選項以支援保留註解與空行 ([11c797a](https://github.com/bluelovers/ws-yarn-workspaces/commit/11c797ae7f786a7092a6f73c255acc2b1f0c5205))
+
+
+### ✨　Features
+
+* **@yarn-tool/ignore:** 提取檔案抬頭偵測邏輯至預設配置 ([f062d4e](https://github.com/bluelovers/ws-yarn-workspaces/commit/f062d4e91af51dbbd2a8977ff2444aead9ec3680))
+* **@yarn-tool/ignore:** 實作檔案抬頭 (file header) 的合併與覆蓋策略 ([52c7dae](https://github.com/bluelovers/ws-yarn-workspaces/commit/52c7daedb725070020b02ec3615fdb2d975dd5b0))
+* **@yarn-tool/ignore/preset:** 新增進階檔案抬頭偵測器 ([be011b8](https://github.com/bluelovers/ws-yarn-workspaces/commit/be011b817f3c81825adce0e64df85c379f4c030b))
+
+
+### 📦　Code Refactoring
+
+* **@yarn-tool/ignore:** 新增檔案抬頭 (file header) 偵測功能 ([0aa6e90](https://github.com/bluelovers/ws-yarn-workspaces/commit/0aa6e904ba9677368f8bf2350ad05c4af63da545))
+* **@yarn-tool/ignore:** 優化 &#x60;addPatterns&#x60; 邏輯並修正註解說明 ([6de6fd9](https://github.com/bluelovers/ws-yarn-workspaces/commit/6de6fd953aedca23dd02fa42072151498df4816d))
+* **@yarn-tool/ignore:** 移除程式碼註解中的英文說明 ([c498ede](https://github.com/bluelovers/ws-yarn-workspaces/commit/c498ede21cfa81ab49f5c125d980457465f7b54c))
+* **@yarn-tool/ignore/test:** 優化測試輔助工具與重構測試路徑管理 ([8406b00](https://github.com/bluelovers/ws-yarn-workspaces/commit/8406b00b567f32964f7099a7dd1dc2b99bdb2fa2))
+
+
+### 🚨　Tests
+
+* **@yarn-tool/ignore:** 擴充檔案抬頭偵測功能的單元測試 ([2577966](https://github.com/bluelovers/ws-yarn-workspaces/commit/2577966f18fe2a3ef3b7c195038ee88b6a00c0e1))
+* **@yarn-tool/ignore:** 新增快取合併情境測試案例 ([5a236d3](https://github.com/bluelovers/ws-yarn-workspaces/commit/5a236d333bf43a82a33f79a311ee29274e71bedf))
+* **@yarn-tool/ignore:** 新增 &#x60;addList&#x60; 混合輸入的測試案例 ([85925fa](https://github.com/bluelovers/ws-yarn-workspaces/commit/85925fa5c8d0f6a51d0b8f8f213f53b1d3ef2817))
+* **@yarn-tool/ignore:** 移除測試檔案中的英文註解與說明 ([deb7565](https://github.com/bluelovers/ws-yarn-workspaces/commit/deb756577ef9b992ec21961cb326d5bec4c403d6))
+
+
+### 🛠　Build System
+
+* update build ([17eabaa](https://github.com/bluelovers/ws-yarn-workspaces/commit/17eabaa0c0eb51bb8c6b7fcbf879671224f3dc57))
+* update build ([892e380](https://github.com/bluelovers/ws-yarn-workspaces/commit/892e380e5e50fe1b40a92b0706d8f65ebf56f9bb))
+
+
+### 🔖　Miscellaneous
+
+* . ([17832d8](https://github.com/bluelovers/ws-yarn-workspaces/commit/17832d897764f603e2b227e5eea159f73842430f))
+
+
 ## [1.0.22](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ignore@1.0.21...@yarn-tool/ignore@1.0.22) (2026-12-26)
 
 

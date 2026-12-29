@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.2](https://github.com/bluelovers/ws-yarn-workspaces/compare/fnm-migration@1.0.1...fnm-migration@1.0.2) (2026-12-29)
+
+
+
+### 🔖　Miscellaneous
+
+* . ([92fd91f](https://github.com/bluelovers/ws-yarn-workspaces/commit/92fd91f4a611ab47e8cf30fc74ef3aa4aa3c534a))
+
+
 ## 1.0.1 (2026-12-28)
 
 

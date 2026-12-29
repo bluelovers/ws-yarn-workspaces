@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.14](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.13...@yarn-tool/ws-pkg-summary@1.0.14) (2026-12-29)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/ws-pkg-summary:** 在 CLI 報告中新增視窗截斷提示 ([c0a4bcf](https://github.com/bluelovers/ws-yarn-workspaces/commit/c0a4bcf58f1960d53be23b6d42565b6daaab0acb))
+
+
+### 🛠　Build System
+
+* update build ([892e380](https://github.com/bluelovers/ws-yarn-workspaces/commit/892e380e5e50fe1b40a92b0706d8f65ebf56f9bb))
+
+
 ## [1.0.13](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.12...@yarn-tool/ws-pkg-summary@1.0.13) (2026-12-28)
 
 **Note:** Version bump only for package @yarn-tool/ws-pkg-summary

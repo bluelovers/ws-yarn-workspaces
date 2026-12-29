@@ -1,6 +1,6 @@
 {
   "name": "fnm-migration",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "CLI to migrate globally installed packages between fnm-managed Node.js versions",
   "keywords": [
     "fnm",
