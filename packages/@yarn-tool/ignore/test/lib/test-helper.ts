@@ -1,6 +1,14 @@
 import { TestContext } from "node:test";
+import path from "upath2";
 import { IgnoreFile } from "../../lib/IgnoreFile";
 import { _normalizePathForSnapshot2 } from "../../../../../test/lib/normalizePathForSnapshot";
+import { __TEST_TEMP } from "../__root";
+
+/**
+ * 虛擬路徑：內容斷言一律以 stringify() 的回傳值比對，
+ * 不建立、不寫入任何檔案，也就沒有清理臨時檔案的必要
+ */
+export const __VIRTUAL_GITIGNORE = path.join(__TEST_TEMP, 'virtual/.gitignore');
 
 /**
  * 這三個欄位是 prototype 上的 accessor *（`get lines()` / `get patterns()` / `get content()`），並非實例的自有屬性，
