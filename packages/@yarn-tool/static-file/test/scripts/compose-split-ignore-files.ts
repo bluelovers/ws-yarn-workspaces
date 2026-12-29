@@ -8,6 +8,8 @@
  * 3. other/ 分類（重複與冗餘規則）永不輸出。
  * 4. 行陣列直接作為內容交給 IgnoreFile 保存（支援陣列內容與自動 EOF 結尾換行），
  *    預設優化會去重（保留最後一筆）。
+ * 5. 抬頭 (file header) 以 detectHeaderAdvanced 偵測；組合內容沒有抬頭時，
+ *    沿用既有輸出檔的抬頭（if-missing）。
  *
  * 待組合的分類與輸出檔名請見 lib 的 {@link IGNORE_SPLIT_TARGETS}（單一事實來源）。
  *
@@ -15,7 +17,9 @@
  * 輸出：test/fixtures/out/gitignore、test/fixtures/out/npmignore
  */
 import { join } from 'path';
+import { existsSync } from 'fs';
 import { IgnoreFile } from '@yarn-tool/ignore/lib/IgnoreFile';
+import { detectHeaderAdvanced } from '@yarn-tool/ignore/lib/preset/detect-header';
 import { __ROOT } from '../__root';
 import type { IIgnoreSplitTargetBucket } from './lib/ignore-split';
 import {
@@ -70,9 +74,27 @@ function main(): void
 
 		/**
 		 * 行陣列直接交給 IgnoreFile：建構子接受陣列內容，
-		 * 結尾空行（EOF 換行）自動記錄並於輸出時還原，無需自行展開或補空行
+		 * 結尾空行（EOF 換行）自動記錄並於輸出時還原，無需自行展開或補空行；
+		 * 抬頭由 detectHeaderAdvanced 偵測
 		 */
-		const ignoreFile = new IgnoreFile(path, compose(bucket));
+		const ignoreFile = new IgnoreFile(path, compose(bucket), {
+			detectHeader: detectHeaderAdvanced,
+		});
+
+		/**
+		 * 組合內容沒有抬頭時，沿用既有輸出檔的抬頭（if-missing）
+		 */
+		if (!ignoreFile.header.length && existsSync(path))
+		{
+			const existingHeader = IgnoreFile.from(path, {
+				detectHeader: detectHeaderAdvanced,
+			}).header;
+
+			if (existingHeader.length)
+			{
+				ignoreFile.header = existingHeader;
+			}
+		}
 
 		ignoreFile.save();
 

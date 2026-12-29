@@ -7,6 +7,8 @@
  * @module mergeIgnoreFiles
  */
 import { IgnoreFile } from '@yarn-tool/ignore/lib/IgnoreFile';
+import { detectHeaderAdvanced } from '@yarn-tool/ignore/lib/preset/detect-header';
+import { EnumIgnoreFileAddHeaderMode } from '@yarn-tool/ignore/lib/types';
 import { existsSync } from 'fs-extra';
 import { basename, resolve } from 'path';
 import { EnumMergeIgnoreFilesDirection, ICopyStaticFilesOptionsRuntime, IIgnoreFilesSnapshot, IStaticFilesMapArray } from './types';
@@ -68,6 +70,7 @@ export function _readIgnoreFilesSnapshot(cwd: string): IIgnoreFilesSnapshot
 
 		snapshot.set(targetFile, IgnoreFile.from(targetFileFull, {
 			endCount: true,
+			detectHeader: detectHeaderAdvanced,
 		}));
 	}
 
@@ -133,6 +136,7 @@ export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndP
 		 */
 		const copiedIgnoreFile = IgnoreFile.from(targetFileFull, {
 			endCount: true,
+			detectHeader: detectHeaderAdvanced,
 		});
 
 		/**
@@ -140,10 +144,13 @@ export function mergeIgnoreFiles<K extends string = string>(options: ITSPickAndP
 		 *
 		 * 樣板規則勝出 (PREFER_TEMPLATE) 時以既有規則為基底、樣板規則接在後方；
 		 * 既有規則勝出 (PREFER_SNAPSHOT，預設) 時以樣板為基底、既有規則接在後方。
+		 *
+		 * 抬頭 (file header) 以 if-missing 合併：基底已有抬頭則保留，
+		 * 基底無抬頭時才取來源的抬頭。
 		 */
 		const mergedIgnoreFile = mergeIgnoreFilesDirection === EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE
-			? oldIgnoreFile.addList(copiedIgnoreFile, true)
-			: copiedIgnoreFile.addList(oldIgnoreFile, true)
+			? oldIgnoreFile.addList(copiedIgnoreFile, { force: true, headerMode: EnumIgnoreFileAddHeaderMode.IF_MISSING })
+			: copiedIgnoreFile.addList(oldIgnoreFile, { force: true, headerMode: EnumIgnoreFileAddHeaderMode.IF_MISSING })
 		;
 
 		/**

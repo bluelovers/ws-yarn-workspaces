@@ -6,6 +6,8 @@
  */
 import * as path from 'path';
 import { IgnoreFile } from '@yarn-tool/ignore/lib/IgnoreFile';
+import { detectHeaderAdvanced } from '@yarn-tool/ignore/lib/preset/detect-header';
+import { EnumIgnoreFileAddHeaderMode } from '@yarn-tool/ignore/lib/types';
 import { __ROOT } from '../__root';
 import {
 	defaultCopyStaticFiles,
@@ -77,10 +79,12 @@ function updateIgnoreFile(filePath: string, staticFiles: string[]): void
 {
 
 	/**
-	 * 以 IgnoreFile 讀取：內容統一為行陣列，結尾空白行已由建構處理
+	 * 以 IgnoreFile 讀取：內容統一為行陣列，結尾空白行已由建構處理，
+	 * 抬頭 (file header) 以 detectHeaderAdvanced 偵測並置頂輸出
 	 */
 	const ignoreFile = IgnoreFile.from(filePath, {
 		endCount: true,
+		detectHeader: detectHeaderAdvanced,
 	});
 
 	const lines: string[] = [];
@@ -91,7 +95,7 @@ function updateIgnoreFile(filePath: string, staticFiles: string[]): void
 	lines.push(FOOTER);
 	lines.push('');
 
-	ignoreFile.addList(lines, true);
+	ignoreFile.addList(lines, { force: true, headerMode: EnumIgnoreFileAddHeaderMode.IF_MISSING });
 
 	ignoreFile.outputFile(filePath);
 }
