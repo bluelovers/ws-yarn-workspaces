@@ -1,15 +1,22 @@
 /**
- * 測試路徑架構
+ * Test Directory Structure
  *
  * test/
- * ├── fixtures/              ← 測試資料夾（唯讀）
- * └── temp/                 ← 臨時檔案（可寫，永遠建立子資料夾）
- *     ├── fake-lib/
- *     └── temp-pkg/
+ * ├── fixtures/              # Static test fixtures (read-only)
+ * ├── temp/                  # Temporary files (writable; always use dedicated subdirectories)
+ * │   ├── fake-lib/
+ * │   └── temp-pkg/
+ * ├── scripts/               # Project or workspace test scripts and utilities
+ * ├── cache/                 # Cache files generated during tests
+ * ├── test-helper/           # Test utilities and shared helpers (e.g. lib/, util/)
+ * ├── benchmark/             # Benchmark tests and related resources
+ * └── __root.ts              # Entry point for resolving stable test paths (this file)
+ *
  */
 /// <reference types="node" />
 /**
  * 如果不需要 upath2 可改用 path
+ * 或環境未安裝 upath2 時
  */
 // import path from 'path';
 import path from 'upath2';
@@ -43,6 +50,16 @@ export const __TEST_FIXTURES = path.join(__TEST_ROOT, 'fixtures');
  * 臨時檔案（可寫，永遠建立子資料夾）
  * 基於 {@link __TEST_ROOT}
  *
+ * test/
+ * ├── fixtures/              ← 測試資料夾（唯讀）
+ * └── temp/                 ← 臨時檔案（可寫，永遠建立子資料夾）
+ *     ├── fake-lib/
+ *     └── temp-pkg/
+ *
  * @default test/temp
  */
 export const __TEST_TEMP = path.join(__TEST_ROOT, 'temp');
+
+export const __TEST_CACHE = path.join(__TEST_ROOT, 'cache');
+
+export const __TEST_BENCHMARK = path.join(__TEST_ROOT, 'benchmark');
