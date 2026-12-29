@@ -16,6 +16,8 @@ import { ITSArrayListMaybeReadonly, ITSValueOrArrayMaybeReadonly } from 'ts-type
 import { _stringifyEndOfLine } from './normalize';
 import { _handleOptionsEndCount, _normalizeAddOptions } from './options';
 import {
+	EnumIgnoreFileAddHeaderMode,
+	EnumIgnoreFileAddHeaderOrder,
 	ICheckIgnoreResult,
 	ICwdOrFindIgnoreFilesOptions, IFinalizeIgnoreLinesOptions, IFindIgnoreFileOptions, IIgnoreFileAddOptions,
 	IIgnoreFileHeaderDetector,
@@ -128,6 +130,61 @@ function _detectHeaderLines(
 	_assertHeaderDetectorArray(_result.header, 'header')
 
 	return { header: [..._result.header], lines: [..._result.lines] }
+}
+
+/**
+ * 依選項取用輸入 IgnoreFile 的檔案抬頭 (file header)
+ *
+ * `headerMode` 決定寫入時機：`OVERWRITE` 直接覆蓋 base 的抬頭、
+ * `IF_MISSING` 只在 base 無抬頭時寫入；`headerOrder` 決定多個輸入同時帶抬頭時
+ * 哪個生效（`FIRST` 第一個、`LAST` 最後一個，均只取「有抬頭的輸入」）。
+ * 選不到抬頭或 mode 省略時不動 base。
+ *
+ * @param self - 接收抬頭的實例
+ * @param options - 新增選項，讀 `headerMode` / `headerOrder`
+ * @param inputHeaders - 各輸入 IgnoreFile 的抬頭，依輸入順序
+ */
+function _applyInputHeader(
+	self: IgnoreFile,
+	options: IIgnoreFileAddOptions,
+	inputHeaders: readonly (readonly string[])[],
+): void
+{
+	const _mode = options.headerMode;
+
+	if (_mode == null || _mode === EnumIgnoreFileAddHeaderMode.NONE)
+	{
+		return;
+	}
+
+	const _order = options.headerOrder ?? EnumIgnoreFileAddHeaderOrder.LAST;
+
+	let _header: readonly string[] | undefined;
+
+	for (const _input of inputHeaders)
+	{
+		if (!_input.length)
+		{
+			continue;
+		}
+
+		_header = _input;
+
+		if (_order === EnumIgnoreFileAddHeaderOrder.FIRST)
+		{
+			break;
+		}
+	}
+
+	if (!_header)
+	{
+		return;
+	}
+
+	if (_mode === EnumIgnoreFileAddHeaderMode.OVERWRITE || !self.header.length)
+	{
+		self.header = _header;
+	}
 }
 
 /**
@@ -459,6 +516,11 @@ export class IgnoreFile implements ignore.Ignore
 	 * 省略時保留輸入的註解與空行，以完整行陣列原樣併入——不做同批次去重，
 	 * 輸入的區塊結構因此完整留存；傳 `true` 時只取其規則清單，同批次的重複項先收斂成一條。
 	 *
+	 * `headerMode` 決定是否取用輸入 {@link IgnoreFile} 的檔案抬頭 (file header)：
+	 * 省略（`NONE`）不取用、base 抬頭不動；`OVERWRITE` 覆蓋 base 的抬頭；
+	 * `IF_MISSING` 只在 base 無抬頭時寫入。多個輸入同時帶抬頭時由 `headerOrder`
+	 * 決定哪個生效（預設 `LAST`）。
+	 *
 	 * 註解與空行維持原位不動，新增行一律接在行陣列的最後。
 	 *
 	 * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
@@ -478,13 +540,16 @@ export class IgnoreFile implements ignore.Ignore
 
 		/**
 		 * IgnoreFile 輸入依 `patternsOnly` 展開為規則清單或行陣列，字串項目原樣保留；
-		 * `expand` 只會為 IgnoreFile 項目呼叫，故 `_hasIgnoreFile` 即「批次含行陣列來源」
+		 * `expand` 只會為 IgnoreFile 項目呼叫，故 `_hasIgnoreFile` 即「批次含行陣列來源」，
+		 * `_inputHeaders` 則依輸入順序留下各 IgnoreFile 的抬頭，供取用抬頭時選取
 		 */
 		let _hasIgnoreFile = false;
+		const _inputHeaders: (readonly string[])[] = [];
 
 		const _patterns = _flattenIgnoreFileInput(patterns, (file) =>
 		{
 			_hasIgnoreFile = true;
+			_inputHeaders.push(file.header);
 
 			return _options.patternsOnly ? file.patterns : file.lines;
 		})
@@ -504,6 +569,11 @@ export class IgnoreFile implements ignore.Ignore
 		 * 註解與空行不參與比對，只併入規則行
 		 */
 		this._ignore?.add(listPatternsOnly(_patterns));
+
+		/**
+		 * 抬頭取用與行陣列新增互不相干：行已併入後，才依選項寫入 base 的抬頭
+		 */
+		_applyInputHeader(this, _options, _inputHeaders);
 
 		return this
 	}

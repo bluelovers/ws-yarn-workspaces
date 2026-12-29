@@ -117,6 +117,43 @@ export interface IIgnoreFileOptions
 }
 
 /**
+ * {@link IgnoreFile.addList} 取用輸入檔案抬頭 (file header) 的時機
+ */
+export enum EnumIgnoreFileAddHeaderMode
+{
+	/**
+	 * 預設：不取用輸入抬頭，base 的抬頭不動
+	 */
+	NONE = 'none',
+
+	/**
+	 * 以輸入抬頭覆蓋 base 的抬頭
+	 */
+	OVERWRITE = 'overwrite',
+
+	/**
+	 * base 無抬頭時才寫入輸入抬頭；已有抬頭則不動
+	 */
+	IF_MISSING = 'if-missing',
+}
+
+/**
+ * 多個輸入同時帶抬頭時，哪一個輸入的抬頭生效
+ */
+export enum EnumIgnoreFileAddHeaderOrder
+{
+	/**
+	 * 第一個帶抬頭的輸入生效，後續忽略
+	 */
+	FIRST = 'first',
+
+	/**
+	 * 最後一個帶抬頭的輸入生效（預設）
+	 */
+	LAST = 'last',
+}
+
+/**
  * IgnoreFile 新增／合併輸入時的選項
  *
  * 以 `boolean | IIgnoreFileAddOptions` 聯集傳入：布林值為 `force` 的簡寫，
@@ -134,6 +171,23 @@ export interface IIgnoreFileAddOptions
 	 * 省略時輸入以完整行陣列 (lines) 原樣併入，區塊結構完整留存
 	 */
 	patternsOnly?: boolean;
+
+	/**
+	 * 取用輸入 {@link IgnoreFile} 抬頭的時機，見 {@link EnumIgnoreFileAddHeaderMode}
+	 *
+	 * 省略（`NONE`）時不取用輸入抬頭、base 抬頭不動；
+	 * 只有 IgnoreFile 項目提供抬頭，字串項目不參與，
+	 * 無抬頭的輸入不參與覆蓋（不會因此清掉 base 的抬頭）。
+	 * 與 `patternsOnly` 無關：抬頭獨立於行陣列之外，兩種展開方式都取用。
+	 */
+	headerMode?: EnumIgnoreFileAddHeaderMode;
+
+	/**
+	 * 多個輸入同時帶抬頭時哪個生效，見 {@link EnumIgnoreFileAddHeaderOrder}
+	 *
+	 * 預設 `LAST`；僅在 `headerMode` 非 `NONE` 時有意義
+	 */
+	headerOrder?: EnumIgnoreFileAddHeaderOrder;
 }
 
 /**

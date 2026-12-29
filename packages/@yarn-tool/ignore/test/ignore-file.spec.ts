@@ -8,7 +8,7 @@ import { IgnoreFile } from '../lib/IgnoreFile'
 import { lineType } from '../lib/line-token'
 import { __TEST_FIXTURES, __TEST_TEMP } from './__root'
 import { snapshotIgnoreFile } from './lib/test-helper'
-import { EnumConst, EnumLineType } from '../lib/types';
+import { EnumConst, EnumIgnoreFileAddHeaderMode, EnumIgnoreFileAddHeaderOrder, EnumLineType } from '../lib/types';
 
 /**
  * 起點：資料夾內有 nested/.dockerignore，可驗證「指定檔名」的搜尋
@@ -868,4 +868,102 @@ test(`clone 與 cloneIgnoreFile 保留檔案抬頭`, (t: TestContext) =>
 
 	t.assert.deepStrictEqual([...file.clone().header], ['# file header'])
 	t.assert.deepStrictEqual([...IgnoreFile.cloneIgnoreFile(file).header], ['# file header'])
+})
+
+test(`addList 預設不取用輸入的檔案抬頭`, (t: TestContext) =>
+{
+	const source = new IgnoreFile(__VIRTUAL_GITIGNORE, '# input header\n*.log', {
+		detectHeader,
+	})
+
+	/**
+	 * base 有抬頭：維持原樣，輸入抬頭不被帶入
+	 */
+	const base = new IgnoreFile(__VIRTUAL_GITIGNORE, '# base header\n!keep.log', {
+		detectHeader,
+	})
+
+	base.addList(source)
+
+	t.assert.deepStrictEqual([...base.header], ['# base header'])
+
+	/**
+	 * base 無抬頭：也不會自動寫入
+	 */
+	const bare = new IgnoreFile(__VIRTUAL_GITIGNORE, '!keep.log')
+
+	bare.addList(source)
+
+	t.assert.deepStrictEqual([...bare.header], [])
+})
+
+test(`addList headerMode: OVERWRITE 覆蓋 base 抬頭，headerOrder 決定哪個輸入生效`, (t: TestContext) =>
+{
+	const first = new IgnoreFile(__VIRTUAL_GITIGNORE, '# header one\n*.log', { detectHeader })
+	const second = new IgnoreFile(__VIRTUAL_GITIGNORE, '# header two\n*.css', { detectHeader })
+
+	/**
+	 * 預設 LAST：最後一個帶抬頭的輸入生效；字串項目不參與選取
+	 */
+	const last = new IgnoreFile(__VIRTUAL_GITIGNORE, '# base header\n!keep.log', { detectHeader })
+
+	last.addList([first, '*.png', second], {
+		headerMode: EnumIgnoreFileAddHeaderMode.OVERWRITE,
+	})
+
+	t.assert.deepStrictEqual([...last.header], ['# header two'])
+
+	/**
+	 * FIRST：第一個帶抬頭的輸入生效，後續忽略
+	 */
+	const overridden = new IgnoreFile(__VIRTUAL_GITIGNORE, '# base header\n!keep.log', { detectHeader })
+
+	overridden.addList([first, second], {
+		headerMode: EnumIgnoreFileAddHeaderMode.OVERWRITE,
+		headerOrder: EnumIgnoreFileAddHeaderOrder.FIRST,
+	})
+
+	t.assert.deepStrictEqual([...overridden.header], ['# header one'])
+})
+
+test(`addList headerMode: IF_MISSING 只在 base 無抬頭時寫入`, (t: TestContext) =>
+{
+	const source = new IgnoreFile(__VIRTUAL_GITIGNORE, '# input header\n*.log', { detectHeader })
+
+	/**
+	 * base 已有抬頭：不覆蓋
+	 */
+	const base = new IgnoreFile(__VIRTUAL_GITIGNORE, '# base header\n!keep.log', { detectHeader })
+
+	base.addList(source, { headerMode: EnumIgnoreFileAddHeaderMode.IF_MISSING })
+
+	t.assert.deepStrictEqual([...base.header], ['# base header'])
+
+	/**
+	 * base 無抬頭：寫入輸入抬頭；行陣列照常新增，抬頭不混入其中
+	 */
+	const bare = new IgnoreFile(__VIRTUAL_GITIGNORE, '!keep.log')
+
+	bare.addList(source, { headerMode: EnumIgnoreFileAddHeaderMode.IF_MISSING })
+
+	t.assert.deepStrictEqual([...bare.header], ['# input header'])
+	t.assert.deepStrictEqual([...bare.lines], ['!keep.log', '*.log'])
+})
+
+test(`addList 取用抬頭與 patternsOnly 無關`, (t: TestContext) =>
+{
+	const source = new IgnoreFile(__VIRTUAL_GITIGNORE, '# input header\n\n# notes\n*.log', { detectHeader })
+
+	/**
+	 * 抬頭獨立於行陣列之外：patternsOnly 只收斂展開的行，不影響抬頭取用
+	 */
+	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, '!keep.log')
+
+	file.addList(source, {
+		headerMode: EnumIgnoreFileAddHeaderMode.OVERWRITE,
+		patternsOnly: true,
+	})
+
+	t.assert.deepStrictEqual([...file.header], ['# input header'])
+	t.assert.deepStrictEqual([...file.lines], ['!keep.log', '*.log'])
 })
