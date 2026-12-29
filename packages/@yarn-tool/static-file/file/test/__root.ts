@@ -2,7 +2,7 @@
  * Test Directory Structure
  *
  * test/
- * ├── fixtures/              # Static test fixtures (read-only)
+ * ├── fixtures/              # Static test fixtures (pre-prepared read-only)
  * ├── temp/                  # Temporary files (writable; always use dedicated subdirectories)
  * │   ├── fake-lib/
  * │   └── temp-pkg/
@@ -39,7 +39,7 @@ export const isWin = process.platform === "win32";
 export const __TEST_ROOT = path.join(__ROOT, 'test');
 
 /**
- * 測試資料夾（唯讀）
+ * 測試資料夾（預先準備的唯讀，用於存放測試用的靜態檔案）
  * 基於 {@link __TEST_ROOT}
  *
  * @default test/fixtures
@@ -60,6 +60,12 @@ export const __TEST_FIXTURES = path.join(__TEST_ROOT, 'fixtures');
  */
 export const __TEST_TEMP = path.join(__TEST_ROOT, 'temp');
 
+/**
+ * @default test/cache
+ */
 export const __TEST_CACHE = path.join(__TEST_ROOT, 'cache');
 
+/**
+ * @default test/benchmark
+ */
 export const __TEST_BENCHMARK = path.join(__TEST_ROOT, 'benchmark');
