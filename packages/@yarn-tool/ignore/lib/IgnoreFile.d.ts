@@ -1,16 +1,14 @@
 import ignore from 'ignore';
 import { ITSArrayListMaybeReadonly, ITSValueOrArrayMaybeReadonly } from 'ts-type';
-import { ICheckIgnoreResult, ICwdOrFindIgnoreFilesOptions, IFinalizeIgnoreLinesOptions, IFindIgnoreFileOptions, IIgnoreFileOptions } from './types';
+import { ICheckIgnoreResult, ICwdOrFindIgnoreFilesOptions, IFinalizeIgnoreLinesOptions, IFindIgnoreFileOptions, IIgnoreFileAddOptions, IIgnoreFileOptions } from './types';
 /**
  * 可作為輸入的資料：字串或另一個 {@link IgnoreFile}，單一項目與陣列形式皆可
- * Data usable as input: a string or another IgnoreFile, as a single item or an array
  */
 export type IIgnoreFileInput = ITSValueOrArrayMaybeReadonly<string | IgnoreFile>;
 /**
  * 單一 ignore 檔案的封裝類別
  *
  * 組合「搜尋 / 讀取 / 編輯 / 保存 / 比對」各項邏輯，但只負責一個檔案。
- * composes find / read / edit / save / match logic, while handling only one file.
  */
 export declare class IgnoreFile implements ignore.Ignore {
     /**
@@ -27,7 +25,6 @@ export declare class IgnoreFile implements ignore.Ignore {
     static from: (path: string, options?: IIgnoreFileOptions) => IgnoreFile;
     /**
      * 複製 ignore 檔案實例
-     * Clone an ignore file instance
      *
      * @param ignoreFile - 要複製的 ignore 檔案實例
      * @param options - 實例設定，控管 {@link finalize}
@@ -35,7 +32,6 @@ export declare class IgnoreFile implements ignore.Ignore {
     static cloneIgnoreFile: (ignoreFile: IgnoreFile, options?: IIgnoreFileOptions) => IgnoreFile;
     /**
      * 從目前目錄向上搜尋指定的 ignore 檔案並建立實例
-     * Search upward from the current directory for the given ignore file
      *
      * 必須明確指定檔名：ignore 檔案有多種（`.gitignore`、`.npmignore`…），
      * 若只取搜尋結果的第一筆，會無法確定開的是 git 還是 npm 的 ignore 檔案。
@@ -67,8 +63,6 @@ export declare class IgnoreFile implements ignore.Ignore {
     /**
      * ignore 比對實例的快取，由 {@link toIgnore} 建立；
      * 行陣列變動後的處置見各操作方法內部的說明
-     * Cache of the ignore instance built by {@link toIgnore};
-     * see the comment inside each mutating method for how it is handled after the lines change
      */
     protected _ignore: ReturnType<typeof ignore>;
     /**
@@ -78,14 +72,8 @@ export declare class IgnoreFile implements ignore.Ignore {
      * 並把剝除數量記錄到 {@link options} 的 `startCount` / `endCount`，
      * 之後由 {@link content} / {@link stringify} 依數量還原結尾換行；
      * 傳入 `false` 的一項表示該側不自動記錄。
-     * Leading/trailing blank lines are stripped at construction and the counts are
-     * recorded as `startCount` / `endCount` in {@link options}, so {@link content} /
-     * {@link stringify} can restore the newlines; passing `false` for one of them
-     * disables the automatic recording on that side.
      *
      * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容。
-     * Passing an IgnoreFile uses its lines (comments and blank lines included)
-     * as the content.
      *
      * @param path - ignore 檔案路徑
      * @param content - 檔案內容、行陣列或另一個 {@link IgnoreFile}，省略時視為空白檔案
@@ -100,6 +88,9 @@ export declare class IgnoreFile implements ignore.Ignore {
      * // 取另一個 IgnoreFile 的行陣列作為內容
      */
     constructor(path: string, content?: IIgnoreFileInput, options?: IIgnoreFileOptions);
+    /**
+     * 以目前內容與路徑複製一份實例
+     */
     clone(): IgnoreFile;
     /**
      * 目前的行陣列
@@ -110,9 +101,6 @@ export declare class IgnoreFile implements ignore.Ignore {
      *
      * 兩側刻意不同：`startCount` 收斂（超出範圍的數字夾進範圍），
      * `endCount` 維持回歸預設值（`_normalizeEndCount` 內建的上限）
-     * The two sides differ on purpose: `startCount` converges (an out-of-range
-     * number is clamped into range) while `endCount` keeps falling back to the
-     * default built into `_normalizeEndCount` (the upper bound)
      */
     get content(): string;
     /**
@@ -132,10 +120,12 @@ export declare class IgnoreFile implements ignore.Ignore {
     has(pattern: string): boolean;
     /**
      * 新增規則（保留註解與空行）
-     * Add rules (comments and blank lines are kept)
      *
      * 只與插入位置前方最近的一條規則比對，相同即略過；
      * 遠處的重複交由 {@link finalize} 在輸出前統一處理。
+     *
+     * 傳入 {@link IgnoreFile} 時預設連其註解與空行一併新增；
+     * 本方法無選項參數，行為等同 {@link addList} 省略第二參數的預設值。
      *
      * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
      *
@@ -149,30 +139,32 @@ export declare class IgnoreFile implements ignore.Ignore {
     /**
      * 批次新增規則（{@link add} 的底層實作），回傳 `this` 可繼續串接
      *
-     * 同批次的重複項先收斂成一條，再逐條與「插入位置前方最近的一條規則」比對：
-     * - 未帶 `force`：前方已是同一條規則、或是空字串時略過，不產生重複列
-     * - `force: true`：跳過該比對直接插入（連空字串也會插入），
-     *   因此可能出現重複列；遠處的重複仍交由 {@link finalize} 在輸出前統一處理
+     * 第二參數為 `force` 簡寫或選項物件：
+     * - 未帶 `force`：逐條與「插入位置前方最近的一條規則」比對，
+     *   前方已是同一條規則時略過，不產生重複列
+     * - `force: true`：跳過該比對直接插入，因此可能出現重複列；
+     *   遠處的重複仍交由 {@link finalize} 在輸出前統一處理
      *
-     * 註解與空行維持原位不動，新規則一律接在行陣列的最後。
+     * `patternsOnly` 決定 {@link IgnoreFile} 輸入的展開方式（字串項目不受影響）：
+     * 省略時保留輸入的註解與空行，以完整行陣列原樣併入——不做同批次去重，
+     * 輸入的區塊結構因此完整留存；傳 `true` 時只取其規則清單，同批次的重複項先收斂成一條。
      *
-     * 傳入 {@link IgnoreFile} 時取其規則清單（不含註解與空行）新增。
-     * Passing an IgnoreFile adds its patterns (comments and blank lines excluded).
+     * 註解與空行維持原位不動，新增行一律接在行陣列的最後。
      *
      * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
-     * @param force - 跳過前方規則比對直接插入
+     * @param forceOrOpts - `force` 簡寫或選項物件，見 {@link IIgnoreFileAddOptions}
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n')
-     * file.addList(['*.tmp', '*.tmp']).lines // 同批次重複項收斂：['# notes', '*.log', '*.tmp']
+     * file.addList(['*.tmp', '*.tmp']).lines // 重複項略過：['# notes', '*.log', '*.tmp']
      * file.addList(['*.tmp']).lines // 最後一列已是 '*.tmp'，略過 → 維持不變
      * file.addList(['*.tmp'], true).lines // force 直接插入 → ['# notes', '*.log', '*.tmp', '*.tmp']
-     * file.addList(IgnoreFile.from('/path/to/.npmignore')).lines // 以另一個 IgnoreFile 的規則清單新增
+     * file.addList(IgnoreFile.from('/path/to/.npmignore'), { patternsOnly: true }).lines
+     * // 只取另一個 IgnoreFile 的規則清單新增；省略選項時保留其註解與空行
      */
-    addList(patterns: IIgnoreFileInput, force?: boolean): this;
+    addList(patterns: IIgnoreFileInput, forceOrOpts?: boolean | IIgnoreFileAddOptions): this;
     /**
      * 移除規則（保留註解與空行）
-     * Remove rules (comments and blank lines are kept)
      *
      * @param patterns - 一條或多條規則
      *
@@ -183,19 +175,12 @@ export declare class IgnoreFile implements ignore.Ignore {
     remove(...patterns: string[]): this;
     /**
      * 輸出前優化（就地更新行陣列）
-     * Optimize before output (updates the lines in place)
      *
      * 依序執行：移除重複的規則與重複的註解（皆只保留最後一筆）、
      * 收合超過上限的連續空行、移除首尾空行；四項皆可個別關閉。
-     * Runs in order: drop duplicate rules and duplicate comments (both keep only
-     * the last one), collapse blank runs beyond the bound, and strip
-     * leading/trailing blank lines; all four steps can be disabled individually.
      *
      * 規則行與註解行預設一起去重，傳 `disableDedupePatternsComment: true`
      * 可只對規則行去重，讓重複的註解原樣保留；空行永遠允許重複。
-     * Rule and comment lines are deduplicated together by default; passing
-     * `disableDedupePatternsComment: true` keeps duplicated comments as they are,
-     * while blank lines may always repeat.
      * 以 {@link this.options.optimizations} 為預設值，`options` 參數覆寫之。
      *
      * @param options - 優化選項
@@ -209,14 +194,10 @@ export declare class IgnoreFile implements ignore.Ignore {
     finalize(options?: IFinalizeIgnoreLinesOptions): this;
     /**
      * 取得目前內容（LF 行尾），預設先執行優化再輸出
-     * Get the current content (LF line endings), optimizing before output by default
      *
      * 優化會就地更新行陣列（同 {@link finalize}）；
      * `disableOptimize: false` 可取得未優化的輸出，
      * `optimizations` 則覆寫實例上的設定（見 {@link IIgnoreFileOptions}）。
-     * Optimizing updates the lines in place (same as {@link finalize}); pass
-     * `disableOptimize: false` for the un-optimized output, and `optimizations`
-     * overrides the instance settings (see {@link IIgnoreFileOptions})
      *
      * @param opts - 輸出選項，見 {@link IIgnoreFileOptions}
      *
@@ -230,12 +211,9 @@ export declare class IgnoreFile implements ignore.Ignore {
     stringify(opts?: IIgnoreFileOptions): string;
     /**
      * 保存到檔案
-     * Save to the file
      *
      * 內容來自 {@link stringify}：預設先執行優化再寫入；
      * `disableOptimize: false` 可寫入未優化的內容。
-     * The content comes from {@link stringify}: it optimizes before writing by
-     * default; pass `disableOptimize: false` to write the un-optimized content
      *
      * @param opts - 保存選項，見 {@link IIgnoreFileOptions}
      *
@@ -261,13 +239,10 @@ export declare class IgnoreFile implements ignore.Ignore {
     outputFile(path: string, opts?: IIgnoreFileOptions): this;
     /**
      * 建立比對 (matching) 用的 ignore 實例
-     * Build the ignore instance used for matching
      *
      * 預設回傳快取以避免重複建立；`force` 為 `true` 時改以目前行陣列重建。
-     * Returns the cached instance by default to avoid rebuilding; pass `force` as
-     * `true` to rebuild from the current lines.
      *
-     * @param force - 強制以目前行陣列重建 / Force a rebuild from the current lines
+     * @param force - 強制以目前行陣列重建
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '*.log\n\n!keep.log\n')
@@ -278,7 +253,7 @@ export declare class IgnoreFile implements ignore.Ignore {
     /**
      * 判斷路徑是否被忽略
      *
-     * @param pathname - 相對路徑（需為正斜線）/ Relative path (forward slashes required)
+     * @param pathname - 相對路徑（需為正斜線）
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '*.log\n\n!keep.log\n')
@@ -288,22 +263,15 @@ export declare class IgnoreFile implements ignore.Ignore {
     isIgnored(pathname: string): boolean;
     /**
      * 判斷路徑是否被忽略（`isIgnored` 的別名）
-     * Whether the path is ignored (an alias of isIgnored)
      *
      * 刻意沿用 `import ignore from 'ignore'` 的 `ignores()` 名稱：
      * 如此一來，只要求 `{ ignores(pathname: string): boolean }` 的型別
      * 可以同時接受 IgnoreFile 與 ignore 套件建立的實例，兩者可互換使用。
-     * The `ignores()` name deliberately matches `import ignore from 'ignore'`:
-     * any type that only requires `{ ignores(pathname: string): boolean }` accepts
-     * both an IgnoreFile and an instance created by the ignore package, so the two
-     * are interchangeable.
-     *
-     * @param pathname - 相對路徑（需為正斜線）/ Relative path (forward slashes required)
      */
     ignores(pathname: string): boolean;
     /**
-     * Debugs gitignore / exclude files, which is equivalent to git check-ignore -v.
-     * Usually this method is used for other packages to implement the function of `git check-ignore -v` upon node-ignore
+     * 除錯 gitignore / exclude 檔案，語意等同 `git check-ignore -v`；
+     * 供其他套件據以在 node-ignore 上實作 `git check-ignore -v`
      *
      * 與 {@link ignores} 幾乎總是同結果：`checkIgnore(path).ignored` 等於 `ignores(path)`
      * （被忽略為 `true`、未被忽略為 `false`）。差別在於 `checkIgnore` 除了「是否被忽略」，
@@ -327,11 +295,8 @@ export declare class IgnoreFile implements ignore.Ignore {
     checkIgnore(pathname: string): ICheckIgnoreResult;
     /**
      * 回傳路徑的比對結果，同名相容 `ignore` 套件的 `test()`
-     * The matching result of the path, name-compatible with the ignore package's `test()`
      *
      * 與 `ignores()` 相同的理由：同名同回傳值，讓接受 ignore 實例的程式碼也能直接傳入 IgnoreFile。
-     * For the same reason as `ignores()`: identical name and return value, so code
-     * accepting an ignore instance also accepts an IgnoreFile directly.
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n\n!keep.log\n')
@@ -340,14 +305,12 @@ export declare class IgnoreFile implements ignore.Ignore {
      */
     test(pathname: string): ICheckIgnoreResult;
     /**
-     * 過濾出被忽略的路徑 / Filter out the ignored paths
+     * 過濾出被忽略的路徑
      *
      * 同名相容 `ignore` 套件的 `filter()`；與 `ignores()` 相同的理由，
      * 接受 ignore 實例的型別也能直接接受 IgnoreFile。
-     * Name-compatible with the ignore package's `filter()`; for the same reason as
-     * `ignores()`, a type accepting an ignore instance also accepts an IgnoreFile.
      *
-     * @param paths - 相對路徑列表 / List of relative paths
+     * @param pathnames - 相對路徑列表
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n\n!keep.log\n')

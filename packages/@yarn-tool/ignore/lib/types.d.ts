@@ -4,12 +4,10 @@ import { IOptionsFindUpPathsWorkspaces } from '@yarn-tool/ws-find-up-paths';
 export declare enum EnumConst {
     /**
      * 未指定 `startCount` 時的預設值：檔案頂端不補空行
-     * Default used when `startCount` is not given: no blank lines at the top of the file
      */
     DEFAULT_START_COUNT = 0,
     /**
      * 連續空行的上限，超過此數量的空行會被縮減到此數量
-     * Upper bound of consecutive blank lines; longer runs are shrunk to this size
      */
     MAX_BLANK_LINES = 3,
     /**
@@ -18,7 +16,6 @@ export declare enum EnumConst {
     COMMENT_PREFIX = "#",
     /**
      * 負規則的前綴
-     * Prefix for negative rules
      */
     NEG_PREFIX = "!"
 }
@@ -31,57 +28,60 @@ export declare enum EnumConst {
 export interface IIgnoreFileOptions {
     /**
      * 輸出前優化的設定（移除重複規則、收合空行、移除首尾空行）
-     * Optimization settings applied before output (drop duplicate rules, collapse blank lines, strip leading/trailing blank lines)
      *
      * 實例上的這份設定是 {@link IgnoreFile.finalize} 的預設值，
      * `finalize()` 傳入的選項會覆寫它們。
      */
     optimizations?: IFinalizeIgnoreLinesOptions;
+    /**
+     * 傳給 `ignore` 套件的建構選項，控管比對行為
+     */
     ignoreOptions?: Parameters<typeof ignore>[0] & ignore.Options;
     /**
      * 檔案開頭的換行數，輸出時還原為 LF
-     * Number of newlines at the start of the file, restored as LF on output
      *
      * 未指定時由建構子以實際內容記錄（見建構子說明）；
      * 傳 `false` 表示不還原，數字則會收合到 MAX_BLANK_LINES 上限。
-     * When omitted the constructor records it from the actual content (see the
-     * constructor); pass `false` to restore nothing, and a number is clamped to
-     * the MAX_BLANK_LINES bound
      */
     startCount?: boolean | number;
     /**
      * 檔案結尾的換行數，輸出時還原為 LF
-     * Number of newlines at the end of the file, restored as LF on output
      *
      * 行為同 {@link startCount}：未指定時由建構子記錄、`false` 不還原、
      * 數字收合到 MAX_BLANK_LINES 上限。
-     * Behaves like {@link startCount}: recorded by the constructor when omitted,
-     * `false` restores nothing, and a number is clamped to the MAX_BLANK_LINES bound
      */
     endCount?: boolean | number;
     /**
      * 這次輸出是否停用優化（只有明確傳入 `false` 才會停用）
-     * Whether to skip the optimization for this output (only an explicit `false` skips)
      *
      * `optimizations` 決定「優化哪些項目」，`disableOptimize` 只決定「這次輸出要不要做」；
      * 省略或傳 `true` 皆會執行優化。
-     * `optimizations` decides which steps run, while `disableOptimize` only decides
-     * whether this output performs them; omitting it or passing `true` optimizes
      */
     disableOptimize?: boolean;
 }
 /**
- * 常見 ignore 檔案名稱的單一事實來源
- * Single source of truth for common ignore file names
+ * IgnoreFile 新增／合併輸入時的選項
  *
- * 搜尋 ignore 檔案時的所有名稱皆由此定義，避免各處重複宣告。
- * All names used when searching for ignore files are defined here,
- * avoiding duplicated declarations across the codebase.
+ * 以 `boolean | IIgnoreFileAddOptions` 聯集傳入：布林值為 `force` 的簡寫，
+ * 其餘選項以物件表達。
+ */
+export interface IIgnoreFileAddOptions {
+    /**
+     * 跳過前方規則比對直接插入；省略時逐條比對
+     */
+    force?: boolean;
+    /**
+     * 輸入只取規則清單 (patterns)：其註解與空行不被帶入，同批次的重複項先收斂；
+     * 省略時輸入以完整行陣列 (lines) 原樣併入，區塊結構完整留存
+     */
+    patternsOnly?: boolean;
+}
+/**
+ * 搜尋 ignore 檔案時的預設檔名清單
  */
 export declare const DEFAULT_IGNORE_FILE_NAMES: readonly [".gitignore", ".npmignore", ".eslintignore", ".prettierignore", ".stylelintignore", ".dockerignore"];
 /**
  * ignore 檔案搜尋選項
- * Options for searching ignore files
  *
  * 擴展自 {@link IOptionsFindUpPathsWorkspaces}，
  * 因此可直接使用 `stopAtCurrentPackage` 控制搜尋範圍。
@@ -89,7 +89,6 @@ export declare const DEFAULT_IGNORE_FILE_NAMES: readonly [".gitignore", ".npmign
 export interface IFindIgnoreFilesOptions extends IOptionsFindUpPathsWorkspaces {
     /**
      * 要搜尋的 ignore 檔名（可為 glob 模式）
-     * Ignore file names (or glob patterns) to search for
      *
      * 預設 {@link DEFAULT_IGNORE_FILE_NAMES}
      */
@@ -102,7 +101,9 @@ export type ICwdOrFindIgnoreFilesOptions = string | IFindIgnoreFilesOptions;
  */
 export interface IFindIgnoreFileOptions extends IFindIgnoreFilesOptions, IIgnoreFileOptions {
 }
+/** `checkIgnore()` 的回傳結果：是否被忽略、是否被負規則救回、命中的規則 */
 export type ICheckIgnoreResult = ReturnType<ReturnType<typeof ignore>['checkIgnore']>;
+/** 整理兩側換行計數時一併傳遞的行陣列與計數 */
 export interface IHandleOptionsEndCountOptions extends Pick<IIgnoreFileOptions, 'endCount' | 'startCount'> {
     lines: ITSArrayListMaybeReadonly<string>;
 }
@@ -114,21 +115,15 @@ export declare enum EnumLineType {
 }
 /**
  * 輸出前整理的選項
- * Options for finalizing before output
  *
  * 一律以 `disable` 前綴命名（同 `IgnoreFile` 的 `disableOptimize`）：
  * 省略或傳 `false` 皆會執行該步驟，只有明確傳入 `true` 才停用。
- * Every option is named with a `disable` prefix (like `IgnoreFile`'s `disableOptimize`):
- * omitting it or passing `false` runs the step, and only an explicit `true` turns it off.
  */
 export interface IFinalizeIgnoreLinesOptions {
     /**
      * 是否停用「移除重複的規則，只保留最後一筆」；預設執行
-     * Whether to skip removing duplicate rules (keeping only the last one). Runs by default
      *
      * 停用整項去重時，重複的註解也一併保留（見 {@link disableDedupePatternsComment}）。
-     * Turning the whole step off also keeps duplicated comments
-     * (see {@link disableDedupePatternsComment})
      */
     disableDedupePatterns?: boolean;
     /**
@@ -140,15 +135,14 @@ export interface IFinalizeIgnoreLinesOptions {
     disableDedupePatternsComment?: boolean;
     /**
      * 是否停用「將超過上限的連續空行縮減到上限」，預設執行
-     * Whether to skip shrinking runs of blank lines beyond the upper bound. Runs by default
      */
     disableCollapseBlankLines?: boolean;
     /**
      * 是否停用「移除檔案開頭與結尾的空白行」，預設執行
-     * Whether to skip stripping blank lines at the start and the end of the file. Runs by default
      */
     disableOmitBlankLines?: boolean;
 }
+/** 取出輸入型別中的可變形式（字串或可變陣列），排除 readonly 陣列 */
 export type IExcludeReadonlyArray<T extends ITSValueOrArrayMaybeReadonly<any>> = Extract<T, string | any[]>;
 /**
  * 單一行解析 (tokenize) 後的結果
