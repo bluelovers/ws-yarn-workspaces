@@ -29,12 +29,34 @@ let tplIgnoreFilePath = join(_rootPathByPkgStaticFile.__ROOT, 'file/gitignore');
 
 let outIgnoreFilePath = join(__TEST_CACHE, 'issues-merge', 'out-001.gitignore');
 
+/**
+ * 抬頭偵測：行陣列頂端連續的註解區塊即為檔案抬頭
+ */
+const detectHeader = (lines: readonly string[]) =>
+{
+	const _header: string[] = [];
+
+	for (const line of lines)
+	{
+		if (!line.startsWith('#'))
+		{
+			break;
+		}
+
+		_header.push(line);
+	}
+
+	return { header: _header, lines: lines.slice(_header.length) };
+};
+
 const oldIgnoreFile = IgnoreFile.from(oldIgnoreFilePath, {
 	endCount: true,
+	detectHeader,
 });
 
 const tplIgnoreFile = IgnoreFile.from(tplIgnoreFilePath, {
 	endCount: true,
+	detectHeader,
 });
 
 const mergedIgnoreFile = mergeIgnoreFilesDirection === EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE
