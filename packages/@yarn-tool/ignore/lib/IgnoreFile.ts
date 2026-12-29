@@ -13,10 +13,11 @@ import { hasPattern } from './filter';
 import { findIgnoreFilesGenerator } from './find';
 import { ITSArrayListMaybeReadonly, ITSValueOrArrayMaybeReadonly } from 'ts-type';
 import { _stringifyEndOfLine } from './normalize';
-import { _handleOptionsEndCount } from './options';
+import { _handleOptionsEndCount, _normalizeAddOptions } from './options';
 import {
 	ICheckIgnoreResult,
-	ICwdOrFindIgnoreFilesOptions, IFinalizeIgnoreLinesOptions, IFindIgnoreFileOptions, IIgnoreFileOptions,
+	ICwdOrFindIgnoreFilesOptions, IFinalizeIgnoreLinesOptions, IFindIgnoreFileOptions, IIgnoreFileAddOptions,
+	IIgnoreFileOptions,
 } from './types';
 
 /**
@@ -267,6 +268,9 @@ export class IgnoreFile implements ignore.Ignore
 	 * 只與插入位置前方最近的一條規則比對，相同即略過；
 	 * 遠處的重複交由 {@link finalize} 在輸出前統一處理。
 	 *
+	 * 傳入 {@link IgnoreFile} 時預設連其註解與空行一併新增；
+	 * 本方法無選項參數，行為等同 {@link addList} 省略第二參數的預設值。
+	 *
 	 * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
 	 *
 	 * @example
@@ -283,39 +287,62 @@ export class IgnoreFile implements ignore.Ignore
 	/**
 	 * 批次新增規則（{@link add} 的底層實作），回傳 `this` 可繼續串接
 	 *
-	 * 同批次的重複項先收斂成一條，再逐條與「插入位置前方最近的一條規則」比對：
-	 * - 未帶 `force`：前方已是同一條規則、或是空字串時略過，不產生重複列
+	 * 第二參數為 `force` 簡寫或選項物件：
+	 * - 未帶 `force`：逐條與「插入位置前方最近的一條規則」比對，
+	 *   前方已是同一條規則、或是空字串時略過，不產生重複列
 	 * - `force: true`：跳過該比對直接插入（連空字串也會插入），
 	 *   因此可能出現重複列；遠處的重複仍交由 {@link finalize} 在輸出前統一處理
 	 *
-	 * 註解與空行維持原位不動，新規則一律接在行陣列的最後。
+	 * `patternsOnly` 決定 {@link IgnoreFile} 輸入的展開方式（字串項目不受影響）：
+	 * 省略時保留輸入的註解與空行，以完整行陣列原樣併入——不做同批次去重、不略過空行，
+	 * 輸入的區塊結構因此完整留存；傳 `true` 時只取其規則清單，同批次的重複項先收斂成一條。
 	 *
-	 * 傳入 {@link IgnoreFile} 時取其規則清單（不含註解與空行）新增。
+	 * 註解與空行維持原位不動，新增行一律接在行陣列的最後。
 	 *
 	 * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
-	 * @param force - 跳過前方規則比對直接插入
+	 * @param forceOrOpts - `force` 簡寫或選項物件，見 {@link IIgnoreFileAddOptions}
 	 *
 	 * @example
 	 * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n')
-	 * file.addList(['*.tmp', '*.tmp']).lines // 同批次重複項收斂：['# notes', '*.log', '*.tmp']
+	 * file.addList(['*.tmp', '*.tmp']).lines // 重複項略過：['# notes', '*.log', '*.tmp']
 	 * file.addList(['*.tmp']).lines // 最後一列已是 '*.tmp'，略過 → 維持不變
 	 * file.addList(['*.tmp'], true).lines // force 直接插入 → ['# notes', '*.log', '*.tmp', '*.tmp']
-	 * file.addList(IgnoreFile.from('/path/to/.npmignore')).lines // 以另一個 IgnoreFile 的規則清單新增
+	 * file.addList(IgnoreFile.from('/path/to/.npmignore'), { patternsOnly: true }).lines
+	 * // 只取另一個 IgnoreFile 的規則清單新增；省略選項時保留其註解與空行
 	 */
-	addList(patterns: IIgnoreFileInput, force?: boolean): this
+	addList(patterns: IIgnoreFileInput, forceOrOpts?: boolean | IIgnoreFileAddOptions): this
 	{
-		/**
-		 * IgnoreFile 輸入展開為其規則清單（此處只新增規則行），字串項目原樣保留
-		 */
-		const _patterns = _flattenIgnoreFileInput(patterns, file => file.patterns)
+		const _options = _normalizeAddOptions(forceOrOpts);
 
-		this._lines = addPatterns(this._lines, _patterns, force);
+		/**
+		 * IgnoreFile 輸入依 `patternsOnly` 展開為規則清單或行陣列，字串項目原樣保留；
+		 * `expand` 只會為 IgnoreFile 項目呼叫，故 `_hasIgnoreFile` 即「批次含行陣列來源」
+		 */
+		let _hasIgnoreFile = false;
+
+		const _patterns = _flattenIgnoreFileInput(patterns, (file) =>
+		{
+			_hasIgnoreFile = true;
+
+			return _options.patternsOnly ? file.patterns : file.lines;
+		})
+
+		/**
+		 * 純字串批次維持規則清單行為（同批次去重、空字串不追加），
+		 * 只有真正展開過 IgnoreFile 的批次才原樣併入其行陣列；
+		 * 選項以展開轉傳而非重建，其餘屬性一併帶給 `addPatterns`、不在此被捨棄
+		 */
+		this._lines = addPatterns(this._lines, _patterns, {
+			..._options,
+			patternsOnly: _options.patternsOnly || !_hasIgnoreFile,
+		});
 
 		/**
 		 * 內部快取：新增只會加入規則，而 ignore 實例只能 add、不能刪除，
-		 * 與快取可直接併入，不必像 remove / finalize 那樣清空重建
+		 * 與快取可直接併入，不必像 remove / finalize 那樣清空重建；
+		 * 註解與空行不參與比對，只併入規則行
 		 */
-		this._ignore?.add(_patterns);
+		this._ignore?.add(listPatternsOnly(_patterns));
 
 		return this
 	}

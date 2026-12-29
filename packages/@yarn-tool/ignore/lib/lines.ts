@@ -10,8 +10,8 @@ import { _normalizeValueOrArray, _stringifyEndOfLine } from './normalize';
 import { _handleValueOrArrayCore, _handleValueOrArrayToMutable } from './util';
 import { array_unique_overwrite } from 'array-hyper-unique';
 import { precedingPattern2 } from './filter';
-import { EnumConst, IFinalizeIgnoreLinesOptions, IIgnoreFileOptions } from './types';
-import { _handleOptionsEndCountCore } from './options';
+import { EnumConst, IFinalizeIgnoreLinesOptions, IIgnoreFileAddOptions, IIgnoreFileOptions } from './types';
+import { _handleOptionsEndCountCore, _normalizeAddOptions } from './options';
 import { _omitBlankLines, dedupeIgnorePatterns } from './line-filter';
 import { lineIsBlank, lineIsPattern } from './line-token';
 
@@ -86,28 +86,49 @@ export function listPatternsOnly(lines: ITSArrayListMaybeReadonly<string>): stri
  * 只與「插入位置前方最近的一條規則」比對，相同即略過；
  * 不走訪整份行陣列去重——遠處的重複由 {@link finalizeIgnoreLines} 在輸出前處理。
  *
- * 註解與空行維持原位不動，新規則一律接在行陣列的最後；
+ * `patternsOnly` 時輸入視為規則清單：同批次的重複項先收斂成一條、空字串不追加；
+ * 省略時輸入以完整行陣列原樣併入，其註解與空行的區塊結構完整留存。
+ *
+ * 註解與空行維持原位不動，新增行一律接在行陣列的最後；
  * 檔案結尾換行不依賴行陣列末項，而由 `IgnoreFile` 的 `endCount` 還原。
  *
  * @param inputLines - 行陣列
- * @param patterns - 一條或多條規則
- * @param force - 跳過前方規則比對直接插入
+ * @param patterns - 一條或多條規則（行陣列模式可含註解與空行）
+ * @param forceOrOpts - `force` 簡寫或選項物件，見 {@link IIgnoreFileAddOptions}
  */
 export function addPatterns(inputLines: ITSArrayListMaybeReadonly<string>,
 	patterns: ITSValueOrArrayMaybeReadonly<string>,
-	force?: boolean,
+	forceOrOpts?: boolean | IIgnoreFileAddOptions,
 ): string[]
 {
+	const { force, patternsOnly } = _normalizeAddOptions(forceOrOpts);
+
 	const lines = _handleValueOrArrayToMutable(inputLines);
-	patterns = processToLinesDedupe(patterns);
 
-	for (const pattern of patterns)
+	/**
+	 * 非 `patternsOnly` 的輸入是含註解與空行的整份行陣列：
+	 * 同批次去重會收合其中的空行與重複註解、破壞輸入的區塊結構，故原樣併入
+	 */
+	const _patterns = patternsOnly
+		? processToLinesDedupe(patterns)
+		: processToLines(patterns);
+
+	for (const value of _patterns)
 	{
-		const value = pattern;
-
-		if (!force && (value === '' || precedingPattern2(lines, lines.length, patterns, value)))
+		if (!force)
 		{
-			continue
+			/**
+			 * 規則清單模式不追加空行；行陣列模式的空行屬輸入結構，不在此略過
+			 */
+			if (patternsOnly && value === '')
+			{
+				continue
+			}
+
+			if (precedingPattern2(lines, lines.length, _patterns, value))
+			{
+				continue
+			}
 		}
 
 		lines.push(value)

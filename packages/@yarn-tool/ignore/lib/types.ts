@@ -72,6 +72,26 @@ export interface IIgnoreFileOptions
 }
 
 /**
+ * IgnoreFile 新增／合併輸入時的選項
+ *
+ * 以 `boolean | IIgnoreFileAddOptions` 聯集傳入：布林值為 `force` 的簡寫，
+ * 其餘選項以物件表達。
+ */
+export interface IIgnoreFileAddOptions
+{
+	/**
+	 * 跳過前方規則比對直接插入；省略時逐條比對
+	 */
+	force?: boolean;
+
+	/**
+	 * 輸入只取規則清單 (patterns)：其註解與空行不被帶入，同批次的重複項先收斂；
+	 * 省略時輸入以完整行陣列 (lines) 原樣併入，區塊結構完整留存
+	 */
+	patternsOnly?: boolean;
+}
+
+/**
  * 搜尋 ignore 檔案時的預設檔名清單
  */
 export const DEFAULT_IGNORE_FILE_NAMES = [

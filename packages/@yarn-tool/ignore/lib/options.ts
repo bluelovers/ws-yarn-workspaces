@@ -1,5 +1,10 @@
 
-import { EnumConst, IHandleOptionsEndCountOptions, IIgnoreFileOptions } from './types';
+import {
+	EnumConst,
+	IHandleOptionsEndCountOptions,
+	IIgnoreFileAddOptions,
+	IIgnoreFileOptions,
+} from './types';
 import { _omitBlankLines } from './line-filter';
 
 /**
@@ -101,4 +106,21 @@ export function _handleOptionsEndCount(options?: IIgnoreFileOptions,
 		..._handleOptionsEndCountCore(options, opts),
 		lines: opts.lines,
 	} satisfies IHandleOptionsEndCountOptions;
+}
+
+/**
+ * 整理新增選項：布林值視為 `force` 簡寫，其餘原樣通過
+ *
+ * 只統一參數格式、不重建物件也不補預設值：
+ * 缺省狀態交由實際操作分支以 falsy 判定，
+ * 物件上的其餘屬性也就不會在此被靜默捨棄
+ *
+ * @param options - `force` 簡寫或選項物件
+ * @returns 選項物件；未傳入時為空物件
+ */
+export function _normalizeAddOptions(options?: boolean | IIgnoreFileAddOptions): IIgnoreFileAddOptions
+{
+	return typeof options === 'boolean'
+		? { force: options }
+		: options ?? {};
 }
