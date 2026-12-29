@@ -2,13 +2,56 @@ import { TestContext } from "node:test";
 import path from "upath2";
 import { IgnoreFile } from "../../lib/IgnoreFile";
 import { _normalizePathForSnapshot2 } from "../../../../../test/lib/normalizePathForSnapshot";
-import { __TEST_TEMP } from "../__root";
+import { __TEST_FIXTURES, __TEST_TEMP } from "../__root";
+
+/**
+ * issues/merge 的既有檔案：頂端兩行為檔案抬頭，用來驗證抬頭的偵測與輸出位置
+ */
+export const __FIXTURE_HEADER_GITIGNORE = path.join(__TEST_FIXTURES, 'issues/merge/001-exists.gitignore');
+
+/**
+ * ignore-files：搜尋類測試的固定資料夾
+ */
+export const __FIXTURE_DIR = path.join(__TEST_FIXTURES, 'ignore-files');
+
+/**
+ * ignore-files/nested：搜尋起點，內含 .dockerignore 可驗證「指定檔名」的搜尋
+ */
+export const __NESTED_DIR = path.join(__FIXTURE_DIR, 'nested');
+
+/**
+ * ignore-files/.gitignore：讀檔與編輯類測試共用的 fixture
+ */
+export const __FIXTURE_GITIGNORE = path.join(__FIXTURE_DIR, '.gitignore');
 
 /**
  * 虛擬路徑：內容斷言一律以 stringify() 的回傳值比對，
  * 不建立、不寫入任何檔案，也就沒有清理臨時檔案的必要
  */
 export const __VIRTUAL_GITIGNORE = path.join(__TEST_TEMP, 'virtual/.gitignore');
+
+/**
+ * 取得行陣列頂端連續的註解區塊作為檔案抬頭，
+ * 回傳抬頭與修剪後的內文
+ *
+ * fixture 的抬頭即為開頭兩行註解，其後為空行與內文
+ */
+export const detectHeader = (lines: readonly string[]) =>
+{
+	const _header: string[] = [];
+
+	for (const line of lines)
+	{
+		if (!line.startsWith('#'))
+		{
+			break;
+		}
+
+		_header.push(line);
+	}
+
+	return { header: _header, lines: lines.slice(_header.length) };
+};
 
 /**
  * 這三個欄位是 prototype 上的 accessor *（`get lines()` / `get patterns()` / `get content()`），並非實例的自有屬性，

@@ -5,16 +5,8 @@ import path from 'upath2'
 import { LF } from 'crlf-normalize'
 import { IgnoreFile } from '../lib/IgnoreFile'
 import { lineType } from '../lib/line-token'
-import { __TEST_FIXTURES } from './__root'
-import { snapshotIgnoreFile, __VIRTUAL_GITIGNORE } from './lib/test-helper'
+import { snapshotIgnoreFile, __FIXTURE_DIR, __FIXTURE_GITIGNORE, __NESTED_DIR, __VIRTUAL_GITIGNORE } from './lib/test-helper'
 import { EnumConst, EnumLineType } from '../lib/types';
-
-/**
- * 起點：資料夾內有 nested/.dockerignore，可驗證「指定檔名」的搜尋
- */
-const __NESTED_DIR = path.join(__TEST_FIXTURES, 'ignore-files', 'nested')
-const __FIXTURE_DIR = path.join(__TEST_FIXTURES, 'ignore-files')
-const __FIXTURE_GITIGNORE = path.join(__FIXTURE_DIR, '.gitignore')
 
 /**
  * 與 fixture 內容同步的期望值，作為內容斷言的基準
@@ -29,6 +21,18 @@ const FIXTURE_LINES = [
 	'# exception rules',
 	'!keep.log',
 ]
+
+/**
+ * 比對類測試共用的輸入內容：規則、註解與空行交錯，
+ * `*.log` 被忽略、`!keep.log` 被保留
+ */
+const __KEEP_RULES_CONTENT = [
+	'*.log',
+	'',
+	'# 只保留 keep.log / keep keep.log only',
+	'!keep.log',
+	'',
+].join('\n')
 
 const countType = (lines: readonly string[], type: EnumLineType) =>
 	lines.filter(v => lineType(v) === type).length
@@ -421,13 +425,7 @@ test(`optimizations.disableDedupePatternsComment 保留重複的註解`, (t: Tes
 
 test(`isIgnored / filter 依規則比對路徑`, (t: TestContext) =>
 {
-	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, [
-		'*.log',
-		'',
-		'# 只保留 keep.log / keep keep.log only',
-		'!keep.log',
-		'',
-	].join('\n'))
+	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, __KEEP_RULES_CONTENT)
 
 	t.assert.strictEqual(file.isIgnored('a.log'), true)
 	t.assert.strictEqual(file.isIgnored('keep.log'), false)
@@ -438,13 +436,7 @@ test(`isIgnored / filter 依規則比對路徑`, (t: TestContext) =>
 
 test(`createFilter 產生可用於 array.filter() 的函式`, (t: TestContext) =>
 {
-	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, [
-		'*.log',
-		'',
-		'# 只保留 keep.log / keep keep.log only',
-		'!keep.log',
-		'',
-	].join('\n'))
+	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, __KEEP_RULES_CONTENT)
 
 	const filter = file.createFilter()
 
@@ -469,13 +461,7 @@ test(`createFilter 產生可用於 array.filter() 的函式`, (t: TestContext) =
 
 test(`checkIgnore 回傳比對命中的規則`, (t: TestContext) =>
 {
-	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, [
-		'*.log',
-		'',
-		'# 只保留 keep.log / keep keep.log only',
-		'!keep.log',
-		'',
-	].join('\n'))
+	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, __KEEP_RULES_CONTENT)
 
 	const ignored = file.checkIgnore('a.log')
 	const kept = file.checkIgnore('keep.log')

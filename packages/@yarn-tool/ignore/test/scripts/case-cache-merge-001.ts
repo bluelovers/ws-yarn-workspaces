@@ -1,6 +1,7 @@
 import { basename, join } from 'upath2';
 import { IgnoreFile } from '../../lib/IgnoreFile';
-import { __TEST_FIXTURES, __TEST_CACHE } from '../__root';
+import { __TEST_CACHE } from '../__root';
+import { __FIXTURE_HEADER_GITIGNORE, detectHeader } from '../lib/test-helper';
 import * as _rootPathByPkgStaticFile from '../../../static-file/test/__root';
 
 enum EnumMergeIgnoreFilesDirection
@@ -24,30 +25,10 @@ let mergeIgnoreFilesDirection: EnumMergeIgnoreFilesDirection;
 
 // mergeIgnoreFilesDirection = EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE;
 
-let oldIgnoreFilePath = join(__TEST_FIXTURES, 'issues/merge/001-exists.gitignore');
+let oldIgnoreFilePath = __FIXTURE_HEADER_GITIGNORE;
 let tplIgnoreFilePath = join(_rootPathByPkgStaticFile.__ROOT, 'file/gitignore');
 
 let outIgnoreFilePath = join(__TEST_CACHE, 'issues-merge', 'out-001.gitignore');
-
-/**
- * 抬頭偵測：行陣列頂端連續的註解區塊即為檔案抬頭
- */
-const detectHeader = (lines: readonly string[]) =>
-{
-	const _header: string[] = [];
-
-	for (const line of lines)
-	{
-		if (!line.startsWith('#'))
-		{
-			break;
-		}
-
-		_header.push(line);
-	}
-
-	return { header: _header, lines: lines.slice(_header.length) };
-};
 
 const oldIgnoreFile = IgnoreFile.from(oldIgnoreFilePath, {
 	endCount: true,

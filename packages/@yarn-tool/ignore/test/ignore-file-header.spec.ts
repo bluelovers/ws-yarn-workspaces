@@ -1,40 +1,20 @@
 //@noUnusedParameters:false
 
 import { test, type TestContext } from 'node:test'
-import path from 'upath2'
 import { readFileSync } from 'fs-iconv'
 import { IgnoreFile } from '../lib/IgnoreFile'
 import { EnumIgnoreFileAddHeaderMode, EnumIgnoreFileAddHeaderOrder } from '../lib/types'
-import { __TEST_FIXTURES } from './__root'
-import { __VIRTUAL_GITIGNORE } from './lib/test-helper'
+import { __FIXTURE_HEADER_GITIGNORE, __VIRTUAL_GITIGNORE, detectHeader } from './lib/test-helper'
 
 /**
- * issues/merge 的既有檔案：頂端兩行為檔案抬頭，用來驗證抬頭的偵測與輸出位置
+ * 帶抬頭的輸入檔內容：addList 取用輸入抬頭的案例共用
  */
-const __FIXTURE_HEADER_GITIGNORE = path.join(__TEST_FIXTURES, 'issues/merge/001-exists.gitignore')
+const __INPUT_HEADER_CONTENT = '# input header\n*.log'
 
 /**
- * 取得行陣列頂端連續的註解區塊作為檔案抬頭，
- * 回傳抬頭與修剪後的內文
- *
- * fixture 的抬頭即為開頭兩行註解，其後為空行與內文
+ * base 自帶抬頭的內容：與 {@link __INPUT_HEADER_CONTENT} 對照取用時機
  */
-const detectHeader = (lines: readonly string[]) =>
-{
-	const _header: string[] = []
-
-	for (const line of lines)
-	{
-		if (!line.startsWith('#'))
-		{
-			break
-		}
-
-		_header.push(line)
-	}
-
-	return { header: _header, lines: lines.slice(_header.length) }
-}
+const __BASE_HEADER_CONTENT = '# base header\n!keep.log'
 
 test(`建構時以 detectHeader 偵測檔案抬頭`, (t: TestContext) =>
 {
@@ -159,12 +139,15 @@ test(`設定檔案抬頭後固定輸出於頂端，不受行陣列操作影響`,
 {
 	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, ['*.log', '!keep.log'])
 
-	file.header = '# file header · git only\n# See https://help.github.com/articles/ignoring-files/'
-
-	t.assert.deepStrictEqual([...file.header], [
+	const __headerLines = [
 		'# file header · git only',
 		'# See https://help.github.com/articles/ignoring-files/',
-	])
+	]
+	const __headerText = __headerLines.join('\n')
+
+	file.header = __headerText
+
+	t.assert.deepStrictEqual([...file.header], __headerLines)
 
 	/**
 	 * 抬頭獨立於行陣列：新增與整理只作用於規則行
@@ -175,7 +158,7 @@ test(`設定檔案抬頭後固定輸出於頂端，不受行陣列操作影響`,
 	file.finalize()
 
 	t.assert.strictEqual(file.stringify({ disableOptimize: false }),
-		'# file header · git only\n# See https://help.github.com/articles/ignoring-files/\n*.log\n!keep.log\n*.tmp')
+		__headerText + '\n*.log\n!keep.log\n*.tmp')
 })
 
 test(`clone 與 cloneIgnoreFile 保留檔案抬頭`, (t: TestContext) =>
@@ -193,14 +176,14 @@ test(`clone 與 cloneIgnoreFile 保留檔案抬頭`, (t: TestContext) =>
 
 test(`addList 預設不取用輸入的檔案抬頭`, (t: TestContext) =>
 {
-	const source = new IgnoreFile(__VIRTUAL_GITIGNORE, '# input header\n*.log', {
+	const source = new IgnoreFile(__VIRTUAL_GITIGNORE, __INPUT_HEADER_CONTENT, {
 		detectHeader,
 	})
 
 	/**
 	 * base 有抬頭：維持原樣，輸入抬頭不被帶入
 	 */
-	const base = new IgnoreFile(__VIRTUAL_GITIGNORE, '# base header\n!keep.log', {
+	const base = new IgnoreFile(__VIRTUAL_GITIGNORE, __BASE_HEADER_CONTENT, {
 		detectHeader,
 	})
 
@@ -226,7 +209,7 @@ test(`addList headerMode: OVERWRITE 覆蓋 base 抬頭，headerOrder 決定哪�
 	/**
 	 * 預設 LAST：最後一個帶抬頭的輸入生效；字串項目不參與選取
 	 */
-	const last = new IgnoreFile(__VIRTUAL_GITIGNORE, '# base header\n!keep.log', { detectHeader })
+	const last = new IgnoreFile(__VIRTUAL_GITIGNORE, __BASE_HEADER_CONTENT, { detectHeader })
 
 	last.addList([first, '*.png', second], {
 		headerMode: EnumIgnoreFileAddHeaderMode.OVERWRITE,
@@ -237,7 +220,7 @@ test(`addList headerMode: OVERWRITE 覆蓋 base 抬頭，headerOrder 決定哪�
 	/**
 	 * FIRST：第一個帶抬頭的輸入生效，後續忽略
 	 */
-	const overridden = new IgnoreFile(__VIRTUAL_GITIGNORE, '# base header\n!keep.log', { detectHeader })
+	const overridden = new IgnoreFile(__VIRTUAL_GITIGNORE, __BASE_HEADER_CONTENT, { detectHeader })
 
 	overridden.addList([first, second], {
 		headerMode: EnumIgnoreFileAddHeaderMode.OVERWRITE,
@@ -249,12 +232,12 @@ test(`addList headerMode: OVERWRITE 覆蓋 base 抬頭，headerOrder 決定哪�
 
 test(`addList headerMode: IF_MISSING 只在 base 無抬頭時寫入`, (t: TestContext) =>
 {
-	const source = new IgnoreFile(__VIRTUAL_GITIGNORE, '# input header\n*.log', { detectHeader })
+	const source = new IgnoreFile(__VIRTUAL_GITIGNORE, __INPUT_HEADER_CONTENT, { detectHeader })
 
 	/**
 	 * base 已有抬頭：不覆蓋
 	 */
-	const base = new IgnoreFile(__VIRTUAL_GITIGNORE, '# base header\n!keep.log', { detectHeader })
+	const base = new IgnoreFile(__VIRTUAL_GITIGNORE, __BASE_HEADER_CONTENT, { detectHeader })
 
 	base.addList(source, { headerMode: EnumIgnoreFileAddHeaderMode.IF_MISSING })
 

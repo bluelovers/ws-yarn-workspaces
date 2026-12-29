@@ -8,14 +8,9 @@ import {
 	handleFindIgnoreFilesOptions,
 
 } from '../lib/find'
-import { __ROOT, __TEST_FIXTURES } from './__root'
+import { __ROOT } from './__root'
+import { __FIXTURE_DIR, __NESTED_DIR } from './lib/test-helper'
 import { DEFAULT_IGNORE_FILE_NAMES, ICwdOrFindIgnoreFilesOptions, IFindIgnoreFilesOptions } from '../lib/types';
-
-/**
- * 固定的搜尋起點：`test/fixtures/ignore-files/nested`
- */
-const __NESTED = path.join(__TEST_FIXTURES, 'ignore-files', 'nested')
-const __FIXTURE_DIR = path.join(__TEST_FIXTURES, 'ignore-files')
 
 /**
  * 攤平 generator 的 yield，取得由近至遠的 ignore 檔案路徑
@@ -59,10 +54,10 @@ test(`handleFindIgnoreFilesOptions 各種輸入形態整理後的選項`, (t: Te
 	 */
 	t.assert.snapshot({
 		'無參數': handleFindIgnoreFilesOptions(),
-		'字串 cwd': handleFindIgnoreFilesOptions(__NESTED),
-		'字串 cwd + opts': handleFindIgnoreFilesOptions(__NESTED, { stopAtCurrentPackage: false, fileNames: ['.gitignore'] }),
-		'物件 cwd': handleFindIgnoreFilesOptions({ cwd: __NESTED, stopAtCurrentPackage: false }),
-		'opts 覆寫物件 cwd': handleFindIgnoreFilesOptions({ cwd: __NESTED, fileNames: ['.dockerignore'] }, { cwd: __FIXTURE_DIR }),
+		'字串 cwd': handleFindIgnoreFilesOptions(__NESTED_DIR),
+		'字串 cwd + opts': handleFindIgnoreFilesOptions(__NESTED_DIR, { stopAtCurrentPackage: false, fileNames: ['.gitignore'] }),
+		'物件 cwd': handleFindIgnoreFilesOptions({ cwd: __NESTED_DIR, stopAtCurrentPackage: false }),
+		'opts 覆寫物件 cwd': handleFindIgnoreFilesOptions({ cwd: __NESTED_DIR, fileNames: ['.dockerignore'] }, { cwd: __FIXTURE_DIR }),
 	})
 
 	/**
@@ -70,20 +65,20 @@ test(`handleFindIgnoreFilesOptions 各種輸入形態整理後的選項`, (t: Te
 	 * 確認「字串形態把 `cwd` 放最後、物件形態讓 `opts` 蓋過 `cwd`」
 	 */
 	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions(), { stopAtCurrentPackage: true })
-	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions(__NESTED), {
-		cwd: __NESTED,
+	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions(__NESTED_DIR), {
+		cwd: __NESTED_DIR,
 		stopAtCurrentPackage: true,
 	})
-	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions(__NESTED, { stopAtCurrentPackage: false, fileNames: ['.gitignore'] }), {
+	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions(__NESTED_DIR, { stopAtCurrentPackage: false, fileNames: ['.gitignore'] }), {
 		stopAtCurrentPackage: false,
 		fileNames: ['.gitignore'],
-		cwd: __NESTED,
+		cwd: __NESTED_DIR,
 	})
-	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions({ cwd: __NESTED, stopAtCurrentPackage: false }), {
-		cwd: __NESTED,
+	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions({ cwd: __NESTED_DIR, stopAtCurrentPackage: false }), {
+		cwd: __NESTED_DIR,
 		stopAtCurrentPackage: false,
 	})
-	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions({ cwd: __NESTED, fileNames: ['.dockerignore'] }, { cwd: __FIXTURE_DIR }), {
+	t.assert.deepStrictEqual(handleFindIgnoreFilesOptions({ cwd: __NESTED_DIR, fileNames: ['.dockerignore'] }, { cwd: __FIXTURE_DIR }), {
 		cwd: __FIXTURE_DIR,
 		fileNames: ['.dockerignore'],
 		stopAtCurrentPackage: true,
@@ -92,17 +87,17 @@ test(`handleFindIgnoreFilesOptions 各種輸入形態整理後的選項`, (t: Te
 
 test(`findIgnoreFileDirs 預設止於套件根目錄`, (t: TestContext) =>
 {
-	const dirs = findIgnoreFileDirs(__NESTED)
+	const dirs = findIgnoreFileDirs(__NESTED_DIR)
 
-	t.assert.strictEqual(dirs[0], __NESTED)
+	t.assert.strictEqual(dirs[0], __NESTED_DIR)
 	t.assert.ok(dirs.includes(__ROOT), `應包含目前套件根目錄 / should include the current package root`)
 	t.assert.ok(dirs.every(v => v === __ROOT || v.startsWith(__ROOT + '/')), `不得超出目前套件 / must not go above the current package`)
 })
 
 test(`findIgnoreFileDirs stopAtCurrentPackage:false 延伸至工作區`, (t: TestContext) =>
 {
-	const stopped = findIgnoreFileDirs(__NESTED)
-	const opened = findIgnoreFileDirs(__NESTED, { stopAtCurrentPackage: false })
+	const stopped = findIgnoreFileDirs(__NESTED_DIR)
+	const opened = findIgnoreFileDirs(__NESTED_DIR, { stopAtCurrentPackage: false })
 
 	t.assert.ok(opened.length > stopped.length, `應比預設多出上層目錄 / should contain more directories than the default`)
 	t.assert.ok(stopped.every((v,
@@ -113,19 +108,19 @@ test(`findIgnoreFileDirs stopAtCurrentPackage:false 延伸至工作區`, (t: Tes
 
 test(`findIgnoreFilesGenerator 由近至遠找到 ignore 檔案`, (t: TestContext) =>
 {
-	const results = [...findIgnoreFilesGenerator(__NESTED)]
+	const results = [...findIgnoreFilesGenerator(__NESTED_DIR)]
 
 	/**
 	 * 第一筆 yield 即為起點目錄本身，
 	 * `name` 為相對於該目錄的路徑、`path` 為絕對路徑
 	 */
-	t.assert.strictEqual(results[0].dir, __NESTED)
+	t.assert.strictEqual(results[0].dir, __NESTED_DIR)
 	t.assert.strictEqual(results[0].list[0].name, '.dockerignore')
-	t.assert.strictEqual(results[0].list[0].path, path.join(__NESTED, '.dockerignore'))
+	t.assert.strictEqual(results[0].list[0].path, path.join(__NESTED_DIR, '.dockerignore'))
 
-	const files = collectPaths(__NESTED)
+	const files = collectPaths(__NESTED_DIR)
 
-	t.assert.strictEqual(files[0], path.join(__NESTED, '.dockerignore'), `最近的檔案排最前 / the nearest file comes first`)
+	t.assert.strictEqual(files[0], path.join(__NESTED_DIR, '.dockerignore'), `最近的檔案排最前 / the nearest file comes first`)
 	t.assert.ok(files.includes(path.join(__FIXTURE_DIR, '.gitignore')))
 	t.assert.ok(files.includes(path.join(__FIXTURE_DIR, '.npmignore')))
 	t.assert.ok(files.every(v => v === __ROOT || v.startsWith(__ROOT + '/')), `不得超出目前套件 / must not go above the current package`)
@@ -134,9 +129,9 @@ test(`findIgnoreFilesGenerator 由近至遠找到 ignore 檔案`, (t: TestContex
 
 test(`findIgnoreFilesGenerator fileNames 自訂搜尋名稱`, (t: TestContext) =>
 {
-	const files = collectPaths(__NESTED, { fileNames: '.dockerignore' })
+	const files = collectPaths(__NESTED_DIR, { fileNames: '.dockerignore' })
 
-	t.assert.deepStrictEqual(files, [path.join(__NESTED, '.dockerignore')])
+	t.assert.deepStrictEqual(files, [path.join(__NESTED_DIR, '.dockerignore')])
 	t.assert.ok(DEFAULT_IGNORE_FILE_NAMES.includes('.gitignore'))
 	t.assert.ok(DEFAULT_IGNORE_FILE_NAMES.includes('.npmignore'))
 })
