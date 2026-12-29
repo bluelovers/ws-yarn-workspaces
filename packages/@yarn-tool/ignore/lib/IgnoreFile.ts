@@ -289,12 +289,12 @@ export class IgnoreFile implements ignore.Ignore
 	 *
 	 * 第二參數為 `force` 簡寫或選項物件：
 	 * - 未帶 `force`：逐條與「插入位置前方最近的一條規則」比對，
-	 *   前方已是同一條規則、或是空字串時略過，不產生重複列
-	 * - `force: true`：跳過該比對直接插入（連空字串也會插入），
-	 *   因此可能出現重複列；遠處的重複仍交由 {@link finalize} 在輸出前統一處理
+	 *   前方已是同一條規則時略過，不產生重複列
+	 * - `force: true`：跳過該比對直接插入，因此可能出現重複列；
+	 *   遠處的重複仍交由 {@link finalize} 在輸出前統一處理
 	 *
 	 * `patternsOnly` 決定 {@link IgnoreFile} 輸入的展開方式（字串項目不受影響）：
-	 * 省略時保留輸入的註解與空行，以完整行陣列原樣併入——不做同批次去重、不略過空行，
+	 * 省略時保留輸入的註解與空行，以完整行陣列原樣併入——不做同批次去重，
 	 * 輸入的區塊結構因此完整留存；傳 `true` 時只取其規則清單，同批次的重複項先收斂成一條。
 	 *
 	 * 註解與空行維持原位不動，新增行一律接在行陣列的最後。
@@ -328,9 +328,8 @@ export class IgnoreFile implements ignore.Ignore
 		})
 
 		/**
-		 * 純字串批次維持規則清單行為（同批次去重、空字串不追加），
-		 * 只有真正展開過 IgnoreFile 的批次才原樣併入其行陣列；
-		 * 選項以展開轉傳而非重建，其餘屬性一併帶給 `addPatterns`、不在此被捨棄
+		 * 純字串批次維持規則清單行為（同批次去重），只有真正展開過 IgnoreFile 的批次
+		 * 才原樣併入其行陣列；選項以展開轉傳而非重建，其餘屬性一併帶給 `addPatterns`、不在此被捨棄
 		 */
 		this._lines = addPatterns(this._lines, _patterns, {
 			..._options,

@@ -86,14 +86,15 @@ export function listPatternsOnly(lines: ITSArrayListMaybeReadonly<string>): stri
  * 只與「插入位置前方最近的一條規則」比對，相同即略過；
  * 不走訪整份行陣列去重——遠處的重複由 {@link finalizeIgnoreLines} 在輸出前處理。
  *
- * `patternsOnly` 時輸入視為規則清單：同批次的重複項先收斂成一條、空字串不追加；
+ * `patternsOnly` 時輸入視為規則清單：同批次的重複項先收斂成一條；
  * 省略時輸入以完整行陣列原樣併入，其註解與空行的區塊結構完整留存。
+ * 主動加入的空字串一律產生空行，兩種模式皆然。
  *
  * 註解與空行維持原位不動，新增行一律接在行陣列的最後；
  * 檔案結尾換行不依賴行陣列末項，而由 `IgnoreFile` 的 `endCount` 還原。
  *
  * @param inputLines - 行陣列
- * @param patterns - 一條或多條規則（行陣列模式可含註解與空行）
+ * @param patterns - 一條或多條規則，可含註解與空行
  * @param forceOrOpts - `force` 簡寫或選項物件，見 {@link IIgnoreFileAddOptions}
  */
 export function addPatterns(inputLines: ITSArrayListMaybeReadonly<string>,
@@ -115,20 +116,9 @@ export function addPatterns(inputLines: ITSArrayListMaybeReadonly<string>,
 
 	for (const value of _patterns)
 	{
-		if (!force)
+		if (!force && precedingPattern2(lines, lines.length, _patterns, value))
 		{
-			/**
-			 * 規則清單模式不追加空行；行陣列模式的空行屬輸入結構，不在此略過
-			 */
-			if (patternsOnly && value === '')
-			{
-				continue
-			}
-
-			if (precedingPattern2(lines, lines.length, _patterns, value))
-			{
-				continue
-			}
+			continue
 		}
 
 		lines.push(value)

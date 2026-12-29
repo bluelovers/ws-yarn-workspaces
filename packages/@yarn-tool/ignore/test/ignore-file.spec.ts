@@ -629,6 +629,26 @@ test(`addList 傳 patternsOnly: true 時只加入 IgnoreFile 的規則清單`, (
 	t.assert.deepStrictEqual([...file.lines], ['*.tmp', '*.log', '!keep.log'])
 })
 
+test(`addList 字串批次的空行不隨 patternsOnly 改變`, (t: TestContext) =>
+{
+	/**
+	 * 主動加入的空字串一律產生空行；
+	 * `patternsOnly` 只決定 IgnoreFile 輸入的展開，字串批次三種傳法結果一致
+	 */
+	const fileOmitted = new IgnoreFile(__VIRTUAL_GITIGNORE, '*.tmp')
+	fileOmitted.addList(['', '*.log'])
+
+	const fileFalse = new IgnoreFile(__VIRTUAL_GITIGNORE, '*.tmp')
+	fileFalse.addList(['', '*.log'], { patternsOnly: false })
+
+	const fileTrue = new IgnoreFile(__VIRTUAL_GITIGNORE, '*.tmp')
+	fileTrue.addList(['', '*.log'], { patternsOnly: true })
+
+	t.assert.deepStrictEqual([...fileOmitted.lines], ['*.tmp', '', '*.log'])
+	t.assert.deepStrictEqual([...fileFalse.lines], ['*.tmp', '', '*.log'])
+	t.assert.deepStrictEqual([...fileTrue.lines], ['*.tmp', '', '*.log'])
+})
+
 test(`add 的變數參數可混入 IgnoreFile`, (t: TestContext) =>
 {
 	const source = IgnoreFile.from(__FIXTURE_GITIGNORE)

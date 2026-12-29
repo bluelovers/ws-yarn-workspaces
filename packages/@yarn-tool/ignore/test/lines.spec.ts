@@ -55,6 +55,17 @@ test(`addPatterns 插入位置維持在檔案結尾換行之前`, (t: TestContex
 	t.assert.deepStrictEqual(addPatterns(['*.log'], ['*.tmp']), ['*.log', '*.tmp'])
 })
 
+test(`addPatterns 主動加入的空行一律產生，不隨 patternsOnly 改變`, (t: TestContext) =>
+{
+	/**
+	 * 主動加入的空字串一律產生空行：
+	 * 省略選項、`patternsOnly: false` 與 `patternsOnly: true` 三種傳法結果一致
+	 */
+	t.assert.deepStrictEqual(addPatterns(['*.log'], ['', '*.tmp']), ['*.log', '', '*.tmp'])
+	t.assert.deepStrictEqual(addPatterns(['*.log'], ['', '*.tmp'], { patternsOnly: false }), ['*.log', '', '*.tmp'])
+	t.assert.deepStrictEqual(addPatterns(['*.log'], ['', '*.tmp'], { patternsOnly: true }), ['*.log', '', '*.tmp'])
+})
+
 test(`finalizeIgnoreLines 去重只保留最後一筆，未重複的註解不受影響`, (t: TestContext) =>
 {
 	const lines = [
