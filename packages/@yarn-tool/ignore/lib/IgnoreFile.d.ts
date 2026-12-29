@@ -61,6 +61,13 @@ export declare class IgnoreFile implements ignore.Ignore {
      */
     protected _lines: string[];
     /**
+     * 檔案抬頭 (file header) 行；未偵測且未設定時不建立此屬性，讀取回空陣列
+     *
+     * 獨立於 {@link _lines} 之外：輸出固定置於最上方，
+     * 新增、整理等行陣列操作不會搬移或改寫它
+     */
+    protected _header?: string[];
+    /**
      * ignore 比對實例的快取，由 {@link toIgnore} 建立；
      * 行陣列變動後的處置見各操作方法內部的說明
      */
@@ -73,11 +80,16 @@ export declare class IgnoreFile implements ignore.Ignore {
      * 之後由 {@link content} / {@link stringify} 依數量還原結尾換行；
      * 傳入 `false` 的一項表示該側不自動記錄。
      *
-     * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容。
+     * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容，
+     * 並原樣承接其檔案抬頭 (file header) 狀態、不重跑偵測。
+     *
+     * 其他輸入在 `options.detectHeader` 提供時交其偵測（見 {@link header}）：
+     * 回傳的 `header` 抽出為抬頭、`lines` 取代行陣列，
+     * 再剝除首尾空行——抬頭與內文之間的空行因此記入 `startCount`，輸出時原樣還原。
      *
      * @param path - ignore 檔案路徑
      * @param content - 檔案內容、行陣列或另一個 {@link IgnoreFile}，省略時視為空白檔案
-     * @param options - 實例設定，控管 {@link finalize}
+     * @param options - 實例設定，控管 {@link finalize} 與抬頭偵測
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n\n!keep.log\n')
@@ -89,15 +101,47 @@ export declare class IgnoreFile implements ignore.Ignore {
      */
     constructor(path: string, content?: IIgnoreFileInput, options?: IIgnoreFileOptions);
     /**
-     * 以目前內容與路徑複製一份實例
+     * 以目前內容與路徑複製一份實例（含檔案抬頭）
+     *
+     * 以自身作為內容輸入：行陣列與抬頭狀態原樣承接，不重跑偵測
      */
     clone(): IgnoreFile;
     /**
      * 目前的行陣列
+     *
+     * 已抽出的檔案抬頭不在其中（見 {@link header}）
      */
     get lines(): readonly string[];
     /**
-     * 目前的內容（LF 行尾）
+     * 檔案抬頭 (file header) 的行
+     *
+     * 由建構時的 {@link IIgnoreFileOptions.detectHeader} 偵測抽出，或以 {@link header} 設定；
+     * 獨立於 {@link lines} 之外，輸出時固定置於最上方，
+     * 新增、整理等行陣列操作不會搬移或改寫它。
+     *
+     * 未偵測且未設定時回空陣列。
+     *
+     * @example
+     * const file = new IgnoreFile('/path/to/.gitignore', '# header\n\n*.log\n', {
+     * 	detectHeader: lines => lines[0]?.startsWith('#')
+     * 		? { header: lines.slice(0, 1), lines: lines.slice(1) }
+     * 		: undefined,
+     * })
+     * file.header // ['# header'] —— 抬頭已抽出
+     * file.lines // ['*.log']
+     */
+    get header(): readonly string[];
+    /**
+     * 設定檔案抬頭
+     *
+     * 新抬頭一律輸出於最上方；{@link lines} 不受影響——
+     * 既有的抬頭不併入其中，也不會因此從中移除任何行。
+     *
+     * @param content - 抬頭內容（字串或行陣列）；空字串或空陣列清除抬頭
+     */
+    set header(content: ITSValueOrArrayMaybeReadonly<string>);
+    /**
+     * 目前的內容（LF 行尾），檔案抬頭固定輸出於最上方
      *
      * 兩側刻意不同：`startCount` 收斂（超出範圍的數字夾進範圍），
      * `endCount` 維持回歸預設值（`_normalizeEndCount` 內建的上限）
@@ -148,6 +192,11 @@ export declare class IgnoreFile implements ignore.Ignore {
      * `patternsOnly` 決定 {@link IgnoreFile} 輸入的展開方式（字串項目不受影響）：
      * 省略時保留輸入的註解與空行，以完整行陣列原樣併入——不做同批次去重，
      * 輸入的區塊結構因此完整留存；傳 `true` 時只取其規則清單，同批次的重複項先收斂成一條。
+     *
+     * `headerMode` 決定是否取用輸入 {@link IgnoreFile} 的檔案抬頭 (file header)：
+     * 省略（`NONE`）不取用、base 抬頭不動；`OVERWRITE` 覆蓋 base 的抬頭；
+     * `IF_MISSING` 只在 base 無抬頭時寫入。多個輸入同時帶抬頭時由 `headerOrder`
+     * 決定哪個生效（預設 `LAST`）。
      *
      * 註解與空行維持原位不動，新增行一律接在行陣列的最後。
      *

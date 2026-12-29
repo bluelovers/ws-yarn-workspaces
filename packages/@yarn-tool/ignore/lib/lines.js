@@ -4,6 +4,7 @@ exports.processToLines = processToLines;
 exports.processToLinesDedupe = processToLinesDedupe;
 exports.serializeLines = serializeLines;
 exports.stringifyLines = stringifyLines;
+exports.serializeHeaderLines = serializeHeaderLines;
 exports.listPatternsOnly = listPatternsOnly;
 exports.addPatterns = addPatterns;
 exports.removePatterns = removePatterns;
@@ -69,6 +70,16 @@ function stringifyLines(lines, options) {
      * `endCount` 維持回歸預設值（`_normalizeEndCount` 內建的上限）
      */
     return (0, normalize_1._stringifyEndOfLine)(options === null || options === void 0 ? void 0 : options.startCount, types_1.EnumConst.DEFAULT_START_COUNT, true) + serializeLines(lines) + (0, normalize_1._stringifyEndOfLine)(options === null || options === void 0 ? void 0 : options.endCount);
+}
+/**
+ * 將檔案抬頭 (file header) 序列化為內容片段（含結尾換行）
+ *
+ * 空抬頭回傳空字串，未設定抬頭的輸出因此與原實作一致
+ *
+ * @param lines - 抬頭行陣列
+ */
+function serializeHeaderLines(lines) {
+    return lines.length ? serializeLines(lines) + crlf_normalize_1.LF : '';
 }
 /**
  * 取得所有規則行（過濾註解與空行）

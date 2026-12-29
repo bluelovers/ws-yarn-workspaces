@@ -11,6 +11,7 @@ const filter_1 = require("./filter");
 const find_1 = require("./find");
 const normalize_1 = require("./normalize");
 const options_1 = require("./options");
+const types_1 = require("./types");
 /**
  * ignore 檔案的寫入編碼
  */
@@ -40,6 +41,86 @@ function _flattenIgnoreFileInput(input, expand) {
         _result.push(...(_item instanceof IgnoreFile ? expand(_item) : [_item]));
     }
     return _result;
+}
+/**
+ * 檢查偵測函式的回傳欄位必須是字串陣列
+ *
+ * 回傳值由外部程式提供，型別在執行期不保證成立——
+ * `lines` 與（有提供時的）`header` 非字串陣列即中斷建立
+ *
+ * @param value - 待檢查的回傳欄位
+ * @param key - 欄位名稱，用於錯誤訊息
+ * @throws TypeError - value 不是字串陣列
+ */
+function _assertHeaderDetectorArray(value, key) {
+    if (!Array.isArray(value) || value.some(line => typeof line !== 'string')) {
+        throw new TypeError(`IIgnoreFileHeaderDetector 回傳的 ${key} 必須是字串陣列`);
+    }
+}
+/**
+ * 交由偵測函式取得檔案抬頭 (file header) 與修剪後的內文
+ *
+ * `detectHeader` 收到整份行陣列與目前實例，回傳的 `header` 即為抬頭、
+ * `lines` 取代原行陣列；不回傳時維持原行陣列、無抬頭。
+ * 抬頭改由 {@link IgnoreFile.header} 獨立保存，
+ * 之後的行陣列操作與輸出整理都不再觸及它。
+ *
+ * @param lines - 行陣列
+ * @param detectHeader - 抬頭偵測，省略時不偵測
+ * @param self - 目前建立中的 IgnoreFile 實例
+ * @returns 抬頭行與套用後的行陣列
+ * @throws TypeError - 有回傳但 `lines` 或（有提供時的）`header` 不是字串陣列
+ */
+function _detectHeaderLines(lines, detectHeader, self) {
+    if (!detectHeader) {
+        return { header: [], lines };
+    }
+    const _result = detectHeader(lines, self);
+    if (_result == null) {
+        return { header: [], lines };
+    }
+    _assertHeaderDetectorArray(_result.lines, 'lines');
+    if (_result.header === undefined) {
+        return { header: [], lines: [..._result.lines] };
+    }
+    _assertHeaderDetectorArray(_result.header, 'header');
+    return { header: [..._result.header], lines: [..._result.lines] };
+}
+/**
+ * 依選項取用輸入 IgnoreFile 的檔案抬頭 (file header)
+ *
+ * `headerMode` 決定寫入時機：`OVERWRITE` 直接覆蓋 base 的抬頭、
+ * `IF_MISSING` 只在 base 無抬頭時寫入；`headerOrder` 決定多個輸入同時帶抬頭時
+ * 哪個生效（`FIRST` 第一個、`LAST` 最後一個，均只取「有抬頭的輸入」）。
+ * 選不到抬頭或 mode 省略時不動 base。
+ *
+ * @param self - 接收抬頭的實例
+ * @param options - 新增選項，讀 `headerMode` / `headerOrder`
+ * @param inputHeaders - 各輸入 IgnoreFile 的抬頭，依輸入順序
+ */
+function _applyInputHeader(self, options, inputHeaders) {
+    var _b;
+    const _mode = options.headerMode;
+    if (_mode == null || _mode === types_1.EnumIgnoreFileAddHeaderMode.NONE) {
+        return;
+    }
+    const _order = (_b = options.headerOrder) !== null && _b !== void 0 ? _b : types_1.EnumIgnoreFileAddHeaderOrder.LAST;
+    let _header;
+    for (const _input of inputHeaders) {
+        if (!_input.length) {
+            continue;
+        }
+        _header = _input;
+        if (_order === types_1.EnumIgnoreFileAddHeaderOrder.FIRST) {
+            break;
+        }
+    }
+    if (!_header) {
+        return;
+    }
+    if (_mode === types_1.EnumIgnoreFileAddHeaderMode.OVERWRITE || !self.header.length) {
+        self.header = _header;
+    }
 }
 /**
  * 單一 ignore 檔案的封裝類別
@@ -92,11 +173,16 @@ class IgnoreFile {
      * 之後由 {@link content} / {@link stringify} 依數量還原結尾換行；
      * 傳入 `false` 的一項表示該側不自動記錄。
      *
-     * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容。
+     * 傳入 {@link IgnoreFile} 時取其行陣列（含註解與空行）作為內容，
+     * 並原樣承接其檔案抬頭 (file header) 狀態、不重跑偵測。
+     *
+     * 其他輸入在 `options.detectHeader` 提供時交其偵測（見 {@link header}）：
+     * 回傳的 `header` 抽出為抬頭、`lines` 取代行陣列，
+     * 再剝除首尾空行——抬頭與內文之間的空行因此記入 `startCount`，輸出時原樣還原。
      *
      * @param path - ignore 檔案路徑
      * @param content - 檔案內容、行陣列或另一個 {@link IgnoreFile}，省略時視為空白檔案
-     * @param options - 實例設定，控管 {@link finalize}
+     * @param options - 實例設定，控管 {@link finalize} 與抬頭偵測
      *
      * @example
      * const file = new IgnoreFile('/path/to/.gitignore', '# notes\n*.log\n\n!keep.log\n')
@@ -110,38 +196,107 @@ class IgnoreFile {
         this.path = path;
         this.options = options !== null && options !== void 0 ? options : {};
         /**
+         * 單一 IgnoreFile 輸入原樣承接其抬頭狀態（含無抬頭）、不重跑偵測——
+         * 抬頭已在來源實例處理過，重跑會重複轉換；
+         * 陣列中的 IgnoreFile 則隨其位置連同抬頭一起展開
+         */
+        const _sourceHeader = content instanceof _a ? content.header : null;
+        /**
          * 字串維持原樣交由 processToLines 切分；IgnoreFile 與陣列輸入先展開為行陣列，
          * 兩種輸入語意不同，不能一律先攤平
          */
-        const _content = content == null || typeof content === 'string'
-            ? content !== null && content !== void 0 ? content : ''
-            : _flattenIgnoreFileInput(content, file => file.lines);
+        let _content;
+        if (content == null || typeof content === 'string') {
+            _content = content !== null && content !== void 0 ? content : '';
+        }
+        else if (content instanceof _a) {
+            _content = content.lines;
+        }
+        else {
+            _content = _flattenIgnoreFileInput(content, file => [...file.header, ...file.lines]);
+        }
         this._lines = (0, lines_1.processToLines)(_content);
+        /**
+         * 抬頭須在首尾空行剝除前抽出：抬頭與內文之間的空行
+         * 才會記入 startCount、於輸出時原樣還原
+         */
+        if (_sourceHeader) {
+            if (_sourceHeader.length) {
+                this._header = [..._sourceHeader];
+            }
+        }
+        else {
+            const _detected = _detectHeaderLines(this._lines, this.options.detectHeader, this);
+            this._lines = _detected.lines;
+            if (_detected.header.length) {
+                this._header = _detected.header;
+            }
+        }
         const { lines, startCount, endCount } = (0, options_1._handleOptionsEndCount)(this.options, { lines: this._lines });
         this.options.startCount = startCount;
         this.options.endCount = endCount;
         this._lines = lines;
     }
     /**
-     * 以目前內容與路徑複製一份實例
+     * 以目前內容與路徑複製一份實例（含檔案抬頭）
+     *
+     * 以自身作為內容輸入：行陣列與抬頭狀態原樣承接，不重跑偵測
      */
     clone() {
-        return new _a(this.path, this._lines, this.options);
+        return new _a(this.path, this, this.options);
     }
     /**
      * 目前的行陣列
+     *
+     * 已抽出的檔案抬頭不在其中（見 {@link header}）
      */
     get lines() {
         return this._lines;
     }
     /**
-     * 目前的內容（LF 行尾）
+     * 檔案抬頭 (file header) 的行
+     *
+     * 由建構時的 {@link IIgnoreFileOptions.detectHeader} 偵測抽出，或以 {@link header} 設定；
+     * 獨立於 {@link lines} 之外，輸出時固定置於最上方，
+     * 新增、整理等行陣列操作不會搬移或改寫它。
+     *
+     * 未偵測且未設定時回空陣列。
+     *
+     * @example
+     * const file = new IgnoreFile('/path/to/.gitignore', '# header\n\n*.log\n', {
+     * 	detectHeader: lines => lines[0]?.startsWith('#')
+     * 		? { header: lines.slice(0, 1), lines: lines.slice(1) }
+     * 		: undefined,
+     * })
+     * file.header // ['# header'] —— 抬頭已抽出
+     * file.lines // ['*.log']
+     */
+    get header() {
+        var _b;
+        return (_b = this._header) !== null && _b !== void 0 ? _b : [];
+    }
+    /**
+     * 設定檔案抬頭
+     *
+     * 新抬頭一律輸出於最上方；{@link lines} 不受影響——
+     * 既有的抬頭不併入其中，也不會因此從中移除任何行。
+     *
+     * @param content - 抬頭內容（字串或行陣列）；空字串或空陣列清除抬頭
+     */
+    set header(content) {
+        this._header = (0, lines_1.processToLines)(content);
+    }
+    /**
+     * 目前的內容（LF 行尾），檔案抬頭固定輸出於最上方
      *
      * 兩側刻意不同：`startCount` 收斂（超出範圍的數字夾進範圍），
      * `endCount` 維持回歸預設值（`_normalizeEndCount` 內建的上限）
      */
     get content() {
-        return (0, normalize_1._stringifyEndOfLine)(this.options.startCount, void 0, true) + (0, lines_1.serializeLines)(this._lines) + (0, normalize_1._stringifyEndOfLine)(this.options.endCount);
+        return (0, lines_1.serializeHeaderLines)(this.header)
+            + (0, normalize_1._stringifyEndOfLine)(this.options.startCount, void 0, true)
+            + (0, lines_1.serializeLines)(this._lines)
+            + (0, normalize_1._stringifyEndOfLine)(this.options.endCount);
     }
     /**
      * 目前所有規則
@@ -195,6 +350,11 @@ class IgnoreFile {
      * 省略時保留輸入的註解與空行，以完整行陣列原樣併入——不做同批次去重，
      * 輸入的區塊結構因此完整留存；傳 `true` 時只取其規則清單，同批次的重複項先收斂成一條。
      *
+     * `headerMode` 決定是否取用輸入 {@link IgnoreFile} 的檔案抬頭 (file header)：
+     * 省略（`NONE`）不取用、base 抬頭不動；`OVERWRITE` 覆蓋 base 的抬頭；
+     * `IF_MISSING` 只在 base 無抬頭時寫入。多個輸入同時帶抬頭時由 `headerOrder`
+     * 決定哪個生效（預設 `LAST`）。
+     *
      * 註解與空行維持原位不動，新增行一律接在行陣列的最後。
      *
      * @param patterns - 一條或多條規則，項目可為字串或另一個 {@link IgnoreFile}
@@ -213,11 +373,14 @@ class IgnoreFile {
         const _options = (0, options_1._normalizeAddOptions)(forceOrOpts);
         /**
          * IgnoreFile 輸入依 `patternsOnly` 展開為規則清單或行陣列，字串項目原樣保留；
-         * `expand` 只會為 IgnoreFile 項目呼叫，故 `_hasIgnoreFile` 即「批次含行陣列來源」
+         * `expand` 只會為 IgnoreFile 項目呼叫，故 `_hasIgnoreFile` 即「批次含行陣列來源」，
+         * `_inputHeaders` 則依輸入順序留下各 IgnoreFile 的抬頭，供取用抬頭時選取
          */
         let _hasIgnoreFile = false;
+        const _inputHeaders = [];
         const _patterns = _flattenIgnoreFileInput(patterns, (file) => {
             _hasIgnoreFile = true;
+            _inputHeaders.push(file.header);
             return _options.patternsOnly ? file.patterns : file.lines;
         });
         /**
@@ -234,6 +397,10 @@ class IgnoreFile {
          * 註解與空行不參與比對，只併入規則行
          */
         (_b = this._ignore) === null || _b === void 0 ? void 0 : _b.add((0, lines_1.listPatternsOnly)(_patterns));
+        /**
+         * 抬頭取用與行陣列新增互不相干：行已併入後，才依選項寫入 base 的抬頭
+         */
+        _applyInputHeader(this, _options, _inputHeaders);
         return this;
     }
     /**

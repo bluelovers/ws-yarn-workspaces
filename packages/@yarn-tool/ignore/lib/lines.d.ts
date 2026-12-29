@@ -26,6 +26,14 @@ export declare function serializeLines(lines: ITSArrayListMaybeReadonly<string>)
  */
 export declare function stringifyLines(lines: ITSArrayListMaybeReadonly<string>, options?: IIgnoreFileOptions): string;
 /**
+ * 將檔案抬頭 (file header) 序列化為內容片段（含結尾換行）
+ *
+ * 空抬頭回傳空字串，未設定抬頭的輸出因此與原實作一致
+ *
+ * @param lines - 抬頭行陣列
+ */
+export declare function serializeHeaderLines(lines: ITSArrayListMaybeReadonly<string>): string;
+/**
  * 取得所有規則行（過濾註解與空行）
  *
  * @param lines - 行陣列

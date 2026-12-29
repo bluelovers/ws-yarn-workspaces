@@ -1,6 +1,7 @@
 import { ITSArrayListMaybeReadonly, ITSValueOrArrayMaybeReadonly } from "ts-type";
 import ignore from 'ignore';
 import { IOptionsFindUpPathsWorkspaces } from '@yarn-tool/ws-find-up-paths';
+import type { IgnoreFile } from './IgnoreFile';
 export declare enum EnumConst {
     /**
      * 未指定 `startCount` 時的預設值：檔案頂端不補空行
@@ -20,7 +21,34 @@ export declare enum EnumConst {
     NEG_PREFIX = "!"
 }
 /**
- * IgnoreFile 的設定值，以物件形式保留並據此控管 {@link IgnoreFile.finalize}
+ * 偵測檔案抬頭 (file header) 的回傳值
+ *
+ * `lines` 為修剪後的內文（必填），`header` 為抽出的抬頭（可省略，視為無抬頭）；
+ * 有回傳時兩者皆須為字串陣列，否則 {@link IIgnoreFileHeaderDetector} 的回傳
+ * 會被判為不合法而拋出 `TypeError`。
+ */
+export type IIgnoreFileHeaderDetectorResult = {
+    header?: readonly string[];
+    lines: readonly string[];
+};
+/**
+ * 偵測檔案抬頭 (file header) 的函式
+ *
+ * 建構時收到整份行陣列與目前實例，回傳 {@link IIgnoreFileHeaderDetectorResult}：
+ * 回傳值原樣套用——`header` 成為 {@link IgnoreFile.header}、`lines` 取代行陣列。
+ *
+ * 可不回傳（`undefined` / `null`）：視為未偵測，行陣列維持原樣；
+ * 回傳時 `header` 可省略，僅套用 `lines`、無抬頭。
+ *
+ * @param lines - 整份行陣列（偵測期間抬頭尚未抽出）
+ * @param self - 目前建立中的 {@link IgnoreFile} 實例
+ * @returns 抬頭與修剪後的內文；不回傳表示不變更
+ * @throws TypeError - 有回傳但 `lines` 或（有提供時的）`header` 不是字串陣列
+ */
+export type IIgnoreFileHeaderDetector = (lines: readonly string[], self: IgnoreFile) => IIgnoreFileHeaderDetectorResult | null | void;
+/**
+ * IgnoreFile 的設定值，以物件形式保留，
+ * 據此控管 {@link IgnoreFile.finalize} 與檔案抬頭的偵測
  *
  * 選項命名為 `optimizations`（優化項目）而非 `finalize`：
  * 它描述「要做哪些優化」，而 `finalize` 是「執行這些優化的時機」。
@@ -42,6 +70,7 @@ export interface IIgnoreFileOptions {
      *
      * 未指定時由建構子以實際內容記錄（見建構子說明）；
      * 傳 `false` 表示不還原，數字則會收合到 MAX_BLANK_LINES 上限。
+     * 有檔案抬頭 (file header) 時，記錄的是抬頭與內文之間的空行。
      */
     startCount?: boolean | number;
     /**
@@ -58,6 +87,46 @@ export interface IIgnoreFileOptions {
      * 省略或傳 `true` 皆會執行優化。
      */
     disableOptimize?: boolean;
+    /**
+     * 偵測檔案抬頭 (file header) 的函式，見 {@link IIgnoreFileHeaderDetector}
+     *
+     * 建構時收到整份行陣列與目前實例，回傳的 `header` 即為 {@link IgnoreFile.header}、
+     * `lines` 取代行陣列：抬頭獨立於行陣列之外，輸出固定置於最上方，
+     * 不受新增／整理等操作搬移。
+     *
+     * 省略時不偵測，頂端註解與一般註解無異。
+     */
+    detectHeader?: IIgnoreFileHeaderDetector;
+}
+/**
+ * {@link IgnoreFile.addList} 取用輸入檔案抬頭 (file header) 的時機
+ */
+export declare enum EnumIgnoreFileAddHeaderMode {
+    /**
+     * 預設：不取用輸入抬頭，base 的抬頭不動
+     */
+    NONE = "none",
+    /**
+     * 以輸入抬頭覆蓋 base 的抬頭
+     */
+    OVERWRITE = "overwrite",
+    /**
+     * base 無抬頭時才寫入輸入抬頭；已有抬頭則不動
+     */
+    IF_MISSING = "if-missing"
+}
+/**
+ * 多個輸入同時帶抬頭時，哪一個輸入的抬頭生效
+ */
+export declare enum EnumIgnoreFileAddHeaderOrder {
+    /**
+     * 第一個帶抬頭的輸入生效，後續忽略
+     */
+    FIRST = "first",
+    /**
+     * 最後一個帶抬頭的輸入生效（預設）
+     */
+    LAST = "last"
 }
 /**
  * IgnoreFile 新增／合併輸入時的選項
@@ -75,6 +144,21 @@ export interface IIgnoreFileAddOptions {
      * 省略時輸入以完整行陣列 (lines) 原樣併入，區塊結構完整留存
      */
     patternsOnly?: boolean;
+    /**
+     * 取用輸入 {@link IgnoreFile} 抬頭的時機，見 {@link EnumIgnoreFileAddHeaderMode}
+     *
+     * 省略（`NONE`）時不取用輸入抬頭、base 抬頭不動；
+     * 只有 IgnoreFile 項目提供抬頭，字串項目不參與，
+     * 無抬頭的輸入不參與覆蓋（不會因此清掉 base 的抬頭）。
+     * 與 `patternsOnly` 無關：抬頭獨立於行陣列之外，兩種展開方式都取用。
+     */
+    headerMode?: EnumIgnoreFileAddHeaderMode;
+    /**
+     * 多個輸入同時帶抬頭時哪個生效，見 {@link EnumIgnoreFileAddHeaderOrder}
+     *
+     * 預設 `LAST`；僅在 `headerMode` 非 `NONE` 時有意義
+     */
+    headerOrder?: EnumIgnoreFileAddHeaderOrder;
 }
 /**
  * 搜尋 ignore 檔案時的預設檔名清單

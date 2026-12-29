@@ -13,9 +13,11 @@ exports.mergeIgnoreFiles = mergeIgnoreFiles;
  * @module mergeIgnoreFiles
  */
 const IgnoreFile_1 = require("@yarn-tool/ignore/lib/IgnoreFile");
+const detect_header_1 = require("@yarn-tool/ignore/lib/preset/detect-header");
+const types_1 = require("@yarn-tool/ignore/lib/types");
 const fs_extra_1 = require("fs-extra");
 const path_1 = require("path");
-const types_1 = require("./types");
+const types_2 = require("./types");
 /**
  * 需要參與自動合併的 ignore 檔案名稱
  *
@@ -63,6 +65,7 @@ function _readIgnoreFilesSnapshot(cwd) {
         }
         snapshot.set(targetFile, IgnoreFile_1.IgnoreFile.from(targetFileFull, {
             endCount: true,
+            detectHeader: detect_header_1.detectHeaderAdvanced,
         }));
     }
     return snapshot;
@@ -113,16 +116,20 @@ function mergeIgnoreFiles(options) {
          */
         const copiedIgnoreFile = IgnoreFile_1.IgnoreFile.from(targetFileFull, {
             endCount: true,
+            detectHeader: detect_header_1.detectHeaderAdvanced,
         });
         /**
          * 依合併方向 (Merge Direction) 決定基底與併入來源——勝出方必為接在後方者：
          *
          * 樣板規則勝出 (PREFER_TEMPLATE) 時以既有規則為基底、樣板規則接在後方；
          * 既有規則勝出 (PREFER_SNAPSHOT，預設) 時以樣板為基底、既有規則接在後方。
+         *
+         * 抬頭 (file header) 以 if-missing 合併：基底已有抬頭則保留，
+         * 基底無抬頭時才取來源的抬頭。
          */
-        const mergedIgnoreFile = mergeIgnoreFilesDirection === types_1.EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE
-            ? oldIgnoreFile.addList(copiedIgnoreFile, true)
-            : copiedIgnoreFile.addList(oldIgnoreFile, true);
+        const mergedIgnoreFile = mergeIgnoreFilesDirection === types_2.EnumMergeIgnoreFilesDirection.PREFER_TEMPLATE
+            ? oldIgnoreFile.addList(copiedIgnoreFile, { force: true, headerMode: types_1.EnumIgnoreFileAddHeaderMode.IF_MISSING })
+            : copiedIgnoreFile.addList(oldIgnoreFile, { force: true, headerMode: types_1.EnumIgnoreFileAddHeaderMode.IF_MISSING });
         /**
          * 寫回目標檔；靜態樣板本身不受影響
          */
