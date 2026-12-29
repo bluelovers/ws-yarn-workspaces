@@ -11,7 +11,6 @@ import { EnumConst, EnumLineType } from '../lib/types';
 
 /**
  * 起點：資料夾內有 nested/.dockerignore，可驗證「指定檔名」的搜尋
- * Start point: the folder holds nested/.dockerignore, used to verify the search by file name
  */
 const __NESTED_DIR = path.join(__TEST_FIXTURES, 'ignore-files', 'nested')
 const __FIXTURE_DIR = path.join(__TEST_FIXTURES, 'ignore-files')
@@ -20,20 +19,14 @@ const __FIXTURE_GITIGNORE = path.join(__FIXTURE_DIR, '.gitignore')
 /**
  * 虛擬路徑：內容斷言一律以 stringify() 的回傳值比對，
  * 不建立、不寫入任何檔案，也就沒有清理臨時檔案的必要
- * Virtual path: every content assertion compares the value returned by
- * stringify(); no file is ever created or written, so there is nothing to clean up
  */
 const __VIRTUAL_GITIGNORE = path.join(__TEST_TEMP, 'virtual/.gitignore')
 
 /**
- * 與 fixture 內容同步的期望值，作為內容斷言的單一事實來源
+ * 與 fixture 內容同步的期望值，作為內容斷言的基準
  *
  * 建構子會移除首尾空行（結尾換行記入 options.endCount），
  * 因此行模型不含結尾的空字串，fixture 的 `!keep.log\n` 也算一行結尾換行。
- * Expectation kept in sync with the fixture, as the single source of truth for
- * content assertions; the constructor strips leading/trailing blank lines (the
- * end-of-file newline is recorded as options.endCount), so the line model has no
- * trailing empty entry.
  */
 const FIXTURE_LINES = [
 	'# ignore misc',
@@ -57,11 +50,6 @@ test(`IgnoreFile.from 讀取後保留註解與空行`, (t: TestContext) =>
 	 * 並對這三個 getter 欄位做部分比對；
 	 * `options` 是自有屬性（非 getter），走「直接比對實例」的另一半，
 	 * 用來驗證結尾換行被記入 endCount
-	 * The snapshot records the actual line model, rules and output (un-optimized,
-	 * with the end-of-file newline restored as-is), and those getter fields are
-	 * partially compared. `options` is an own property rather than a getter, so it
-	 * takes the other comparison path (against the instance itself) and verifies
-	 * that the end-of-file newline was recorded as endCount
 	 */
 	snapshotIgnoreFile(t, file, {
 		lines: FIXTURE_LINES,
@@ -87,14 +75,12 @@ test(`add/remove 編輯後註解與空行仍在`, (t: TestContext) =>
 
 	/**
 	 * 整批只重建一次行陣列，結果與逐條處理一致
-	 * The whole batch rebuilds the lines once, with the same result as per-item processing
 	 */
 	t.assert.strictEqual(countType(file.lines, EnumLineType.Comment), countType(FIXTURE_LINES, EnumLineType.Comment))
 	t.assert.strictEqual(countType(file.lines, EnumLineType.Blank), countType(FIXTURE_LINES, EnumLineType.Blank))
 
 	/**
 	 * 快照記錄編輯後的實際行模型，只對規則欄位做部分比對
-	 * The snapshot records the actual line model after editing; only the rules are partially compared
 	 */
 	snapshotIgnoreFile(t, file, {
 		patterns: ['!keep.log', '*.tmp'],
@@ -181,8 +167,6 @@ test(`stringify 輸出後重新載入，內容一致`, (t: TestContext) =>
 
 	/**
 	 * stringify() 預設先優化再輸出；以虛擬路徑重新載入同一份輸出，不寫入磁碟
-	 * stringify() optimizes before output by default; the same output is reloaded
-	 * through a virtual path, without touching the disk
 	 */
 	const saved = file.stringify()
 	const reloaded = new IgnoreFile(__VIRTUAL_GITIGNORE, saved)
@@ -193,8 +177,6 @@ test(`stringify 輸出後重新載入，內容一致`, (t: TestContext) =>
 
 	/**
 	 * 快照記錄重新載入後的實際狀態：行模型與原實例一致，內容即當初的輸出
-	 * The snapshot records the actual state after reloading: the line model matches
-	 * the original instance and the content is the earlier output
 	 */
 	snapshotIgnoreFile(t, reloaded, {
 		lines: [...file.lines],
@@ -235,9 +217,6 @@ test(`stringify 可選擇是否在輸出前執行優化`, (t: TestContext) =>
 	/**
 	 * 預設輸出前執行優化：重複規則只留最後一筆，
 	 * 建構時記錄的 endCount 只負責還原結尾換行，仍會收合成上限
-	 * By default the content is optimized before output: the duplicate rule keeps
-	 * only its last occurrence; the endCount recorded by the constructor restores
-	 * the end-of-file newline, which is still clamped to the upper bound
 	 */
 	t.assert.strictEqual(optimized.stringify(), [
 		'# note',
@@ -249,7 +228,6 @@ test(`stringify 可選擇是否在輸出前執行優化`, (t: TestContext) =>
 
 	/**
 	 * 快照記錄優化後的實際行模型與內容
-	 * The snapshot records the actual line model and content after optimizing
 	 */
 	snapshotIgnoreFile(t, optimized, {
 		lines: [
@@ -280,9 +258,6 @@ test(`stringify 可選擇是否在輸出前執行優化`, (t: TestContext) =>
 	/**
 	 * 快照記錄未優化的實際行模型：重複規則仍在；
 	 * 一併驗證非 getter 欄位 options：跳過優化不影響建構時記錄的結尾換行數
-	 * The snapshot records the actual line model without optimization: the
-	 * duplicate is still there; the non-getter field options is verified as well:
-	 * skipping the optimization leaves the recorded end-of-file newline count intact
 	 */
 	snapshotIgnoreFile(t, kept, {
 		lines: [
@@ -295,7 +270,6 @@ test(`stringify 可選擇是否在輸出前執行優化`, (t: TestContext) =>
 
 	/**
 	 * stringify() 的 optimizations 覆寫實例設定：本次收合空行、但不影響實例上的預設值
-	 * The stringify() optimizations override the instance settings for this call only
 	 */
 	const overridden = new IgnoreFile(__VIRTUAL_GITIGNORE, raw.join('\n'), {
 		optimizations: {
@@ -315,8 +289,6 @@ test(`stringify 可選擇是否在輸出前執行優化`, (t: TestContext) =>
 
 	/**
 	 * 快照記錄覆寫選項後的實際結果：本次照常收合，行陣列已被 finalize() 更新
-	 * The snapshot records the actual result after overriding the options: the
-	 * call still collapses, and the lines have been updated by finalize()
 	 */
 	snapshotIgnoreFile(t, overridden, {
 		lines: [
@@ -346,8 +318,6 @@ test(`options.optimizations 是 stringify() / finalize() 的預設設定`, (t: T
 
 	/**
 	 * 以實例設定停用空行收合，stringify() 不帶參數時應沿用它
-	 * The instance setting disables blank collapsing, which stringify() without
-	 * arguments honours
 	 */
 	const file = new IgnoreFile(__VIRTUAL_GITIGNORE, raw.join('\n'), {
 		optimizations: {
@@ -361,10 +331,6 @@ test(`options.optimizations 是 stringify() / finalize() 的預設設定`, (t: T
 	 * 快照記錄實際的行模型與內容：去重已執行、收合依實例設定停用；
 	 * 非 getter 欄位 options 一併驗證——實例設定維持 disableCollapseBlankLines:true，
 	 * 建構時記錄的結尾換行數也不會被 stringify() 改寫
-	 * The snapshot records the actual line model and content: dedupe ran, while
-	 * collapsing is off per the instance settings; the non-getter field options is
-	 * verified as well — the instance setting keeps disableCollapseBlankLines:true,
-	 * and the recorded end-of-file newline count is not rewritten by stringify()
 	 */
 	snapshotIgnoreFile(t, file, {
 		lines: ['*.log'],
@@ -378,7 +344,6 @@ test(`options.optimizations 是 stringify() / finalize() 的預設設定`, (t: T
 
 	/**
 	 * 傳入的選項優先於實例設定
-	 * Options passed at call time take precedence over the instance settings
 	 */
 	file.finalize({ disableCollapseBlankLines: false })
 
@@ -549,8 +514,6 @@ test(`檔案不存在時視為空白檔案`, (t: TestContext) =>
 
 	/**
 	 * 三個 getter 欄位皆為空；非 getter 欄位 options 驗證空白檔案的 startCount / endCount 為 0
-	 * All three getter fields are empty; the non-getter field options verifies that
-	 * an empty file yields a zero startCount / endCount
 	 */
 	snapshotIgnoreFile(t, file, {
 		lines: [],
@@ -578,11 +541,6 @@ test(`content 的 startCount 超出範圍時收斂`, (t: TestContext) =>
 	 * 快照保存三個階段的 `options` 與實際輸出：建構後原樣還原、
 	 * 以及 `startCount` 被改成 `-1` 與上限 + 1 時輸出如何收斂；
 	 * `options` 保留原值（收斂只發生在輸出階段）
-	 * The snapshot preserves `options` and the actual output of three stages:
-	 * restored as-is after construction, then how the output converges once
-	 * `startCount` is written out of range as `-1` and one past the bound; note
-	 * that `options` keeps the raw value and the convergence only happens on
-	 * output
 	 */
 	t.assert.snapshot([
 		{ label: '建構後原樣還原', ...__constructed },
@@ -593,8 +551,6 @@ test(`content 的 startCount 超出範圍時收斂`, (t: TestContext) =>
 	/**
 	 * 建構時剝除的 2 個前導空行記入 startCount 並原樣還原，
 	 * 結尾沒有換行因此 endCount 為 0
-	 * The 2 leading blanks stripped at construction are recorded as startCount and
-	 * restored as-is; there is no trailing newline, so endCount is 0
 	 */
 	t.assert.deepStrictEqual(__constructed.options, { startCount: 2, endCount: 0 })
 	t.assert.strictEqual(__constructed.content, LF.repeat(2) + '*.log')
@@ -603,10 +559,6 @@ test(`content 的 startCount 超出範圍時收斂`, (t: TestContext) =>
 	 * 事後被改寫成範圍外的 startCount 在輸出時收斂：
 	 * `-1` → 0 行（沒有前導換行）、上限 + 1 → 上限，
 	 * 而不是回歸預設上限（兩者皆 3 行）；endCount 維持回歸預設值的規則
-	 * A startCount written out of range after construction converges on output:
-	 * `-1` → 0 lines (no leading newlines) and one past the bound → the bound,
-	 * instead of falling back to the default bound (3 lines in both cases);
-	 * endCount keeps its fall-back rule
 	 */
 	t.assert.strictEqual(__negative.content, '*.log')
 	t.assert.strictEqual(__aboveBound.content, LF.repeat(EnumConst.MAX_BLANK_LINES) + '*.log')

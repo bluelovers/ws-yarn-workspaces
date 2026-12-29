@@ -34,13 +34,6 @@ test(`_stringifyEndOfLine 依計數還原 LF`, (t: TestContext) =>
 	 * 「幾行」與「有沒有字元」；`clamp` 的案例一併入表，
 	 * 其中 `99 + 預設 0` 與 `clamp：99 + 預設 0` 是同一組輸入的直接對照，
 	 * 保存「改採預設值」與「收合到範圍內」兩種整理方式的結果
-	 * The count is first normalized into `0 ~ MAX_BLANK_LINES` by
-	 * `_normalizeEndCount` and then repeated as LF; `output` records the actual
-	 * string while `length` records how many characters it holds, so the snapshot
-	 * shows both the line count and whether anything was produced at all. The
-	 * `clamp` cases are recorded alongside, where `99 + 預設 0` and
-	 * `clamp：99 + 預設 0` are the same input pair, preserving the results of the
-	 * two ways of normalizing: taking the default versus converging into the range
 	 */
 	t.assert.snapshot(__cases.map(([
 		label,
@@ -64,10 +57,6 @@ test(`_stringifyEndOfLine 的輸出等於 LF.repeat(計數)`, (t: TestContext) =
 	 * 快照已記錄各案例的字串長度，這裡固定關鍵行為：
 	 * 「未指定」與「超出範圍」都退回 `_normalizeEndCount` 內建的預設上限
 	 * `EnumConst.MAX_BLANK_LINES`，而 `2` 是輸入值本身、`false` 走不還原換行的分支
-	 * The snapshot already records the length of each case; the key behaviour is
-	 * pinned here: both "not given" and "out of range" fall back to the default
-	 * bound built into `_normalizeEndCount`, i.e. `EnumConst.MAX_BLANK_LINES`,
-	 * while `2` is the input itself and `false` takes the restore-nothing branch
 	 */
 	t.assert.strictEqual(_stringifyEndOfLine(), LF.repeat(EnumConst.MAX_BLANK_LINES))
 	t.assert.strictEqual(_stringifyEndOfLine(99), LF.repeat(EnumConst.MAX_BLANK_LINES))
@@ -80,10 +69,6 @@ test(`_stringifyEndOfLine 的輸出等於 LF.repeat(計數)`, (t: TestContext) =
 	 * `clamp` 只改變「是數字但超出範圍」的輸入：`99` 由改採預設值 0
 	 * 變成收合到上限、`-1` 收合到 0；「未指定」與 `false` 照樣走預設值，
 	 * 因此兩種模式結果相同
-	 * `clamp` only changes an input that *is a number but out of range*: `99`
-	 * moves from taking the default (0) to converging on the bound, and `-1`
-	 * converges on 0; "not given" and `false` still take the default, so both
-	 * modes agree on those
 	 */
 	t.assert.strictEqual(_stringifyEndOfLine(99, 0), '')
 	t.assert.strictEqual(_stringifyEndOfLine(99, 0, true), LF.repeat(EnumConst.MAX_BLANK_LINES))

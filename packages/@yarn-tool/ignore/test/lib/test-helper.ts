@@ -5,7 +5,6 @@ import { _normalizePathForSnapshot2 } from "../../../../../test/lib/normalizePat
 /**
  * 只有這三個欄位是 prototype 上的 accessor
  *（`get lines()` / `get patterns()` / `get content()`），並非實例的自有屬性
- * Only these three fields are prototype accessors rather than own properties
  */
 const __GETTER_KEYS = ['lines', 'patterns', 'content'] as const;
 
@@ -20,28 +19,15 @@ const __GETTER_KEYS = ['lines', 'patterns', 'content'] as const;
  * 可以直接與實例本身比對——這正是本 helper 支援驗證
  * `lines` / `patterns` / `content` 以外欄位的原因。
  *
- * The split exists because `lines` / `patterns` / `content` are prototype
- * accessors (e.g. `get content(): string`) rather than own properties: neither
- * the snapshot serializer nor partialDeepStrictEqual can read them from the
- * instance, so they must be expanded into a plain object at call time. All the
- * other fields (`path` / `options` / `_lines`…) are own properties and can be
- * compared against the instance directly — which is how this helper also
- * supports verifying fields beyond the three getters.
- *
- * @param actual - ignore 檔案實例（或其實作物件）/ The instance (or a partial stand-in)
+ * @param actual - ignore 檔案實例（或其實作物件）
  * @param expected - 期望的欄位子集，可省略（省略時只取快照）；
  * 非公開欄位（如保護屬性 `_lines`）必要時以 `as any` / `// @ts-ignore` 傳入
- * Optional expected subset; omit for snapshot-only. Non-public fields (e.g. the
- * protected `_lines`) may be passed with `as any` / `// @ts-ignore` when needed
  */
 export function _snapshotIgnoreFileCore<T extends Partial<IgnoreFile>>(actual: T, expected?: Partial<NoInfer<T>>)
 {
 	/**
 	 * 期望值切成兩組：非 getter 欄位（直接比對實例）與 getter 欄位（比對手動展開的快照）
 	 * 未提供期望值時兩組皆為空，代表「只取快照，不做部分比對」
-	 * The expected value is split into non-getter fields (compared against the
-	 * instance) and getter fields (compared against the expanded snapshot);
-	 * with no expected value both groups are empty, meaning snapshot-only
 	 */
 	let keys: (keyof T)[] = [];
 	if (expected)
@@ -54,9 +40,6 @@ export function _snapshotIgnoreFileCore<T extends Partial<IgnoreFile>>(actual: T
 		/**
 		 * 非 getter 欄位：以期望值的欄位為準，從實例反查實際值。
 		 * 比對時只帶這些欄位而非整個實例，失訊息的 diff 才不會被無關欄位淹沒
-		 * Non-getter fields: looked up on the instance, keyed by the expected
-		 * fields; only these fields (not the whole instance) take part in the
-		 * comparison, so a failure diff is not drowned in unrelated noise
 		 */
 		actual: keys.length > 0 ? keys.reduce((acc, key) => {
 			acc[key] = actual[key];
@@ -65,9 +48,6 @@ export function _snapshotIgnoreFileCore<T extends Partial<IgnoreFile>>(actual: T
 		/**
 		 * 寫入快照的內容：三個 getter 欄位在呼叫當下展開（行陣列複製一份），
 		 * 之後即使實例被就地修改（如 finalize / stringify），快照仍代表呼叫當下的結果
-		 * What goes into the snapshot: the three getter fields, expanded at call
-		 * time (the line array is copied), so the snapshot keeps the state as of
-		 * this call even if the instance is mutated later (finalize / stringify)
 		 */
 		snapshot: {
 			lines: [...actual.lines],
