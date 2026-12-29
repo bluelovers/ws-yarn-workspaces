@@ -1,3 +1,6 @@
+# file header · git only
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
 /test/benchmark/*.tpl
 benchmark/*.tpl
 
@@ -12,9 +15,6 @@ test-helper/.gitkeep
 /test/**/temp*.ts
 
 
-
-# file header · git only
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # project files · git only
 # next.js

@@ -4,7 +4,7 @@ import { test, type TestContext } from 'node:test'
 import { readFileSync } from 'fs-iconv'
 import { IgnoreFile } from '../lib/IgnoreFile'
 import { EnumIgnoreFileAddHeaderMode, EnumIgnoreFileAddHeaderOrder } from '../lib/types'
-import { detectHeader } from '../lib/preset/detect-header'
+import { detectHeader, detectHeaderAdvanced } from '../lib/preset/detect-header'
 import { __FIXTURE_HEADER_GITIGNORE, __VIRTUAL_GITIGNORE } from './lib/test-helper'
 
 /**
@@ -119,6 +119,41 @@ test(`detectHeader 回傳的 lines 與 header 必須是字串陣列`, (t: TestCo
 	t.assert.throws(() => new IgnoreFile(__VIRTUAL_GITIGNORE, ['*.log'], {
 		detectHeader: () => ({ header: '# file header' as any, lines: [] }),
 	}), TypeError)
+})
+
+test(`detectHeaderAdvanced 忽略開頭空行，檔頭註解後必須存在空行`, (t: TestContext) =>
+{
+	/**
+	 * 前導空行略過後抽出頂端註解；回傳的內文自驗證空行起，
+	 * 由建構子記入 startCount 並在輸出時還原
+	 */
+	const detected = new IgnoreFile(__VIRTUAL_GITIGNORE, ['', '', '# file header', '', '*.log'], {
+		detectHeader: detectHeaderAdvanced,
+	})
+
+	t.assert.deepStrictEqual([...detected.header], ['# file header'])
+	t.assert.deepStrictEqual([...detected.lines], ['*.log'])
+	t.assert.strictEqual(detected.options.startCount, 1)
+
+	/**
+	 * 註解後緊接規則行：不存在檔頭，註解留在行陣列
+	 */
+	const adjacent = new IgnoreFile(__VIRTUAL_GITIGNORE, ['', '# file header', '*.log'], {
+		detectHeader: detectHeaderAdvanced,
+	})
+
+	t.assert.deepStrictEqual([...adjacent.header], [])
+	t.assert.deepStrictEqual([...adjacent.lines], ['# file header', '*.log'])
+
+	/**
+	 * 註解區塊之後即為檔案結尾、沒有空行：同樣不存在檔頭
+	 */
+	const eof = new IgnoreFile(__VIRTUAL_GITIGNORE, ['', '# file header'], {
+		detectHeader: detectHeaderAdvanced,
+	})
+
+	t.assert.deepStrictEqual([...eof.header], [])
+	t.assert.deepStrictEqual([...eof.lines], ['# file header'])
 })
 
 test(`輸出保留檔案抬頭的位置與內容`, (t: TestContext) =>
