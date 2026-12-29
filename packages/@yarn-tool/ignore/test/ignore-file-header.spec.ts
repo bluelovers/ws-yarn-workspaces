@@ -4,7 +4,8 @@ import { test, type TestContext } from 'node:test'
 import { readFileSync } from 'fs-iconv'
 import { IgnoreFile } from '../lib/IgnoreFile'
 import { EnumIgnoreFileAddHeaderMode, EnumIgnoreFileAddHeaderOrder } from '../lib/types'
-import { __FIXTURE_HEADER_GITIGNORE, __VIRTUAL_GITIGNORE, detectHeader } from './lib/test-helper'
+import { detectHeader } from '../lib/preset/detect-header'
+import { __FIXTURE_HEADER_GITIGNORE, __VIRTUAL_GITIGNORE } from './lib/test-helper'
 
 /**
  * 帶抬頭的輸入檔內容：addList 取用輸入抬頭的案例共用

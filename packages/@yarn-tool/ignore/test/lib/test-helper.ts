@@ -31,29 +31,6 @@ export const __FIXTURE_GITIGNORE = path.join(__FIXTURE_DIR, '.gitignore');
 export const __VIRTUAL_GITIGNORE = path.join(__TEST_TEMP, 'virtual/.gitignore');
 
 /**
- * 取得行陣列頂端連續的註解區塊作為檔案抬頭，
- * 回傳抬頭與修剪後的內文
- *
- * fixture 的抬頭即為開頭兩行註解，其後為空行與內文
- */
-export const detectHeader = (lines: readonly string[]) =>
-{
-	const _header: string[] = [];
-
-	for (const line of lines)
-	{
-		if (!line.startsWith('#'))
-		{
-			break;
-		}
-
-		_header.push(line);
-	}
-
-	return { header: _header, lines: lines.slice(_header.length) };
-};
-
-/**
  * 這三個欄位是 prototype 上的 accessor *（`get lines()` / `get patterns()` / `get content()`），並非實例的自有屬性，
  * 故快照必須在呼叫當下手動展開；
  * `get header()` 同為 prototype accessor，但期望值走 `actual` 半邊直接讀取，不需列入

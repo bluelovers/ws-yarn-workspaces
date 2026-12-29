@@ -1,7 +1,8 @@
 import { basename, join } from 'upath2';
 import { IgnoreFile } from '../../lib/IgnoreFile';
+import { detectHeader } from '../../lib/preset/detect-header';
 import { __TEST_CACHE } from '../__root';
-import { __FIXTURE_HEADER_GITIGNORE, detectHeader } from '../lib/test-helper';
+import { __FIXTURE_HEADER_GITIGNORE } from '../lib/test-helper';
 import * as _rootPathByPkgStaticFile from '../../../static-file/test/__root';
 
 enum EnumMergeIgnoreFilesDirection
