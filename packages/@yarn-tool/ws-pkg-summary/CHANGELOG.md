@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.16](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.15...@yarn-tool/ws-pkg-summary@1.0.16) (2026-12-30)
+
+
+
+### ✨　Features
+
+* **@yarn-tool/ws-pkg-summary:** 增加 README.md 偵測功能 ([36c079d](https://github.com/bluelovers/ws-yarn-workspaces/commit/36c079dcfcc2570ebf1d5f3f08edb4f778c27c1b))
+
+
+### 🛠　Build System
+
+* update build ([1c3744f](https://github.com/bluelovers/ws-yarn-workspaces/commit/1c3744fc9610dc9da81836dc9f085e6dfc1b86cd))
+
+
 ## [1.0.15](https://github.com/bluelovers/ws-yarn-workspaces/compare/@yarn-tool/ws-pkg-summary@1.0.14...@yarn-tool/ws-pkg-summary@1.0.15) (2026-12-30)
 
 
