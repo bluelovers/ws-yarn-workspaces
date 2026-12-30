@@ -1,3 +1,4 @@
+import { access } from 'fs/promises';
 import { findRootLazy, type IFindRootReturnType } from '@yarn-tool/find-root';
 import { pathInsideDirectory } from 'path-in-dir';
 import { pathIsSame } from 'path-is-same';
@@ -136,6 +137,7 @@ async function detectSingleDirAt(root: string,
 		test: await detectTestFileAt(root, options),
 		source: await detectSourceFileAt(root, options),
 		languages: await detectLangFileAt(root, options),
+		readme: await detectReadmeAt(root),
 	};
 }
 
@@ -187,8 +189,36 @@ export async function detectLangFileAt(root: string,
 }
 
 /**
- * 偵測指定路徑所屬套件群組的測試檔（pattern 慣例、是否存在、檔案清單）
- * 與原始碼（副檔名、是否存在、檔案清單），連同輸入路徑與根目錄解析結果一併回傳。
+ * 頂層 README 檔名：偵測與回傳共用同一字面值，避免路徑與結果各自維護
+ */
+const WS_PKG_README_FILENAME = 'README.md';
+
+/**
+ * 偵測取樣根目錄頂層的 README.md：存在時回傳該檔名，否則 null。
+ * 頂層檔案不深入子目錄，故不套用取樣的 limit/deep 旋鈕。
+ */
+export async function detectReadmeAt(root: string): Promise<string | null>
+{
+	/**
+	 * 檔案不存在（或不可讀取）時視為未偵測到，回傳 null 而不向上拋錯，
+	 * 使 README 缺席不影響其餘偵測段落
+	 */
+	try
+	{
+		await access(`${root}/${WS_PKG_README_FILENAME}`);
+
+		return WS_PKG_README_FILENAME;
+	}
+	catch
+	{
+		return null;
+	}
+}
+
+/**
+ * 偵測指定路徑所屬套件群組的測試檔（pattern 慣例、是否存在、檔案清單）、
+ * 原始碼（副檔名、是否存在、檔案清單）與頂層 README.md，
+ * 連同輸入路徑與根目錄解析結果一併回傳。
  *
  * --cwd-first 直接以 cwd 為取樣邊界；
  * --workspaces 啟動且處於 workspace 時，由套件清單列出子套件並逐 pkg 獨立取樣；
@@ -287,6 +317,7 @@ export async function detectWsPkgTestFile(cwd: string,
 				test: await detectTestFileAt(row.location, sampleOptions),
 				source: await detectSourceFileAt(row.location, sampleOptions),
 				languages: await detectLangFileAt(row.location, sampleOptions),
+				readme: await detectReadmeAt(row.location),
 			});
 		}
 	}

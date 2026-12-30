@@ -142,7 +142,7 @@ function formatLangFiles(languages: readonly ILangFileDetectResult[]): string[]
  */
 function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 {
-	const { root, name, manifestLocation, test, source, languages } = result;
+	const { root, name, manifestLocation, test, source, languages, readme } = result;
 
 	const entry = readPkgCliEntry(manifestLocation);
 
@@ -166,6 +166,7 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
 	lines.push(
 		...formatPairs('bin', entry.bin),
 		...formatPairs('pkg.scripts', entry.scripts),
+		`  readme:   ${readme ?? 'none found'}`,
 		`  test files:   ${formatSection(test, test.patterns)}`,
 		...formatFiles(test.files, testHiddenLabel),
 		`  source files: ${formatSection(source)}`,

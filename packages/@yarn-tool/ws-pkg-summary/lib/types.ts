@@ -112,6 +112,10 @@ export interface IWsPkgTestFileDetectPkgResult extends ITSRecordWithNullFrom<Pic
 	 * 取樣中偵測到的一般語言檔案，依 EnumLangFileExt 宣告序分組，無則為空陣列
 	 */
 	languages: ILangFileDetectResult[];
+	/**
+	 * 取樣根目錄頂層的 README.md 檔名；不存在時為 null
+	 */
+	readme: string | null;
 }
 
 /**
