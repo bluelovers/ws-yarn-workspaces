@@ -180,8 +180,8 @@ function formatPkgResult(result: IWsPkgTestFileDetectPkgResult): string
  * 將偵測回傳排為人可讀的 CLI 報告：
  * 頂部標註取樣聲明，輸入路徑與根目錄不同時加註 cwd，
  * 並列出已解析出的 workspace 根目錄與套件根目錄（不存在者略過），
- * 結尾標註回傳範圍，有結果因視窗未回傳時提示下一段的 --start-from，
- * 未展開 workspace 時提示可用 --workspaces；
+ * 結尾標註回傳範圍，有結果因視窗未回傳時提示下一段的 --start-from
+ * 與一次取得剩餘全部的 --max-results，未展開 workspace 時提示可用 --workspaces；
  * 各節之間以空行分隔。
  */
 export function formatWsPkgTestFileResult(result: IWsPkgSummaryDetectResult): string
@@ -235,12 +235,14 @@ export function formatWsPkgTestFileResult(result: IWsPkgSummaryDetectResult): st
 	parts.push(summary);
 
 	/**
-	 * 視窗截斷 (truncated) 時，下一段的起始序號即本次已顯示的末位序號；
-	 * 直接給出可貼上的 --start-from 值，使用者不必自行推算
+	 * 視窗截斷 (truncated) 時，下一段的起始序號即本次已顯示的末位序號，
+	 * 直接給出可貼上的 --start-from 值，使用者不必自行推算；
+	 * 另給出涵蓋剩餘全部筆數的 --max-results 值，供一次取得剩餘所有結果
 	 */
 	if (result.truncated)
 	{
 		parts.push(`hint: use --start-from ${startFrom + count} to show the next segment`);
+		parts.push(`hint: use --max-results ${total - startFrom} to show all remaining results at once`);
 	}
 
 	/**
